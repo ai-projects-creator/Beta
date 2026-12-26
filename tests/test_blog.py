@@ -131,6 +131,24 @@ def test_first_posts_are_complete(monkeypatch):
         assert picture.problems(picture.Picture(**p["picture"])) == []
 
 
+def test_guides_are_pinned_with_their_videos(web, monkeypatch):
+    monkeypatch.setenv("BANNED_WORDS", "Secretname")
+    g, notes = blog.guides(), {}
+    assert len(g) == 4 and all(len(x["short"]) == 3 and len(x["title"]) < 100 and 40 < len(x["summary"]) < 166 for x in g)
+    assert not [p for x in g for p in picture.problems(picture.Picture(**x["picture"]))]
+    text = json.dumps(g, ensure_ascii=False)
+    assert "\u2014" not in text and all(len({len(r) for r in b["rows"]}) == 1 for x in g for s in x["sections"] for b in s["blocks"] if "rows" in b)
+    blog.add_videos(notes, [{"caption": "What happens between a breaking headline and a trade?\n\nMore", "permalink": "https://www.instagram.com/reel/AbC_2/"}])
+    assert notes["videos"] == {"decision": {"link": "https://www.instagram.com/reel/AbC_2/", "text": ""}}
+    site.draw([blog.build(draft().model_dump(), blog.facts(raw(), "2026-12-23", LOG), "daily")], notes["videos"], date(2026, 12, 26), g)
+    front = (web / "index.html").read_text()
+    for x in g:
+        page = (web / "start" / x["slug"] / "index.html").read_text()
+        assert f'href="start/{x["slug"]}/"' in front and x["slug"] in (web / "sitemap.xml").read_text()
+        assert ("reel/AbC_2" in page) == (x["video"] == "decision")
+    assert "start/what-is-project-beta/" in (web / "posts" / "2026-12-23" / "index.html").read_text()
+
+
 def test_picture_is_marked_as_ai_and_has_no_text():
     data = picture.png(picture.Picture(**PIC), "x")
     assert data[:8] == b"\x89PNG\r\n\x1a\n" and b"trainedAlgorithmicMedia" in data and data == picture.png(picture.Picture(**PIC), "x")

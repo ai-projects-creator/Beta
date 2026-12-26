@@ -27,6 +27,11 @@ h2{font-weight:800;font-size:1.5rem;line-height:1.2}
 /* front page */
 .intro{padding:2.4rem 0 1.8rem;max-width:46rem}
 .intro p{font-size:1.25rem;line-height:1.5;margin:.9rem 0 0;max-width:38rem}
+.start{display:flex;align-items:center;gap:1.2rem;margin:0 0 2rem;border-block:2px solid var(--ink);padding:.7rem 0}
+.start h2{font-size:1.05rem;white-space:nowrap}
+.start ul{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem 1rem;margin:0;padding:0;flex:1}
+.start a{display:flex;align-items:center;gap:.6rem;font-weight:600;font-size:1rem;line-height:1.2;text-decoration:none;min-height:44px}
+.start a:hover{text-decoration:underline}.start img{width:4.6rem;flex:none}
 .lead{display:grid;grid-template-columns:1.25fr 1fr;gap:2.4rem;align-items:center;text-decoration:none;padding-bottom:3rem}
 .lead h2{font:400 clamp(1.5rem,2.9vw,2.2rem)/1.12 Bowlby,Impact,sans-serif;margin:.5rem 0 .8rem}
 .lead p{margin:0}.lead:hover h2,.item:hover h3{text-decoration:underline;text-decoration-thickness:.07em}
@@ -78,4 +83,6 @@ footer{background:var(--ink);color:var(--paper);padding:2.2rem 0 2.6rem;font-siz
 footer p{margin:0 0 .7rem;max-width:46rem}
 @media(max-width:46rem){.chart text{font-size:20px}.chart .end{font-size:21px}thead th,thead th.n{white-space:normal;vertical-align:bottom}tbody th{hyphens:manual}th,td{padding:.6rem .55rem}.trades td,caption{padding-left:.9rem}.bar{min-width:3.5rem;width:28%}.lead,.score .wrap{grid-template-columns:1fr;gap:1.4rem}.item{grid-template-columns:7rem 1fr;gap:1rem;align-items:start}.item h3{font-size:1.15rem}.item .sum{display:none}.trades thead{display:none}.trades tr{display:block;border-top:1px solid var(--rule);padding:.5rem 0}.trades td{display:block;border:0;padding:.2rem .9rem;text-align:left}.trades td[data-l]::before{content:attr(data-l) ": ";color:var(--soft)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:60rem){.start img{display:none}.start a{text-decoration:underline}}
+@media(max-width:46rem){.start{display:block;margin-bottom:1.5rem;padding:.6rem 0 .3rem}.start ul{grid-template-columns:1fr 1fr;gap:0 1rem}}
 .trades td:nth-child(3){white-space:nowrap}
