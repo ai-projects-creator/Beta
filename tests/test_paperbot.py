@@ -64,7 +64,7 @@ def test_captions_are_short_and_complete():
 
 
 @pytest.mark.parametrize("facts", [sheet.daily_facts(RAW, "2026-12-23"), sheet.daily_facts(RAW, "2026-12-24"),
-                                   sheet.weekly_facts(RAW, "2026-12-26")])
+                                   sheet.weekly_facts(RAW, "2026-12-26"), sheet.trade_facts(RAW, "2026-12-23")])
 def test_template_passes_its_own_checks(facts):
     s = story.template(facts)
     assert story.problems(s, facts) == []
@@ -73,12 +73,63 @@ def test_template_passes_its_own_checks(facts):
 
 
 @pytest.mark.parametrize("facts", [sheet.daily_facts(RAW, "2026-12-23"), sheet.daily_facts(RAW, "2026-12-24"),
-                                   sheet.weekly_facts(RAW, "2026-12-26")])
+                                   sheet.weekly_facts(RAW, "2026-12-26"), sheet.trade_facts(RAW, "2026-12-23")])
 def test_neighbouring_scenes_never_share_a_color(facts):
     for opener in board.OPENERS:
         colors = [x["color"] for x in board.build(facts, story.template(facts), opener)["scenes"]]
-        assert colors[0] == opener and opener not in colors[1:]
+        assert colors[0] == opener and opener not in colors[1:] and None not in colors
         assert all(a != b for a, b in zip(colors, colors[1:]))
+
+
+def test_trade_of_the_day():
+    assert sheet.trade_facts(RAW, "2026-12-24") is None      # no trade closed, no video
+    f = sheet.trade_facts(RAW, "2026-12-23")
+    good = story.template(f)
+    assert good.trade_id == "C-3" and f["id"] == "2026-12-23-trade"
+
+    def broken(**kw):
+        return " ".join(story.problems(good.model_copy(update=kw), f))
+    assert "trade_id must be" in broken(trade_id="C-1")
+    assert "must give the result, $2.25" in broken(outcome_line="Down $1.80.")
+    assert "other way" in broken(outcome_line="Up $2.25.")
+    assert "paper money" in broken(result_line="The day: down $2.50.")
+    scenes = [x["type"] for x in board.build(f, good)["scenes"]]
+    assert scenes == ["hook", "t_news", "t_thought", "trade", "lesson", "total", "out"]
+
+
+def test_weekly_video():
+    f = sheet.weekly_facts(RAW, "2026-12-26")
+    good = story.template(f)
+
+    def broken(**kw):
+        return " ".join(story.problems(good.model_copy(update=kw), f))
+    assert "A, B and C" in broken(robots=good.robots[:2])
+    assert "robot C must give the result, $21.32" in broken(robots=good.robots[:2] + [story.RobotWeek(version="C", line="Hunter traded.")])
+    types = [x["type"] for x in board.build(f, good)["scenes"]]
+    assert types == ["hook", "w_robots", "trade", "trade", "lesson", "total", "w_next", "out"]
+
+
+def changes_script(n):
+    c = story.Change(status="changed", sign=["NEW STOPS"], problem="The old stops were far too tight for most of the stocks.",
+                     what="Every stop now fits how much its own stock normally moves.", why="That should leave a good trade some room.")
+    return story.Changes(hook_lines=["Why did our robots keep getting thrown out of good trades?"], hook_sign=["THROWN OUT"],
+                         hook_mood="sad", changes=[c] * n, test_line="The next weeks will show whether it helped.",
+                         test_sign=["WAIT", "AND SEE"], paper_line="It is all paper money.", out_lines=["Follow along to find out."],
+                         caption="c", hashtags=["AI"])
+
+
+def test_changes_video_only_when_something_changed(tmp_path, monkeypatch):
+    f = sheet.changes_facts(RAW, "2026-12-26")
+    assert f["id"] == "week-2026-12-21-changes" and f["changes"][0]["date"] == "2026-12-25"   # a day without a blog post
+    assert story.problems(changes_script(2), f) == [] and story.problems(changes_script(0), f) == []
+    types = [x["type"] for x in board.build(f, changes_script(2))["scenes"]]
+    assert types == ["hook", "w_change", "w_change", "w_next", "lesson", "out"]
+    monkeypatch.setattr("paperbot.state.SITE", tmp_path)
+    monkeypatch.setattr(app, "SITE", tmp_path)
+    monkeypatch.setattr(sheet, "load", lambda: RAW)
+    monkeypatch.setattr(story, "write", lambda facts: (changes_script(0), True))
+    app.make("changes", "2026-12-26", None)
+    assert State().videos[f["id"]]["status"] == "skipped" and not list(tmp_path.glob("*.mp4"))
 
 
 def test_opening_color_rotates():

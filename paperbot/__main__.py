@@ -1,4 +1,5 @@
-"""python -m paperbot make daily|weekly [--date YYYY-MM-DD] [--preview out.mp4]
+"""python -m paperbot make daily|trade|weekly|changes [--date YYYY-MM-DD] [--preview out.mp4]
+python -m paperbot script daily|trade|weekly|changes [--date YYYY-MM-DD]      (only write and print the script)
 python -m paperbot post
 python -m paperbot check      (are all keys in place and working?)"""
 from __future__ import annotations
@@ -28,14 +29,14 @@ def today() -> date:
 
 
 def find_facts(kind: str, day: str | None, raw: dict) -> dict | None:
-    if kind == "weekly":
-        return sheet.weekly_facts(raw, day or today().isoformat())
+    if kind in ("weekly", "changes"):
+        return (sheet.weekly_facts if kind == "weekly" else sheet.changes_facts)(raw, day or today().isoformat())
     if not day:  # the newest post, if it is fresh
         dates = [r["Date"] for r in raw["blog"] if r["Date"]]
         day = max(dates, default="")
         if day < (today() - timedelta(days=1)).isoformat():
             return None
-    return sheet.daily_facts(raw, day)
+    return (sheet.trade_facts if kind == "trade" else sheet.daily_facts)(raw, day)
 
 
 def recent_colors(st: State) -> list[str]:
@@ -44,11 +45,17 @@ def recent_colors(st: State) -> list[str]:
     return [v.get("color", "#e5482d") for v in sorted(vs, key=lambda v: v["made"])]
 
 
+class NothingChanged(Exception):
+    """The week had no change to the system, so there is no video to make."""
+
+
 def produce(facts: dict, out: str, opener: str) -> tuple[story.Script, bool, list[str], int]:
     import soundfile as sf
 
     from . import render
     script, by_claude = story.write(facts)
+    if isinstance(script, story.Changes) and not script.changes:
+        raise NothingChanged
     b = board.build(facts, script, opener)
     vo = voice.speak(b, voice=os.environ.get("VOICE") or "am_michael")
     with tempfile.TemporaryDirectory() as d:
@@ -61,6 +68,16 @@ def produce(facts: dict, out: str, opener: str) -> tuple[story.Script, bool, lis
 def auto_post() -> bool:
     """Automatic posting is the default. Set the variable AUTO_POST to false to approve each video instead."""
     return os.environ.get("AUTO_POST", "").strip().lower() != "false"
+
+
+def script(kind: str, day: str | None):
+    """Prints a script made by the real writer, for a look before anything is drawn or posted."""
+    facts = find_facts(kind, day, sheet.load())
+    if not facts:
+        print("nothing to write about")
+        return
+    s, by_claude = story.write(facts)
+    print("SCRIPT " + ("claude " if by_claude else "template ") + s.model_dump_json())
 
 
 def make(kind: str, day: str | None, preview: str | None):
@@ -84,7 +101,13 @@ def make(kind: str, day: str | None, preview: str | None):
     if st.videos.get(vid, {}).get("status") == "posted" or st.videos.get(vid, {}).get("container"):
         log.info("%s is already on Instagram or on its way", vid)
         return
-    s, by_claude, hold, cover = produce(facts, str(SITE / name), opener)
+    try:
+        s, by_claude, hold, cover = produce(facts, str(SITE / name), opener)
+    except NothingChanged:
+        log.info("nothing changed this week, so no video")
+        st.videos[vid] = {"status": "skipped", "made": time.time()}
+        st.save()
+        return
     old = st.videos.get(vid, {}).get("file")
     if old and old != name:
         (SITE / old).unlink(missing_ok=True)
@@ -233,15 +256,20 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(name)s %(levelname)s %(message)s")
     p = argparse.ArgumentParser(prog="paperbot")
     sub = p.add_subparsers(dest="cmd", required=True)
-    m = sub.add_parser("make")
-    m.add_argument("kind", choices=["daily", "weekly"])
-    m.add_argument("--date")
-    m.add_argument("--preview", help="only write this file; no Telegram, no state")
+    for name in ("make", "script"):
+        m = sub.add_parser(name)
+        m.add_argument("kind", choices=["daily", "trade", "weekly", "changes"])
+        m.add_argument("--date")
+        if name == "make":
+            m.add_argument("--preview", help="only write this file; no Telegram, no state")
     sub.add_parser("post")
     sub.add_parser("check")
     a = p.parse_args()
     if a.cmd == "check":
         sys.exit(0 if check() else 1)
+    if a.cmd == "script":
+        script(a.kind, a.date or None)
+        return
     try:
         make(a.kind, a.date or None, a.preview) if a.cmd == "make" else post()
     except Exception as ex:

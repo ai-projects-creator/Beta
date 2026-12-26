@@ -86,7 +86,7 @@ def hits(sc: dict) -> list[tuple[float, float]]:
         return [(a + 1.3 + i * .45, .5) for i in range(len(sc["stamps"]))]
     if sc["type"] == "trade":
         return [(last + .3, .75)]
-    if sc["type"] in ("total", "race"):
+    if sc["type"] == "total":
         return [(a + .95, .8)]
     if sc["type"] == "funnel":
         return [(last + .3, .5)]
