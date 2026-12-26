@@ -3,13 +3,13 @@ name: Try a script
 on:
   workflow_dispatch:
     inputs:
-      kind: {type: choice, options: [daily, trade, weekly, changes], default: trade}
-      date: {description: "YYYY-MM-DD (empty = newest)", required: false}
+      kind: {type: choice, options: [daily, trade, weekly, changes, all], default: trade}
+      date: {description: "YYYY-MM-DD (empty = newest; for "all": the last day to include)", required: false}
 permissions: {contents: read}
 jobs:
   script:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     env:
       SHEET_ID: ${{ secrets.SHEET_ID }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

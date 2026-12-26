@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 from datetime import date
 
+from . import market
 from .sheet import NAMES
 from .story import AnyScript, Changes, Script, TradeOfDay, TradeStory, Weekly
 
@@ -110,10 +111,14 @@ def build(facts: dict, s: AnyScript, opener: str = OPENERS[0]) -> dict:
     sc.append({"type": "out", "lines": s.out_lines, "sign": os.environ.get("HANDLE") or "SEE YOU SOON", "snow": d.month == 12 or (d.month == 1 and d.day < 7),
                "hat": d.month == 12 and 10 <= d.day <= 26})
     _paint(sc, opener)
-    day = f"{d.day} {d.strftime('%b').upper()}"
-    m = date.fromisoformat(facts["monday"]) if "monday" in facts else d
-    span = f"{m.day}\u2013{day}" if m.month == d.month else f"{m.day} {m.strftime('%b').upper()}\u2013{day}"
-    label = {"weekly": f"WEEKLY ROUND-UP \u00b7 {span}", "changes": "WHAT WE CHANGED THIS WEEK", "trade": f"TRADE OF THE DAY \u00b7 {day}"}.get(
-        facts["kind"], f"ROBOT TRADER'S DIARY \u00b7 {day}")
+    if "monday" in facts:
+        span = f"WEEK {facts['week_number']}"
+        when = f"{span} ({market.short(date.fromisoformat(facts['monday']))}-{market.short(d)})"
+    else:
+        span = f"DAY {facts['day_number']}"
+        when = f"{span} ({market.short(d)})"
+    sc[0]["when"] = when
+    label = {"daily": "ROBOT TRADER'S DIARY", "trade": "TRADE OF THE DAY", "weekly": "THE WEEK IN REVIEW",
+             "changes": "WHAT WE CHANGED"}[facts["kind"]] + f" \u00b7 {span}"
     return {"id": facts["id"], "label": label, "scenes": [x for x in sc if x["lines"]],
             "names": {t["ticker"]: t["company"] for t in facts["trades"]}}

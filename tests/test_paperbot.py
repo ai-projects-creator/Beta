@@ -7,7 +7,7 @@ import pytest
 
 os.environ.setdefault("SHEET_ID", "x")
 from paperbot import __main__ as app
-from paperbot import board, instagram, sheet, speech, story, telegram, voice
+from paperbot import board, instagram, market, sheet, speech, story, telegram, voice
 from paperbot.net import ApiError
 from paperbot.state import State
 
@@ -127,7 +127,7 @@ def test_changes_video_only_when_something_changed(tmp_path, monkeypatch):
     monkeypatch.setattr("paperbot.state.SITE", tmp_path)
     monkeypatch.setattr(app, "SITE", tmp_path)
     monkeypatch.setattr(sheet, "load", lambda: RAW)
-    monkeypatch.setattr(story, "write", lambda facts: (changes_script(0), True))
+    monkeypatch.setattr(story, "write", lambda facts, earlier=None: (changes_script(0), True))
     app.make("changes", "2026-12-26", None)
     assert State().videos[f["id"]]["status"] == "skipped" and not list(tmp_path.glob("*.mp4"))
 
@@ -319,7 +319,7 @@ def test_errors_hide_tokens(monkeypatch):
 def setup_make(monkeypatch, hold=()):
     seen = []
     monkeypatch.setattr(sheet, "load", lambda: RAW)
-    monkeypatch.setattr(app, "produce", lambda f, out, opener: (open(out, "w").close(), (story.template(f), True, list(hold), 2000))[1])
+    monkeypatch.setattr(app, "produce", lambda f, out, opener, earlier: (open(out, "w").close(), (story.template(f), True, list(hold), 2000))[1])
     monkeypatch.setattr(telegram, "send_video", lambda p, v, c, buttons: seen.append((v, buttons, c)))
     return seen
 
@@ -376,3 +376,21 @@ def test_check_names_every_missing_key(monkeypatch, capsys):
     for k in ("SHEET_ID", "BANNED_WORDS", "ANTHROPIC_API_KEY", "TELEGRAM_BOT_TOKEN", "INSTAGRAM_TOKEN", "GITHUB_STEP_SUMMARY"):
         monkeypatch.delenv(k, raising=False)
     assert app.check() is False and capsys.readouterr().out.count("MISSING") == 5
+
+
+def test_market_calendar():
+    from datetime import date
+    closed = ["2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18", "2027-07-05",
+              "2027-09-06", "2027-11-25", "2027-12-24", "2027-01-02"]
+    assert not any(market.is_open(date.fromisoformat(d)) for d in closed)
+    assert all(market.is_open(date.fromisoformat(d)) for d in ("2026-12-24", "2026-12-28", "2027-07-02", "2027-12-31", "2028-01-03"))
+    assert [market.day_number(date(2026, 12, d)) for d in (14, 18, 21, 24, 28)] == [1, 5, 6, 9, 10]
+
+
+def test_openings_show_day_and_week():
+    def when(f, s):
+        return board.build(f, s)["scenes"][0]["when"]
+    d, w = sheet.daily_facts(RAW, "2026-12-23"), sheet.weekly_facts(RAW, "2026-12-26")
+    assert when(d, story.template(d)) == "DAY 8 (23.12.26)" and when(w, story.template(w)) == "WEEK 2 (21.12.26-25.12.26)"
+    raw = {**RAW, "blog": RAW["blog"] + [{"Date": "2026-12-25", "Daily Blog": "x"}, {"Date": "2026-12-13", "Daily Blog": "x"}]}
+    assert sheet.daily_facts(raw, "2026-12-25") is None and sheet.daily_facts(raw, "2026-12-13") is None
