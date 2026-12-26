@@ -135,3 +135,18 @@ def test_picture_is_marked_as_ai_and_has_no_text():
     data = picture.png(picture.Picture(**PIC), "x")
     assert data[:8] == b"\x89PNG\r\n\x1a\n" and b"trainedAlgorithmicMedia" in data and data == picture.png(picture.Picture(**PIC), "x")
     assert "<text" not in picture.svg(picture.Picture(**PIC), "x")
+
+
+def test_descriptions_point_to_the_right_page(web, monkeypatch):
+    from paperbot import __main__ as app
+    monkeypatch.setattr(app, "SITE", web)
+    monkeypatch.setenv("PAGES_URL", "https://x.github.io/Beta/")
+    for p in ("posts/2026-12-23", "weeks/2026-12-21"):
+        (web / p).mkdir(parents=True)
+        (web / p / "index.html").touch()
+    end = "Hook.\n\nPaper money only.\n\n#a"
+    for vid, page in (("2026-12-23", "posts/2026-12-23/"), ("2026-12-23-trade", "posts/2026-12-23/"), ("week-2026-12-21-changes", "weeks/2026-12-21/"),
+                      ("2026-12-28", ""), ("vision", "")):
+        c = app.with_blog(end, vid)
+        assert c.startswith("Hook.\n\nRead the") and f"link in bio, or x.github.io/Beta/{page}\n\nPaper money" in c
+        assert app.with_blog(c, vid) == c and len(app.with_blog("a" * 2190, vid)) == 2190
