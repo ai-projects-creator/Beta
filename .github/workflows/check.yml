@@ -2,7 +2,7 @@ name: Check setup
 on:
   workflow_dispatch:
     inputs:
-      what: {type: choice, options: [everything, comment replies], default: everything}
+      what: {type: choice, options: [everything, comment replies, sample replies], default: everything}
 permissions: {contents: read}
 jobs:
   check:
@@ -25,7 +25,9 @@ jobs:
         with: {python-version: "3.13", cache: pip}
       - run: pip install -q -r requirements.txt
       - run: .github/load.sh
-      - if: inputs.what != 'comment replies'
+      - if: inputs.what == 'everything'
         run: python -m paperbot check
       - if: inputs.what == 'comment replies'
         run: python -m paperbot.replies --check
+      - if: inputs.what == 'sample replies'
+        run: python -m paperbot.replies --samples tests/sample_comments.txt
