@@ -127,7 +127,7 @@ def test_changes_video_only_when_something_changed(tmp_path, monkeypatch):
     monkeypatch.setattr("paperbot.state.SITE", tmp_path)
     monkeypatch.setattr(app, "SITE", tmp_path)
     monkeypatch.setattr(sheet, "load", lambda: RAW)
-    monkeypatch.setattr(story, "write", lambda facts, earlier=None: (changes_script(0), True))
+    monkeypatch.setattr(story, "write", lambda facts, earlier=None, opening="": (changes_script(0), True))
     app.make("changes", "2026-12-26", None)
     assert State().videos[f["id"]]["status"] == "skipped" and not list(tmp_path.glob("*.mp4"))
 
@@ -319,7 +319,7 @@ def test_errors_hide_tokens(monkeypatch):
 def setup_make(monkeypatch, hold=()):
     seen = []
     monkeypatch.setattr(sheet, "load", lambda: RAW)
-    monkeypatch.setattr(app, "produce", lambda f, out, opener, earlier: (open(out, "w").close(), (story.template(f), True, list(hold), 2000))[1])
+    monkeypatch.setattr(app, "produce", lambda f, out, opener, earlier, opening="": (open(out, "w").close(), (story.template(f), True, list(hold), 2000))[1])
     monkeypatch.setattr(telegram, "send_video", lambda p, v, c, buttons: seen.append((v, buttons, c)))
     return seen
 
@@ -412,3 +412,13 @@ def test_a_posted_video_loses_its_file_but_keeps_its_caption(tmp_path, monkeypat
     app._tidy(st)
     assert st.videos["a"] == {"status": "posted", "caption": "c", "made": 1.0}
     assert (tmp_path / "b.mp4").exists() and not (tmp_path / "a.mp4").exists()
+
+
+def test_openings_take_turns_per_series():
+    st = app.State()
+    seen = []
+    for i in range(6):
+        seen.append(app.next_opening(st, "daily"))
+        st.videos[str(i)] = {"status": "posted", "made": i, "traits": {"kind": "daily", "opening": seen[-1]}}
+    assert sorted(seen) == sorted(list(story.OPENINGS) * 2)
+    assert app.next_opening(st, "weekly") == ""
