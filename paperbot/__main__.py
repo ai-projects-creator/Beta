@@ -226,7 +226,7 @@ def _tidy(st: State):
                 v["status"] = "expired"
             if v["status"] != "approved" and v.get("file"):
                 (SITE / v.pop("file")).unlink(missing_ok=True)
-        for vid in sorted(st.videos, key=lambda k: st.videos[k]["made"])[:-60]:
+    for vid in sorted(st.videos, key=lambda k: st.videos[k]["made"])[:-60]:
         del st.videos[vid]
 
 
