@@ -12,6 +12,11 @@ SR = 24000
 MODELS = Path(os.environ.get("KOKORO_DIR", "models"))
 
 
+def phonemes(engine, text: str) -> str:
+    """Pronunciation of a line, with "AI" said as two clear letters (run together it can sound like "eye")."""
+    return engine.tokenizer.phonemize(text, "en-us").replace("ˌeɪˈaɪ", "ˈeɪ ˈaɪ")
+
+
 def speak(board: dict, voice: str = "am_michael", speed: float = 1.12, engine=None) -> np.ndarray:
     if engine is None:
         from kokoro_onnx import Kokoro
@@ -24,7 +29,8 @@ def speak(board: dict, voice: str = "am_michael", speed: float = 1.12, engine=No
                 gap = int((0.1 if j else 0.38) * SR)
                 out.append(np.zeros(gap))
                 t += gap / SR
-            a, _ = engine.create(spoken(line, board["names"]), voice=voice, speed=speed, lang="en-us")
+            a, _ = engine.create(phonemes(engine, spoken(line, board["names"])), voice=voice, speed=speed, lang="en-us",
+                                 is_phonemes=True)
             a = np.asarray(a).squeeze()
             loud = np.where(np.abs(a) > 0.01)[0]
             if len(loud):

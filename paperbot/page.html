@@ -99,7 +99,7 @@ SC.lesson=(t,q)=>{const s=q.marks;let k=0;s.forEach((m,i)=>{if(t>=m-.05)k=i});le
 SC.out=(t,q)=>{const s=q.marks,r=rng(9),f=t>(s[1]??s[0]+1.5);if(q.snow)for(let i=0;i<46;i++){const x=r()*W,sp=70+r()*130,y=(r()*2100+(t-s[0])*sp)%2100-90,z=7+r()*13;disc(x+Math.sin(t*1.5+i)*18,y,z,'#fff',{sh:0,seed:i+500})}
  robot(540,1010,1.05,{hat:q.hat,look:f?[0,0]:[Math.sin(t*3)*.8,-.1],mouth:f?1:.5,aL:.4,aR:f?-2.5+Math.sin(t*14)*.25:-.4,blink:t%2.2<.12,tilt:Math.sin(t*2)*.04});
  if(f)tag(q.sign,540,440,fit(q.sign,74,BIG,940),BIG,'#ffd23f',INK,-.04,bounce(t,s[1]??s[0]+1.5));
- rect(80,1575,920,70,q.color,{sh:0});txt('Made with AI, including the voice. Not financial advice.',540,1610,31,CAP,'#fff')};
+ };
 // ---- scenes for the pinned explainer videos ----
 const ease=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2;
 const mark=(q,i)=>q.marks[i]??1e9;
@@ -180,5 +180,6 @@ function frame(i,fps){const t=i/fps,A=T.scenes;boil=Math.floor(i/3);sid=0;let k=
  at(540,225,0,1,()=>{g.font=`28px ${CAP}`;const w=g.measureText(T.label).width+52;rect(-w/2,-34,w,68,INK,{sh:5});txt(T.label,0,2,28,CAP,'#fff')});
  const cp=T.caps.find((q,j)=>t>=q[0]-.03&&t<(T.caps[j+1]?Math.min(T.caps[j+1][0]-.03,q[1]+.35):q[1]+.8));
  if(cp){const z=.9+.1*back(P(t,cp[0]-.03,.16));at(540,1450,((cp[2].length*7)%5-2)*.006,z,()=>{const f=fit(cp[2],70,CAP,800,0);g.font=`${f}px ${CAP}`;const w=g.measureText(cp[2]).width+64;rect(-w/2,-62,w,124,'#fff');txt(cp[2],0,4,f,CAP,INK)})}
+ at(540,1560,0,1,()=>{const f='Not Financial Advice  |  AI Generated Video';g.font=`30px ${CAP}`;const w=g.measureText(f).width+48;rect(-w/2,-29,w,58,INK,{sh:4});txt(f,0,2,30,CAP,'#fff')});
  g.drawImage(grain,0,0);return c.toDataURL('image/jpeg',.93)}
 </script>
