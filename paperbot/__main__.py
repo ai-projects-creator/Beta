@@ -1,0 +1,247 @@
+"""python -m paperbot make daily|weekly [--date YYYY-MM-DD] [--preview out.mp4]
+python -m paperbot post
+python -m paperbot check      (are all keys in place and working?)"""
+from __future__ import annotations
+
+import argparse
+import logging
+import os
+import secrets
+import sys
+import tempfile
+import time
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from . import board, instagram, sheet, sound, story, telegram, voice
+from .net import ApiError
+from .state import SITE, State
+
+log = logging.getLogger("paperbot")
+TZ = ZoneInfo("CET")
+KEEP_DAYS = 3  # an unanswered or finished video is removed after this
+
+
+def today() -> date:
+    return datetime.now(TZ).date()
+
+
+def find_facts(kind: str, day: str | None, raw: dict) -> dict | None:
+    if kind == "weekly":
+        return sheet.weekly_facts(raw, day or today().isoformat())
+    if not day:  # the newest post, if it is fresh
+        dates = [r["Date"] for r in raw["blog"] if r["Date"]]
+        day = max(dates, default="")
+        if day < (today() - timedelta(days=1)).isoformat():
+            return None
+    return sheet.daily_facts(raw, day)
+
+
+def produce(facts: dict, out: str) -> tuple[story.Script, bool, list[str]]:
+    import soundfile as sf
+
+    from . import render
+    script, by_claude = story.write(facts)
+    b = board.build(facts, script)
+    vo = voice.speak(b, voice=os.environ.get("VOICE") or "am_michael")
+    with tempfile.TemporaryDirectory() as d:
+        wav = str(Path(d) / "mix.wav")
+        sf.write(wav, sound.mix(b, vo, voice.SR), sound.S)
+        render.video(b, wav, out)
+    return script, by_claude, story.reasons_to_hold(script, facts) + render.check(out)
+
+
+def auto_post() -> bool:
+    """Automatic posting is the default. Set the variable AUTO_POST to false to approve each video instead."""
+    return os.environ.get("AUTO_POST", "").strip().lower() != "false"
+
+
+def make(kind: str, day: str | None, preview: str | None):
+    st = State()
+    facts = find_facts(kind, day, sheet.load())
+    if not facts:
+        log.info("nothing new to make")
+        return
+    if preview:
+        s, by_claude, hold = produce(facts, preview)
+        print(("Script by Claude" if by_claude else "Template script") + "\n" + "\n".join(story.spoken_lines(s)))
+        print("Would be held back: " + "; ".join(hold) if hold else "Passes every check")
+        return
+    vid = facts["id"]
+    if vid in st.videos and not day:
+        log.info("%s already made", vid)
+        return
+    SITE.mkdir(parents=True, exist_ok=True)
+    name = f"{vid}-{secrets.token_hex(4)}.mp4"
+    if st.videos.get(vid, {}).get("status") == "posted" or st.videos.get(vid, {}).get("container"):
+        log.info("%s is already on Instagram or on its way", vid)
+        return
+    s, by_claude, hold = produce(facts, str(SITE / name))
+    old = st.videos.get(vid, {}).get("file")
+    if old and old != name:
+        (SITE / old).unlink(missing_ok=True)
+    auto = auto_post()
+    caption = story.full_caption(s)
+    st.videos[vid] = {"status": "held" if hold else "approved" if auto else "waiting", "file": name, "caption": caption, "made": time.time()}
+    st.save()
+    note = "" if by_claude else "\u26a0\ufe0f Claude could not write this one, so it uses the plain template.\n\n"
+    if hold:
+        note = f"\U0001F6D1 Held back, not posted: {'; '.join(hold)[:500]}\n\n"
+    try:
+        telegram.send_video(str(SITE / name), vid, note + caption, buttons=not auto and not hold)
+    except ApiError as ex:  # the copy for the owner is a courtesy; it must not stop an approved video
+        if hold or not auto:
+            raise
+        log.warning("%s", ex)
+
+
+def post():
+    st = State()
+    had = st.token()  # also drops a stored token that belongs to an older secret
+    try:
+        if instagram.refreshable(had) and st.token_age_days() > 7:
+            try:
+                st.keep_token(instagram.refresh(had))
+            except ApiError as ex:  # a token younger than 24 hours can't be refreshed yet
+                log.warning("%s", ex)
+        taps = []
+        if not auto_post():
+            taps, st.d["offset"] = telegram.taps(st.d["offset"])
+        for action, vid in taps:
+            v = st.videos.get(vid)
+            if v and v["status"] == "waiting":
+                v["status"] = "approved" if action == "post" else "skipped"
+                if action == "skip":
+                    telegram.say(f"Skipped the video for {vid}.")
+        for vid, v in st.videos.items():
+            if v["status"] == "approved":
+                _publish(st, vid, v)
+        _tidy(st)
+    finally:
+        st.save()
+
+
+def _publish(st: State, vid: str, v: dict):
+    tok = st.token()
+    try:
+        uid = instagram.user_id(tok)
+        if not v.get("container"):
+            url = f"{os.environ['PAGES_URL'].rstrip('/')}/{v['file']}"
+            if not online(url):
+                raise ApiError("Video address", None, "the video is not online yet (is GitHub Pages switched on?)")
+            v["container"] = instagram.create(tok, uid, url, v["caption"])
+            st.save()
+        code = instagram.wait_ready(tok, v["container"])
+        if code == "PUBLISHED":  # an earlier run posted it but never heard back
+            v["status"] = "posted"
+            telegram.say(f"Posted the video for {vid}.")
+            return
+        if code in ("ERROR", "EXPIRED"):
+            v.pop("container")
+            raise ApiError("Instagram processing", None, code)
+        if code != "FINISHED":
+            return  # still processing: the next run picks it up
+        media = instagram.publish(tok, uid, v["container"])
+        v["status"] = "posted"
+        st.save()
+        warn = "" if instagram.labelled(tok, media) else "\n\u26a0\ufe0f I could not confirm the AI label. Please check the post."
+        telegram.say(f"Posted the video for {vid}. {instagram.link(tok, media)}".strip() + warn)
+    except ApiError as ex:
+        v["tries"] = v.get("tries", 0) + 1
+        log.warning("%s", ex)
+        if v["tries"] >= 4:
+            v["status"] = "failed"
+            hint = " The Instagram token has expired or was withdrawn: create a new one and update the INSTAGRAM_TOKEN secret." \
+                if ex.status in (401, 403) or "access token" in str(ex).lower() else ""
+            telegram.say(f"Could not post the video for {vid}: {ex}{hint}")
+
+
+def online(url: str) -> bool:
+    import requests
+    try:
+        return requests.head(url, timeout=20, allow_redirects=True).status_code == 200
+    except requests.RequestException:
+        return False
+
+
+def _tidy(st: State):
+    for vid, v in list(st.videos.items()):
+        if time.time() - v["made"] > KEEP_DAYS * 86400:
+            if v["status"] == "waiting":
+                v["status"] = "expired"
+            if v["status"] != "approved" and v.get("file"):
+                (SITE / v.pop("file")).unlink(missing_ok=True)
+                v.pop("caption", None)
+    for vid in sorted(st.videos, key=lambda k: st.videos[k]["made"])[:-60]:
+        del st.videos[vid]
+
+
+def check() -> bool:
+    """Tries every key once and says in plain words what works. Prints no secrets and posts nothing."""
+    def sheet_ok():
+        return f"newest blog post {max(r['Date'] for r in sheet.fetch('Daily Blog'))}"
+
+    def claude_ok():
+        import anthropic
+        anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"]).models.retrieve(story.MODEL)
+        return "key works"
+
+    def telegram_ok():
+        telegram.say("\u2705 The video maker can reach you here.")
+        return "test message sent"
+
+    def instagram_ok():
+        instagram.user_id(State().token())
+        return "account found"
+
+    def names_ok():
+        n = len([w for w in os.environ["BANNED_WORDS"].split(",") if w.strip()])
+        return f"{n} blocked names"
+    good = True
+    for name, key, fn in (("Sheet", "SHEET_ID", sheet_ok), ("Blocked names", "BANNED_WORDS", names_ok),
+                          ("Claude", "ANTHROPIC_API_KEY", claude_ok), ("Telegram", "TELEGRAM_BOT_TOKEN", telegram_ok),
+                          ("Instagram", "INSTAGRAM_TOKEN", instagram_ok)):
+        if not os.environ.get(key, "").strip():
+            good, line = False, f"MISSING  {name}: the secret {key} is not set"
+        else:
+            try:
+                line = f"OK       {name}: {fn()}"
+            except ApiError as ex:
+                good, line = False, f"PROBLEM  {name}: {ex}"
+            except Exception as ex:
+                good, line = False, f"PROBLEM  {name}: {type(ex).__name__}"
+        print(line)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+                f.write(f"- {line}\n")
+    return good
+
+
+def main():
+    logging.basicConfig(level=logging.INFO, format="%(name)s %(levelname)s %(message)s")
+    p = argparse.ArgumentParser(prog="paperbot")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    m = sub.add_parser("make")
+    m.add_argument("kind", choices=["daily", "weekly"])
+    m.add_argument("--date")
+    m.add_argument("--preview", help="only write this file; no Telegram, no state")
+    sub.add_parser("post")
+    sub.add_parser("check")
+    a = p.parse_args()
+    if a.cmd == "check":
+        sys.exit(0 if check() else 1)
+    try:
+        make(a.kind, a.date or None, a.preview) if a.cmd == "make" else post()
+    except Exception as ex:
+        log.error("%s: %s", type(ex).__name__, ex)
+        if os.environ.get("TELEGRAM_BOT_TOKEN") and a.cmd == "make" and not a.preview:
+            try:
+                telegram.say(f"The {a.kind} video failed ({type(ex).__name__}). It will be tried again at the next run.")
+            except ApiError:
+                pass
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

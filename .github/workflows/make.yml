@@ -1,0 +1,52 @@
+name: Make video
+on:
+  schedule:                       # times are UTC
+    - cron: "35 21 * * 1-5"       # after the evening blog post
+    - cron: "10 0 * * 2-6"        # again, for a post that waited for the AI budget
+    - cron: "15 6 * * 2-6"        # last try
+    - cron: "0 8 * * 6"           # Saturday: weekly round-up
+  workflow_dispatch:
+    inputs:
+      kind: {type: choice, options: [daily, weekly], default: daily}
+      date: {description: "YYYY-MM-DD (empty = newest)", required: false}
+permissions: {contents: write}
+concurrency: {group: paperbot, cancel-in-progress: false}
+jobs:
+  make:
+    # the schedule stays asleep until the variable ENABLED is set to true
+    if: vars.ENABLED == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SHEET_ID: ${{ secrets.SHEET_ID }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      GH_TOKEN: ${{ github.token }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      BANNED_WORDS: ${{ secrets.BANNED_WORDS }}
+      HANDLE: ${{ vars.HANDLE || '@projectbetaaitrading' }}
+      AUTO_POST: ${{ vars.AUTO_POST }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.13", cache: pip}
+      - uses: actions/cache@v6
+        with: {path: models, key: kokoro-v1.0}
+      - name: Install
+        run: |
+          pip install -q -r requirements.txt
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y -q ffmpeg
+          mkdir -p models && cd models
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do
+            [ -f $f ] || curl -fsSL -o $f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f
+          done
+          sha256sum -c ../.github/models.sha256
+      - run: .github/load.sh
+      - name: Make
+        env:
+          KIND: ${{ inputs.kind || (github.event.schedule == '0 8 * * 6' && 'weekly') || 'daily' }}
+          DAY: ${{ inputs.date }}
+        run: python -m paperbot make "$KIND" --date "$DAY"
+      - if: always()
+        run: .github/save.sh

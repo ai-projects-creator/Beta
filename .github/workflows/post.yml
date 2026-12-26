@@ -1,0 +1,30 @@
+name: Post approved videos
+on:
+  schedule:
+    - cron: "*/15 5-22 * * *"     # UTC
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: paperbot, cancel-in-progress: false}
+jobs:
+  post:
+    # the schedule stays asleep until the variable ENABLED is set to true
+    if: vars.ENABLED == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SHEET_ID: ${{ secrets.SHEET_ID }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      GH_TOKEN: ${{ github.token }}
+      INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+      HANDLE: ${{ vars.HANDLE || '@projectbetaaitrading' }}
+      AUTO_POST: ${{ vars.AUTO_POST }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -q -r requirements.txt
+      - run: .github/load.sh
+      - run: PAGES_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}" python -m paperbot post
+      - if: always()
+        run: .github/save.sh

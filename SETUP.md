@@ -1,0 +1,26 @@
+# Setup
+Everything here works in a browser, including on an iPad. Keys go only into GitHub's secrets page, never in a chat.
+
+1. **Instagram**: Settings > Account type and tools > Switch to professional account > Creator. Keep it public.
+2. **Telegram**: nothing to create. Reuse the trading agent's bot token and chat id; this project only sends messages.
+3. **Meta**: at developers.facebook.com create an app with the use case "Manage messaging & content on Instagram",
+   owned by a business portfolio (Meta offers to create one). Under the API setup page add the Instagram account as a
+   tester, accept the invite on instagram.com (Settings > Website permissions > Apps and websites > Tester invites),
+   then choose "Generate token" with the permission `instagram_content_publish`. The token is shown once.
+4. **Anthropic**: create a separate API key for this project with a small monthly limit.
+5. **GitHub**: this repository is public, which keeps it free and gives the video a web address. Anyone can read the
+   code, not the secrets.
+6. **Secrets** (Settings > Secrets and variables > Actions > New repository secret):
+   `SHEET_ID`, `BANNED_WORDS` (comma-separated names that must never appear), `ANTHROPIC_API_KEY`,
+   `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `INSTAGRAM_TOKEN`.
+7. **Check**: Actions > Check setup > Run workflow. It tries every key and says what works. It posts nothing.
+8. **Web address**: Settings > Pages > Deploy from a branch > `gh-pages` (the branch appears after the first video).
+9. **Switch on**: on the Variables tab add `ENABLED` = `true`. Until then nothing runs on schedule.
+
+## Automatic posting and its safety checks
+Videos post without approval. A video is held back, with the reason sent to Telegram, if a number is not in the sheet,
+a result reads the wrong way round, a banned word appears, BANNED_WORDS is empty, the paper-money notice is missing or
+the file is faulty. A second Claude call fact-checks each script; if a script can't pass, a plain template built only
+from the sheet is used. To retry a held video: Actions > Make video > Run workflow with its date.
+
+To approve each video instead: set the variable `AUTO_POST` to `false` and use a new Telegram bot.

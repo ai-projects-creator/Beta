@@ -1,0 +1,31 @@
+name: Test
+on:
+  push: {branches: [main]}
+  pull_request:
+permissions: {contents: read}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: {HANDLE: "@projectbetaaitrading"}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.13", cache: pip}
+      - uses: actions/cache@v6
+        with: {path: models, key: kokoro-v1.0}
+      - name: Install
+        run: |
+          pip install -q -r requirements.txt
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y -q ffmpeg
+          mkdir -p models && cd models
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do
+            [ -f $f ] || curl -fsSL -o $f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f
+          done
+          sha256sum -c ../.github/models.sha256
+      - run: pip install -q pytest && python -m pytest -q tests
+      - name: Render a made-up day from start to finish
+        run: python -m tests.smoke demo.mp4
+      - uses: actions/upload-artifact@v7
+        with: {name: demo-video, path: demo.mp4, retention-days: 7}
