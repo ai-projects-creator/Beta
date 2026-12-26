@@ -1,6 +1,13 @@
 # Paper robot
 Turns a trading agent's daily blog (Google Sheet) into a narrated cut-paper video, checks it, and posts it
-to Instagram as a Reel. A weekly round-up is made every Saturday.
+to Instagram as a Reel. There are four series:
+
+- **Daily recap**: every trading day.
+- **Trade of the day**: one trade and what it teaches, on days when a trade closed.
+- **The week in review**: every Saturday.
+- **What we changed**: Sundays, only when the system changed that week.
+
+Nothing is made for days when the US stock market is closed (`paperbot/market.py`).
 
 **Paper money only. Not financial advice. Script, voice and animation are made with AI, and every post carries
 Instagram's AI label.**

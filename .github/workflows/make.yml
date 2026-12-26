@@ -1,13 +1,11 @@
 name: Make video
 on:
-  # PAUSED on 26 Dec 2026 until the video format is agreed. Uncomment to resume.
-  # schedule:                       # times are UTC
-  #   - cron: "35 21 * * 1-5"       # after the evening blog post
-  #   - cron: "10 0 * * 2-6"        # again, for a post that waited for the AI budget
-  #   - cron: "15 6 * * 2-6"        # last try
-  #   - cron: "0 12 * * 2-6"        # "Trade of the day", about the last session
-  #   - cron: "0 8 * * 6"           # Saturday: weekly round-up
-  #   - cron: "0 8 * * 0"           # Sunday: what we changed (skipped when nothing did)
+  schedule:                       # times are UTC
+    - cron: "35 21 * * 1-5"       # recap and "Trade of the day", after the evening blog post
+    - cron: "10 0 * * 2-6"        # again, for a post that waited for the AI budget
+    - cron: "15 6 * * 2-6"        # last try
+    - cron: "0 8 * * 6"           # Saturday: weekly video
+    - cron: "0 8 * * 0"           # Sunday: what we changed (skipped when nothing did)
   workflow_dispatch:
     inputs:
       kind: {type: choice, options: [daily, trade, weekly, changes], default: daily}
@@ -16,8 +14,8 @@ permissions: {contents: write}
 concurrency: {group: paperbot, cancel-in-progress: false}
 jobs:
   make:
-    # the schedule stays asleep until the variable ENABLED is set to true
-    if: vars.ENABLED == 'true' || github.event_name == 'workflow_dispatch'
+    # to pause everything, set the repository variable ENABLED to false
+    if: vars.ENABLED != 'false' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -48,8 +46,11 @@ jobs:
       - run: .github/load.sh
       - name: Make
         env:
-          KIND: ${{ inputs.kind || (github.event.schedule == '0 8 * * 6' && 'weekly') || (github.event.schedule == '0 12 * * 2-6' && 'trade') || (github.event.schedule == '0 8 * * 0' && 'changes') || 'daily' }}
+          KIND: ${{ inputs.kind || (github.event.schedule == '0 8 * * 6' && 'weekly') || (github.event.schedule == '0 8 * * 0' && 'changes') || 'daily trade' }}
           DAY: ${{ inputs.date }}
-        run: python -m paperbot make "$KIND" --date "$DAY"
+        run: |
+          failed=0
+          for k in $KIND; do python -m paperbot make "$k" --date "$DAY" || failed=1; done
+          exit $failed
       - if: always()
         run: .github/save.sh

@@ -16,6 +16,9 @@ from . import market
 # Changes made on days without a blog post, by date. The blogs cover the rest.
 CHANGES = json.loads((Path(__file__).parent / "changes.json").read_text())
 NAMES = {"A": "Sniper", "B": "Drift rider", "C": "Hunter"}
+ROBOTS = {"Sniper": "version A, the picky one: trades only on the strongest signals",
+          "Drift rider": "version B, the patient one: can hold a trade for days",
+          "Hunter": "version C, the high risk one: can buy even when the AI itself advises no trade"}
 START_POT = 1000.0
 
 
@@ -107,7 +110,7 @@ def daily_facts(raw: dict, day: str) -> dict | None:
         return None
     done = closed_trades(raw)
     today = [t for t in done if t["exited"][:10] == day]
-    return {"kind": "daily", "id": day, "date": day, "day_number": market.day_number(d), "weekday": d.strftime("%A"),
+    return {"kind": "daily", "id": day, "date": day, "day_number": market.day_number(d), "robots": ROBOTS, "weekday": d.strftime("%A"),
             "next_session": "the next session", "blog": blog,
             "today": _snap(_totals(today), blog), "trades": today, "show": pick(today),
             "since_start": _snap(_totals([t for t in done if t["exited"][:10] <= day]), blog), "equity": equity_at(raw, day)}
@@ -144,9 +147,9 @@ def weekly_facts(raw: dict, saturday: str) -> dict | None:
     best = s2[-1] if s2 and s2[-1]["pnl"] > 0 else None
     worst = s2[0] if s2 and s2[0]["pnl"] < 0 else None
     has_blog = {b["date"] for b in blogs}
-    return {"kind": "weekly", "id": f"week-{days[0]}", "date": days[-1], "monday": days[0], "week_number": market.week_number(mon), "blogs": blogs,
+    return {"kind": "weekly", "id": f"week-{days[0]}", "date": days[-1], "monday": days[0], "week_number": market.week_number(mon), "robots": ROBOTS, "blogs": blogs,
             "changes": [{"date": d, "changes": x} for d, x in sorted(CHANGES.items()) if d in days],
-            "week": _totals(week), "traders": traders, "trades": week, "show": [t for t in (best, worst) if t],
+            "week": _totals(week), "traders": traders, "trades": week, "show": sorted([t for t in (best, worst) if t], key=lambda t: t["entered"]),
             "days": [{"day": date.fromisoformat(d).strftime("%a").upper(), "open": d in has_blog,
                       **_totals([t for t in week if t["exited"][:10] == d])} for d in days],
             "since_start": _snap(_totals([t for t in done if t["exited"][:10] <= days[-1]]), text)}
