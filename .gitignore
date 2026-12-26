@@ -5,3 +5,4 @@ site/
 *.mp4
 *.wav
 .env
+growth/
