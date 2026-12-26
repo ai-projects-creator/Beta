@@ -1,0 +1,16 @@
+{"id": "intro", "label": "WHAT IS THIS PROJECT?", "names": {},
+ "caption": "What happens when you let an AI trade the news and nobody steps in?\n\nThis is a research and learning project about AI and the limits of automated systems. The stock market is our test: an AI reads breaking news, judges what it means, and fixed rules decide what to do. We share how it works, mistakes included.",
+ "hashtags": ["AI", "AIagents", "automation", "buildinpublic", "papertrading"],
+ "scenes": [
+  {"type": "i_hook", "color": "#e5482d", "hits": [[1, 0.35, 0.8]], "lines": ["What happens if you let an AI trade the news,", "and nobody steps in?"]},
+  {"type": "i_lab", "color": "#6a3fb5", "hits": [[1, 0.5, 0.5], [2, 0.4, 0.5]], "lines": ["This is a research project. The goal is to learn:", "what can AI do on its own,", "and where does it break?"]},
+  {"type": "i_grade", "color": "#efae1f", "hits": [[1, 0.35, 0.5], [1, 0.8, 0.5], [1, 1.25, 0.5], [1, 1.7, 0.5]], "lines": ["Why the stock market? Because it answers back.", "The real world grades every single decision."]},
+  {"type": "i_news", "color": "#2b50d8", "hits": [[0, 1.2, 0.8]], "lines": ["Here's the idea. News breaks about a company.", "A drug gets approved. A big deal falls apart.", "Investors rush in, and the price moves."]},
+  {"type": "i_gap", "color": "#1c7f56", "hits": [[1, 0.2, 0.6]], "lines": ["For a short while, nobody agrees what it's worth.", "That gap is what news traders are after."]},
+  {"type": "i_race", "color": "#f09bb8", "hits": [], "lines": ["The catch? Professional machines react in a fraction of a second.", "Our robot will never win that race."]},
+  {"type": "i_read", "color": "#0f7c86", "hits": [[1, 0.1, 0.5], [2, 0.1, 0.5], [3, 0.1, 0.5]], "lines": ["So it tries to read better, not faster.", "Is this really new?", "Does it matter?", "Does everyone already know?"]},
+  {"type": "i_rules", "color": "#e58a2d", "hits": [[1, 0.5, 0.4], [1, 1.1, 0.4], [1, 1.7, 0.4]], "lines": ["The AI only gives its opinion.", "Fixed rules decide whether to buy, how much, and when to get out."]},
+  {"type": "i_paper", "color": "#1c7f56", "hits": [[0, 0.7, 0.7], [1, 0.1, 0.5], [1, 0.9, 0.5]], "lines": ["And it's all paper money.", "No real trades, and no advice."]},
+  {"type": "i_wrong", "color": "#3a3631", "hits": [[1, 0.7, 0.9]], "lines": ["It will misread things.", "It will be confidently wrong.", "Those are the parts worth studying."]},
+  {"type": "out", "color": "#14284f", "sign": "@projectbetaaitrading", "snow": false, "hat": false, "hits": [], "lines": ["We'll share all of it, mistakes included.", "Follow along, and learn with us."]}
+ ]}

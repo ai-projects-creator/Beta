@@ -79,6 +79,8 @@ def mix(board: dict, vo: np.ndarray, sr: int) -> np.ndarray:
 
 def hits(sc: dict) -> list[tuple[float, float]]:
     """When something is stamped on the page. Mirrors the timings in page.html."""
+    if "hits" in sc:  # hand-made videos list their own: [line, seconds after it starts, loudness]
+        return [(sc["marks"][i] + d, a) for i, d, a in sc["hits"]]
     a, last = sc["marks"][0], sc["marks"][-1]
     if sc["type"] == "hook":
         return [(a + 1.3 + i * .45, .5) for i in range(len(sc["stamps"]))]
