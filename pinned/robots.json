@@ -1,0 +1,20 @@
+{
+ "id": "robots",
+ "label": "MEET THE ROBOTS",
+ "names": {},
+ "caption": "Three robots read the same news with the same AI, and each one trades it differently.\n\nSniper is picky, Drift rider is patient, Hunter takes chances. Running them side by side helps us tell a good idea from a lucky one. All with paper money.\n\nWhich one would you trust?",
+ "hashtags": [
+  "AI",
+  "AIagents",
+  "automation",
+  "buildinpublic",
+  "papertrading"
+ ],
+ "scenes": [
+  {"type": "r_three", "color": "#6a3fb5", "hits": [[1, 0.1, 0.6]], "lines": ["Same news. Same AI.", "Three very different personalities."]},
+  {"type": "r_sniper", "color": "#e5482d", "hits": [[0, 0.2, 0.7], [1, 0.85, 0.4], [1, 1.2, 0.5], [1, 1.55, 0.4], [2, 0.8, 0.5], [2, 2.8, 0.6]], "lines": ["Meet Sniper.", "Sniper is picky. It only trusts major news outlets,", "waits for good odds, and is out again within ninety minutes."]},
+  {"type": "r_drift", "color": "#2b50d8", "hits": [[0, 0.2, 0.7], [1, 0.1, 0.6]], "lines": ["This is Drift rider.", "It's patient. It thinks big news takes days to sink in,", "so it holds on while the price keeps moving its way."]},
+  {"type": "r_hunter", "color": "#efae1f", "hits": [[0, 0.2, 0.7], [1, 0.25, 0.6], [2, 1.6, 0.7]], "lines": ["And this is Hunter.", "Hunter takes chances the others won't.", "But every day, it sells everything before the market closes."]},
+  {"type": "r_why", "color": "#0f7c86", "hits": [[0, 0.2, 0.6], [1, 0.6, 0.6], [2, 0.4, 0.6]], "lines": ["Why three?", "Because one robot can just get lucky.", "Three let us compare."]},
+  {"type": "r_vote", "color": "#14284f", "hits": [[0, 0.4, 0.6], [1, 0.2, 0.6]], "lines": ["It's all paper money.", "Which one would you trust?"]}
+ ]}
