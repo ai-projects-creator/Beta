@@ -400,3 +400,15 @@ def test_pots_match_the_results_and_the_reset():
     done = [{"version": "C", "pnl": -7.5, "exited": "2026-12-16 17:00"}, {"version": "C", "pnl": 20.0, "exited": "2026-12-28 17:00"}]
     assert sheet.pots_at(done, "2026-12-24") == {"A": 1000.0, "B": 1000.0, "C": 992.5}
     assert sheet.pots_at(done, "2026-12-28") == {"A": 10000.0, "B": 10000.0, "C": 10020.0}
+
+
+def test_a_posted_video_loses_its_file_but_keeps_its_caption(tmp_path, monkeypatch):
+    monkeypatch.setattr(app, "SITE", tmp_path)
+    (tmp_path / "a.mp4").write_bytes(b"x")
+    (tmp_path / "b.mp4").write_bytes(b"x")
+    st = app.State()
+    st.videos.update(a={"status": "posted", "file": "a.mp4", "caption": "c", "made": 1.0},
+                     b={"status": "approved", "file": "b.mp4", "caption": "d", "made": 1.0})
+    app._tidy(st)
+    assert st.videos["a"] == {"status": "posted", "caption": "c", "made": 1.0}
+    assert (tmp_path / "b.mp4").exists() and not (tmp_path / "a.mp4").exists()
