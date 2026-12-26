@@ -103,8 +103,8 @@ def test_rejected_draft_goes_back_with_reasons_then_falls_back():
     assert story.write(f, c) == (good, True) and "9.99" in seen[1]["messages"][0]["content"]
     c, seen = client(good, good, reviews=[["BBB was a win, not a loss"], []])
     assert story.write(f, c) == (good, True) and "BBB was a win" in seen[2]["messages"][0]["content"]
-    assert story.write(f, client(good, good, good, reviews=[["x"]] * 3)[0])[1] is False
-    assert story.write(f, client(bad, bad, bad)[0])[1] is False
+    assert story.write(f, client(*[good] * 5, reviews=[["x"]] * 5)[0])[1] is False
+    assert story.write(f, client(*[bad] * 5)[0])[1] is False
     assert story.write(f, client(RuntimeError("down"))[0])[1] is False
 
 
@@ -294,7 +294,7 @@ def test_waits_for_the_video_address_and_reports_missing_label(world):
     world.add("approved")
     world.up = False
     app.post()
-    assert world.published == [] and State().videos["d"]["status"] == "approved"
+    assert world.published == [] and "tries" not in State().videos["d"]
     world.up, world.label = True, False
     app.post()
     assert n(world, "publish") == 1 and "AI label" in world.sent[-1]
