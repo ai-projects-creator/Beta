@@ -31,6 +31,8 @@ log = logging.getLogger("paperbot.blog")
 TZ, NY = ZoneInfo("CET"), ZoneInfo("America/New_York")
 MODEL = os.environ.get("BLOG_MODEL") or "claude-sonnet-5-6"
 FIRST = Path(__file__).parent / "posts"   # the first posts, written before the blog existed
+GUIDES = Path(__file__).parent / "guides" # the introduction, pinned at the top of the front page
+PINNED = Path(__file__).parents[1] / "pinned"
 PER_RUN = 2                               # posts written with Claude in one run, so that a run stays short
 MAX_RUNS = 6                              # after this many failed runs the plain post is used
 REASONS = {"stop": "Stop-loss", "take_profit": "Target hit", "time": "Time limit", "close": "End of day",
@@ -159,7 +161,7 @@ TABLES = ("trades", "robots", "funnel")
 
 
 def blocks(text: str) -> list[dict]:
-    """Paragraphs, lists and tables of a section."""
+    """Paragraphs, lists and tables of a section. Lines that start with "| " are a table of their own, its first line the head."""
     out: list[dict] = []
     for x in filter(None, (x.strip() for x in text.split("\n"))):
         if x.startswith("• "):
@@ -168,6 +170,10 @@ def blocks(text: str) -> list[dict]:
             out[-1]["ul"].append(x[2:])
         elif x.strip("[]") in TABLES and x.startswith("[["):
             out.append({"table": x.strip("[]")})
+        elif x.startswith("| "):
+            if not out or "rows" not in out[-1]:
+                out.append({"rows": []})
+            out[-1]["rows"].append([c.strip() for c in x[2:].split(" | ")])
         else:
             out.append({"p": x})
     return out
@@ -310,14 +316,28 @@ def stored() -> list[dict]:
     return [json.loads(p.read_text()) for p in sorted((SITE / "data").glob("2*.json"))]
 
 
-def first_posts() -> dict[str, dict]:
-    """The posts written before the blog existed: a line of JSON, then the story."""
+def guides() -> list[dict]:
+    """The introduction, in reading order. The file name without its number is the address."""
+    out = [{**s, "slug": k.split("-", 1)[1], "sections": [{"heading": "", "blocks": blocks(s["opening"])}]
+            + [{"heading": x["heading"], "blocks": blocks(x["text"])} for x in s["sections"]]} for k, s in stories(GUIDES).items()]
+    bad = [g["slug"] for g in out if unsafe(g)]
+    if bad:
+        log.warning("not published: %s", ", ".join(bad))
+    return [g for g in out if g["slug"] not in bad]
+
+
+def stories(folder: Path) -> dict[str, dict]:
+    """Stories that are kept as files: a line of JSON, then the story."""
     out = {}
-    for p in sorted(FIRST.glob("*.md")):
+    for p in sorted(folder.glob("*.md")):
         head, _, text = p.read_text().partition("\n")
         opening, sections = split(text)
         out[p.stem] = {**json.loads(head), "opening": opening, "sections": sections}
     return out
+
+
+def first_posts() -> dict[str, dict]:
+    return stories(FIRST)
 
 
 def _keep(post: dict):
@@ -375,11 +395,14 @@ SHORTCODE = re.compile(r"https://www\.instagram\.com/(?:[\w.]+/)?(?:reel|p)/[\w-
 
 
 def add_videos(notes: dict, listing=None):
-    """Links each posted video to its post or week. Instagram's list is only read when a posted video has no link yet."""
+    """Links each posted video to its post, week or guide. Instagram's list is only read when a posted video has no link yet."""
     from . import growth
     links = notes.setdefault("videos", {})
     posted = {vid: v for vid, v in State().videos.items() if v["status"] == "posted" and v.get("caption") and vid not in links}
-    if not posted:
+    # the videos pinned on Instagram were made by hand: they are known by the first line of their text
+    pinned = {g["video"]: growth._squash(json.loads((PINNED / f"{g['video']}.json").read_text())["caption"].split("\n")[0])
+              for g in guides() if g["video"] not in links}
+    if not posted and not pinned:
         return
     try:
         if listing is None:
@@ -395,6 +418,10 @@ def add_videos(notes: dict, listing=None):
         if SHORTCODE.fullmatch(link):
             text = v["caption"].split("\n\n")[0].strip()
             links[vid] = {"link": link.rstrip("/") + "/", "text": "" if blocked(text) else text}
+    for vid, line in pinned.items():
+        link = next((x for c, x in by.items() if line in c and SHORTCODE.fullmatch(x)), None)
+        if link:
+            links[vid] = {"link": link.rstrip("/") + "/", "text": ""}
 
 
 def publish(client=None):
@@ -413,7 +440,7 @@ def publish(client=None):
     path.write_text(json.dumps(notes, indent=1, ensure_ascii=False))
     posts = stored()
     if posts:
-        site.draw(posts, notes.get("videos", {}), datetime.now(TZ).date())
+        site.draw(posts, notes.get("videos", {}), datetime.now(TZ).date(), guides())
     log.info("%d posts online", len(posts))
 
 

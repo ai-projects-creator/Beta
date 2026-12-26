@@ -33,7 +33,9 @@ def esc(s) -> str:
 
 
 def rich(s: str) -> str:
-    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", esc(s)).replace("**", "")
+    """**bold**, and [links](../inside/) to other pages of the blog."""
+    s = re.sub(r"\[([^\]]+)\]\((\.\./[\w./-]+)\)", r'<a href="\2">\1</a>', esc(s))
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s).replace("**", "")
 
 
 def long(d: date) -> str:
@@ -67,7 +69,7 @@ def sources(s: str) -> str:
 
 def _table(cls: str, caption: str, head: list[tuple[str, bool]], rows: list[str]) -> str:
     th = "".join(f'<th scope="col"{" class=n" if n else ""}>{esc(h)}</th>' for h, n in head)
-    return (f'<div class="table" tabindex="0" role="region" aria-label="{esc(caption)}"><table class="{cls}"><caption>{esc(caption)}</caption>'
+    return (f'<div class="table" tabindex="0" role="region" aria-label="{esc(caption or "Table")}"><table class="{cls}">{f"<caption>{esc(caption)}</caption>" if caption else ""}'
             f"<thead><tr>{th}</tr></thead><tbody>{''.join(rows)}</tbody></table></div>")
 
 
@@ -103,6 +105,14 @@ def funnel(p: dict) -> str:
     rows = [f'<tr><th scope="row">{esc(r["label"])}</th><td class="n">{r["count"]:,}</td><td class="bar"><i style="width:{r["count"] / top * 100:.1f}%"></i></td></tr>'
             for r in p["funnel"]]
     return _table("", "What happened to the day's headlines", [("", 0), ("Headlines", 1), ("", 0)], rows) if rows else ""
+
+
+def own(rows: list[list[str]]) -> str:
+    """A table written in the text itself."""
+    head, *body = rows
+    n = [all(re.fullmatch(r"[\d,.]+", r[i]) for r in body) for i in range(len(head))]
+    cells = lambda r: "".join(f'<td class="n">{esc(c)}</td>' if n[i] else f"<td>{esc(c)}</td>" for i, c in enumerate(r) if i)
+    return _table("own", "", list(zip(head, n)), [f'<tr><th scope="row">{esc(r[0])}</th>{cells(r)}</tr>' for r in body])
 
 
 TABLES = {"trades": trades, "robots": robots, "funnel": funnel}
@@ -185,11 +195,10 @@ def chart(posts: list[dict]) -> str:
 
 # --- pages
 
-def post_page(p: dict, before: dict | None, after: dict | None, videos: dict, weeks: set[date]):
-    d = date.fromisoformat(p["date"])
-    vids = "".join(video(videos[k], t) for k, t in ((p["date"], "The day in a short video"), (f'{p["date"]}-trade', "Trade of the day, in a short video")) if k in videos)
-    text, first = [], True
-    for s in p["sections"]:
+def _text(p: dict, vids: str) -> str:
+    """The sections of a story, with its videos after the first one."""
+    text = []
+    for i, s in enumerate(p["sections"]):
         if s["heading"]:
             text.append(f"<h2>{esc(s['heading'])}</h2>")
         for b in s["blocks"]:
@@ -198,11 +207,41 @@ def post_page(p: dict, before: dict | None, after: dict | None, videos: dict, we
             elif "ul" in b:
                 text.append("<ul>" + "".join(f"<li>{rich(x)}</li>" for x in b["ul"]) + "</ul>")
             else:
-                text.append(TABLES[b["table"]](p))
-        if first and vids:
+                text.append(own(b["rows"]) if "rows" in b else TABLES[b["table"]](p))
+        if not i:
             text.append(vids)
-        first = False
-    quote = f'<div class="cutout"><div class="quote"><p>{esc(p["takeaway"])}</p><button data-share="{esc(p["takeaway"])}">Share this story</button></div></div>'
+    return "".join(text)
+
+
+def _short(p: dict) -> str:
+    return f'<div class="short"><h2>The short version</h2><ul>{"".join(f"<li>{rich(x)}</li>" for x in p["short"])}</ul></div>'
+
+
+def _quote(p: dict) -> str:
+    return f'<div class="cutout"><div class="quote"><p>{esc(p["takeaway"])}</p><button data-share="{esc(p["takeaway"])}">Share this story</button></div></div>'
+
+
+def _ld(p: dict, path: str, **more) -> str:
+    data = {"@context": "https://schema.org", "@type": "BlogPosting", "headline": p["title"], "description": p["summary"], **more,
+            "image": f"{base()}/{path}picture.png", "url": f"{base()}/{path}",
+            "author": {"@type": "Organization", "name": f"{NAME} AI"}, "publisher": {"@type": "Organization", "name": NAME}}
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + "</script>"
+
+
+def guide_page(g: dict, after: dict | None, videos: dict):
+    path = f"start/{g['slug']}/"
+    vids = video(videos[g["video"]], "The same in a short video") if g["video"] in videos else ""
+    more = f'<a href="../{after["slug"]}/"><span>Read next</span>{esc(after["title"])}</a>' if after else '<a href="../../#posts"><span>Read next</span>The daily stories</a>'
+    page(path + "index.html", g["title"], g["summary"], f"""<article class="wrap"><header class="read"><p class="meta"><b>Start here</b></p>
+<h1>{esc(g['title'])}</h1><p class="stand">{esc(g['standfirst'])}</p><p class="by">Written by AI. {NOTICE}</p></header>
+<figure class="wide"><div class="cutout"><img src="picture.png" alt="{esc(g['picture']['alt'])}" width="1200" height="630"></div><figcaption>Picture made by AI.</figcaption></figure>
+<div class="read">{_short(g)}<div class="text">{_text(g, vids)}</div>{_quote(g)}</div>
+<nav class="read more" aria-label="Read next">{more}</nav></article>""", path + "picture.png", "article", _ld(g, path))
+
+
+def post_page(p: dict, before: dict | None, after: dict | None, videos: dict, weeks: set[date], start: str = ""):
+    d = date.fromisoformat(p["date"])
+    vids = "".join(video(videos[k], t) for k, t in ((p["date"], "The day in a short video"), (f'{p["date"]}-trade', "Trade of the day, in a short video")) if k in videos)
     made = date.fromisoformat(p["published"])
     late = (f"This story was published later, not at the time. It covers {long(d)} and was written on {long(date.fromisoformat(p.get("written", p["published"])))} from the AI's own log of that day. "
             if made > d + timedelta(days=1) else "")
@@ -211,18 +250,15 @@ def post_page(p: dict, before: dict | None, after: dict | None, videos: dict, we
     body = f"""<article class="wrap"><header class="read"><p class="meta"><b>{day_label(p)}</b> &nbsp; <time datetime="{p['date']}">{long(d)}</time></p>
 <h1>{esc(p['title'])}</h1><p class="stand">{esc(p['standfirst'])}</p><p class="by">Written by AI. {NOTICE}</p></header>
 <figure class="wide">{_img(p, '../../', False)}<figcaption>Picture made by AI.</figcaption></figure>
-<div class="read"><div class="short"><h2>The short version</h2><ul>{''.join(f'<li>{rich(x)}</li>' for x in p['short'])}</ul></div>
-<div class="text">{''.join(text)}</div>{quote}
-<p>A new story appears after every trading day. <a href="{instagram()}" rel="noopener">Follow Project Beta on Instagram</a> to get it as a short video.</p>
+<div class="read">{_short(p)}
+<div class="text">{_text(p, vids)}</div>{_quote(p)}
+<p>{start}A new story appears after every trading day. <a href="{instagram()}" rel="noopener">Follow Project Beta on Instagram</a> to get it as a short video.</p>
 <p class="note">{late}{week.strip()}</p></div>
 <nav class="read more" aria-label="More posts">{more}</nav></article>"""
     if not late and not week:
         body = body.replace('<p class="note"></p>', "")
-    data = {"@context": "https://schema.org", "@type": "BlogPosting", "headline": p["title"], "description": p["summary"], "datePublished": p["published"],
-            "about": f"Paper trading on {p['date']}", "image": f"{base()}/posts/{p['date']}/picture.png", "url": f"{base()}/posts/{p['date']}/",
-            "author": {"@type": "Organization", "name": f"{NAME} AI"}, "publisher": {"@type": "Organization", "name": NAME}}
-    ld = '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + "</script>"
-    page(f"posts/{p['date']}/index.html", p["title"], p["summary"], body, f"posts/{p['date']}/picture.png", "article", ld)
+    page(f"posts/{p['date']}/index.html", p["title"], p["summary"], body, f"posts/{p['date']}/picture.png", "article",
+         _ld(p, f"posts/{p['date']}/", datePublished=p["published"], about=f"Paper trading on {p['date']}"))
 
 
 def week_page(monday: date, posts: list[dict], videos: dict):
@@ -248,7 +284,7 @@ def week_page(monday: date, posts: list[dict], videos: dict):
 {_table("", "Robot by robot", [("Robot", 0), ("Trades", 1), ("Wins", 1), ("Result", 1)], rr)}</div></article>""", f"posts/{pic['date']}/picture.png")
 
 
-def front(posts: list[dict], weeks: list[date]):
+def front(posts: list[dict], weeks: list[date], guides: list[dict] = ()):
     new, s = posts[-1], posts[-1]["since_start"]
     d = lambda p: f'<p class="meta"><b>{day_label(p)}</b> &nbsp; {long(date.fromisoformat(p["date"]))}</p>'
     items = "".join(f'<a class="item" href="posts/{p["date"]}/">{_img(p, "")}<div>{d(p)}<h3>{esc(p["title"])}</h3><p class="sum">{esc(p["standfirst"])}</p></div></a>'
@@ -257,11 +293,13 @@ def front(posts: list[dict], weeks: list[date]):
                  for m in reversed(weeks))
     rr = [f'<tr><th scope="row">{esc(r["robot"])}</th><td class="n">{r["since_start"]["trades"]}</td><td class="n">{r["since_start"]["wins"]}</td><td class="n">{result(_since(new, r))}</td></tr>'
           for r in new["robots"]]
+    start = "".join(f'<li><a href="start/{g["slug"]}/"><img src="start/{g["slug"]}/picture.png" alt="" width="1200" height="630" loading="lazy">{esc(g["card"])}</a></li>' for g in guides)
+    start = f'<nav class="start" aria-labelledby="new"><h2 id="new">New here?</h2><ul>{start}</ul></nav>' if start else ""
     score = f"""<section class="score" aria-label="The score so far"><div class="wrap"><div><h2>The score so far</h2><span class="big">{money(s['pnl']) if s['pnl'] else '$0.00'}</span>
 <p>in paper money, after {s['trades']} trade{'' if s['trades'] == 1 else 's'} and all costs. {s['wins']} of them won.</p>
 {_table("", "Robot by robot", [("Robot", 0), ("Trades", 1), ("Wins", 1), ("Result", 1)], rr)}</div>{chart(posts)}</div></section>"""
     page("index.html", f"{NAME}: can an AI trade the news?", "Three AI robots trade US stocks on breaking news with paper money. An AI writes an honest diary of every day: wins, losses and bugs.",
-         f"""<div class="wrap"><div class="intro"><h1>Can an AI make money by reading the news?</h1><p>Three robots try it every trading day, with paper money. An AI writes down what happens, including the embarrassing parts.</p></div>
+         f"""<div class="wrap"><div class="intro"><h1>Can an AI make money by reading the news?</h1><p>Three robots try it every trading day, with paper money. An AI writes down what happens, including the embarrassing parts.</p></div>{start}
 <a class="lead" href="posts/{new['date']}/">{_img(new, '', False)}<div>{d(new)}<h2>{esc(new['title'])}</h2><p>{esc(new['standfirst'])}</p></div></a></div>{score}
 <div class="wrap"><section class="list" id="posts"><h2>Earlier stories</h2>{items}</section>{f'<section class="weeks"><h2>Week by week</h2><ul>{wk}</ul></section>' if wk else ''}</div>""",
          f"posts/{new['date']}/picture.png")
@@ -291,7 +329,13 @@ def feed(posts: list[dict]):
                        f"<description>{esc(TAGLINE)} {esc(NOTICE)}</description><language>en</language>{items}</channel></rss>\n")
 
 
-def draw(posts: list[dict], videos: dict, today: date):
+def _draw_picture(p: dict, folder: str, seed: str):
+    out = SITE / folder / "picture.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(picture.png(picture.Picture(**p["picture"]), seed))
+
+
+def draw(posts: list[dict], videos: dict, today: date, guides: list[dict] = ()):
     """Every page. Weeks get a page from their Saturday on."""
     (SITE / "web").mkdir(parents=True, exist_ok=True)
     for f in ("site.css", "site.js"):
@@ -303,18 +347,20 @@ def draw(posts: list[dict], videos: dict, today: date):
     by: dict[date, list[dict]] = {}
     for p in posts:
         by.setdefault(_monday(p), []).append(p)
-        out = SITE / "posts" / p["date"] / "picture.png"
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_bytes(picture.png(picture.Picture(**p["picture"]), p["date"]))
+        _draw_picture(p, f"posts/{p['date']}", p["date"])
     weeks = sorted(m for m in by if m >= market.FIRST_DAY - timedelta(days=market.FIRST_DAY.weekday()) and today >= m + timedelta(days=5))
+    for g, after in zip(guides, [*guides[1:], None]):
+        _draw_picture(g, f"start/{g['slug']}", g["slug"])
+        guide_page(g, after, videos)
+    start = f'New here? <a href="../../start/{guides[0]["slug"]}/">Start with what this project is</a>. ' if guides else ""
     for i, p in enumerate(posts):
-        post_page(p, posts[i - 1] if i else None, posts[i + 1] if i + 1 < len(posts) else None, videos, set(weeks))
+        post_page(p, posts[i - 1] if i else None, posts[i + 1] if i + 1 < len(posts) else None, videos, set(weeks), start)
     for m in weeks:
         week_page(m, by[m], videos)
-    front(posts, weeks)
+    front(posts, weeks, guides)
     about()
     feed(posts)
     shutil.copyfile(SITE / "posts" / posts[-1]["date"] / "picture.png", SITE / "og.png")
-    urls = ["", "about/"] + [f"weeks/{m}/" for m in weeks] + [f"posts/{p['date']}/" for p in posts]
+    urls = ["", "about/"] + [f"start/{g['slug']}/" for g in guides] + [f"weeks/{m}/" for m in weeks] + [f"posts/{p['date']}/" for p in posts]
     _write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
            + "".join(f"<url><loc>{base()}/{u}</loc></url>" for u in urls) + "</urlset>\n")
