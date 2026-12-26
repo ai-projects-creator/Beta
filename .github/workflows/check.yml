@@ -1,6 +1,8 @@
 name: Check setup
 on:
   workflow_dispatch:
+    inputs:
+      what: {type: choice, options: [everything, comment replies], default: everything}
 permissions: {contents: read}
 jobs:
   check:
@@ -12,6 +14,7 @@ jobs:
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       GH_TOKEN: ${{ github.token }}
       INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+      INSTAGRAM_INSIGHTS_TOKEN: ${{ secrets.INSTAGRAM_INSIGHTS_TOKEN }}
       HANDLE: ${{ vars.HANDLE || '@projectbetaaitrading' }}
       AUTO_POST: ${{ vars.AUTO_POST }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -22,4 +25,7 @@ jobs:
         with: {python-version: "3.13", cache: pip}
       - run: pip install -q -r requirements.txt
       - run: .github/load.sh
-      - run: python -m paperbot check
+      - if: inputs.what != 'comment replies'
+        run: python -m paperbot check
+      - if: inputs.what == 'comment replies'
+        run: python -m paperbot.replies --check
