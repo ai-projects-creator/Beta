@@ -59,7 +59,7 @@ SC.quiet=(t,q)=>{const a=q.marks[0];q.traders.forEach((v,i)=>{const x=[215,540,8
   for(let j=0;j<2;j++)txt('z',x+90+j*34,740-j*52+Math.sin(t*2+i+j)*10,48+j*18,BIG,'#fff');
   tag(cash(v.equity),x,1290,fit(cash(v.equity),44,BIG,280),BIG,INK,'#fff',0,k)});
  if(q.marks[1]&&t>q.marks[1])tag('0 TRADES',540,620,90,BIG,'#ffd23f',INK,-.05,slam(t,q.marks[1]))};
-SC.trade=(t,q)=>{const s=q.marks,h=t>s[1]+.15,w=q.pnl>0,fg=q.color=='#1c7f56'?'#fff':INK;
+SC.trade=(t,q)=>{const s=q.marks,h=t>s[1]+.15,w=q.pnl>0,fg=['#efae1f','#f09bb8','#e58a2d','#e5482d'].includes(q.color)?INK:'#fff';
  const top=600,bot=1010,all=[q.target,q.stop,q.entry,q.exit],hi=Math.max(...all),lo=Math.min(...all),Y=p=>bot-(p-lo)/((hi-lo)||1)*(bot-top);
  at(540,405,-.025,bounce(t,s[0]-.1),()=>{rect(-440,-95,880,190,PAPER);const z=Math.min(fit(q.h1,66,NEWS,820,0),fit(q.h2,66,NEWS,820,0));txt(q.h1,0,q.h2?-36:0,z,NEWS,INK);txt(q.h2,0,38,z,NEWS,INK)});
  const ap=P(t,s[0]+.5,.3)*(1-P(t,s[1]+.12,.1));
@@ -75,18 +75,6 @@ SC.total=(t,q)=>{const a=q.marks[0],n=q.chips.length,per=n<=3?3:5,z=n<=3?62:40;
  q.chips.forEach((v,i)=>{const row=Math.floor(i/per),inrow=Math.min(per,n-row*per),dx=n<=3?325:200,x=540+((i%per)-(inrow-1)/2)*dx;tag(money(v),x,(n>5?355:400)+row*85,z,BIG,v>0?'#ffd23f':'#d8321f',v>0?INK:'#fff',[-.05,.04,-.03][i%3],bounce(t,a-.1+i*.08))});
  const w=q.pnl>0;robot(540,1090,.85,w?{look:[0,-.7],mouth:1,aL:2.4,aR:-2.4,blink:t%2<.12}:{look:[0,.9],mouth:-1,brow:.3,blink:t%2<.12,tilt:.05});
  if(t>a+.8){const m=money(q.pnl);tag(m,540,640,fit(m,200,BIG,960),BIG,PAPER,INK,-.05,slam(t,a+.8))}};
-SC.week=(t,q)=>{const a=q.marks[0];q.days.forEach((d,i)=>{const k=bounce(t,a+.1+i*.28),x=[215,540,865,378,702][i],y=i<3?440:720;if(k<=0)return;at(x,y,[-.04,.03,-.02,.04,-.03][i],k,()=>{const up=d.pnl>0,idle=!d.trades;
-   rect(-150,-125,300,250,!d.open||idle?PAPER:up?'#ffd23f':'#d8321f');const f=idle||up?INK:'#fff';txt(d.day,0,-72,52,BIG,f);
-   if(!d.open)txt('CLOSED',0,20,44,BIG,'#8b857a');else if(idle){txt('$0',0,10,72,BIG,INK);txt('NO TRADES',0,80,28,CAP,INK)}else{txt(money(d.pnl),0,10,58,BIG,f);txt(d.trades+(d.trades==1?' TRADE':' TRADES'),0,80,28,CAP,f)}})});
- const i=Math.min(4,Math.floor(Math.max(0,t-a)/.28));robot(540,1120,.72,{look:[[-.8,0,.8,-.4,.4][i],-1],mouth:.3,blink:t%2.1<.1});
- const c=q.marks[q.marks.length-1]+.1;if(q.marks.length>1&&t>c)tag('PAPER MONEY',540,890,60,BIG,'#1e8a5b','#fff',-.05,slam(t,c))};
-SC.race=(t,q)=>{const a=q.marks[0],mx=Math.max(5,...q.traders.map(v=>Math.abs(v.pnl))),p=out3(P(t,a+.5,1.6));
- g.strokeStyle='#fff';g.lineWidth=6;g.setLineDash([20,16]);g.beginPath();g.moveTo(60,820);g.lineTo(1020,820);g.stroke();g.setLineDash([]);txt('BREAK EVEN',378,790,24,CAP,'#fff');
- q.traders.forEach((v,i)=>{const x=[215,540,865][i],y=820-v.pnl/mx*170*p,n=v.trader.toUpperCase();
-  tag(n,x,400,fit(n,58,BIG,290),BIG,PAPER,INK,[-.04,.03,-.03][i],bounce(t,a+i*.12));
-  rect(x-95,y+215,190,1330-(y+215),['#e5482d','#2b50d8','#ffd23f'][i]);
-  robot(x,y+58,.46,{bulb:['#e5482d','#2b50d8','#ffd23f'][i],blink:!v.trades||t%2.2<.1,mouth:v.trades?(v.pnl>0?1:-1):.1,brow:v.trades&&v.pnl<0?.3:0,look:[0,v.pnl<0?.7:0]});
-  if(t>a+.8){const m=v.pnl?money(v.pnl):'$0';tag(m,x,510,fit(m,62,BIG,280),BIG,v.pnl>0?'#ffd23f':v.pnl<0?'#d8321f':INK,v.pnl>0?INK:'#fff',.02,slam(t,a+.8))}})};
 SC.lesson=(t,q)=>{const s=q.marks;let k=0;s.forEach((m,i)=>{if(t>=m-.05)k=i});let v=q.visuals[k],mk=s[k];if(!q.cards.length&&(v=='confidence_cards'||v=='buy_stamps'))v='sign';
  const pose={none:{look:[Math.sin(t*2)*.5,0],mouth:0},confidence_cards:{look:[-.7,-.8]},buy_stamps:{mouth:.9,brow:-.3,aL:2.4,aR:-2.4},running_total:{mouth:q.since.pnl>0?.9:-.8},sign:{look:[0,-.9],mouth:.3}}[v];
  robot(540,1060,.86,{...pose,blink:t%2.4<.1});const X=q.cards.length==1?[540]:q.cards.length==2?[370,710]:[215,540,865];
@@ -254,6 +242,42 @@ SC.v_money=(t,q)=>{const b=mark(q,1),c=mark(q,2);
  robot(540,1160,.72,{look:[.2,-1],mouth:.9,blink:t%2.6<.12})};
 SC.v_earn=(t,q)=>{const a=q.start;tag('NOT YET',540,480,150,BIG,'#d8321f','#fff',-.04,slam(t,a+.15));if(t>a+1.3)tag('EARN IT FIRST',540,670,84,BIG,PAPER,INK,.025,slam(t,a+1.3));
  const y=Math.sin(t*7);robot(540,1090,.8,{look:[0,-.3],mouth:y>0?.3:-.3,brow:-.25,aL:2.75,aR:-2.75,blink:t%2.6<.1});rect(250,900,580,22,INK);disc(240,911,66,INK);disc(840,911,66,INK)};
+// ---- "Trade of the day" ----
+SC.t_news=(t,q)=>{const a=q.start,p=out3(P(t,a+.05,.55));at(540,650,(1-p)*7-.03,.1+.95*p,()=>{rect(-430,-290,860,580,PAPER);txt('BREAKING NEWS',0,-225,50,NEWS,INK);g.fillStyle=INK;g.fillRect(-380,-185,760,7);
+  g.fillStyle='#d8321f';g.fillRect(-380,-155,760,200);const z=Math.min(fit(q.h1,70,NEWS,720,0),fit(q.h2,70,NEWS,720,0));txt(q.h1,0,q.h2?-96:-55,z,NEWS,'#fff');txt(q.h2,0,-14,z,NEWS,'#fff');
+  g.fillStyle='#9a9388';for(let i=0;i<5;i++){g.fillRect(-380,85+i*36,360,15);g.fillRect(20,85+i*36,i==4?220:360,15)}});
+ if(t>a+.8)tag(q.company,540,975,fit(q.company,76,BIG,880),BIG,'#ffd23f',INK,.025,bounce(t,a+.8));
+ robot(540,1230,.55,{look:[Math.sin(t*3)*.7,-1],mouth:.2,blink:t%2.3<.1})};
+SC.t_thought=(t,q)=>{const a=q.start,m=q.marks[q.marks.length-1]+.9;const z=bounce(t,a+.15);
+ if(z>0)at(540,560,0,z,()=>{[[-290,0,150],[-150,-110,170],[60,-120,190],[260,-50,170],[300,70,130],[-230,90,140],[0,100,190],[180,110,150]].forEach(c=>disc(c[0],c[1],c[2],PAPER,{sh:0}));
+  const n=q.expected!=null&&q.confidence!=null;
+  if(q.confidence!=null){const x=n?-185:0,k=Math.round(q.confidence*out3(P(t,a+.35,.8)));txt(k+'%',x,-40,120,BIG,INK);txt('SURE',x,55,46,CAP,INK)}
+  if(q.expected!=null){const x=n?185:0;txt((q.side=='long'?'+':'\u2212')+q.expected+'%',x,-40,fit('+'+q.expected+'%',100,BIG,330,0),BIG,q.side=='long'?'#1e8a5b':'#d8321f');txt('EXPECTED MOVE',x,55,34,CAP,INK)}});
+ disc(700,850,38,PAPER,{sh:0});disc(655,925,22,PAPER,{sh:0});
+ const s=t>m;robot(540,1160,.72,{glasses:true,look:s?[0,0]:[.5,-1],mouth:s?.1:.2,brow:s?.12:0,aR:s?-.35:-2.1,blink:t%2.4<.1});
+ if(s)sign2(q.sign,800,t,m)};
+function sign2(rows,y,t,m){rows.forEach((r,i)=>tag(r,540,y+i*125,fit(r,92,BIG,820),BIG,i%2?PAPER:'#ffd23f',INK,i%2?.025:-.03,slam(t,m+i*.15)))}
+// ---- weekly ----
+SC.w_robots=(t,q)=>{const mx=Math.max(5,...q.traders.map(v=>Math.abs(v.pnl)));let now=0;q.marks.forEach((m,i)=>{if(t>=m-.05)now=i});
+ q.traders.forEach((v,i)=>{const m=q.marks[i]??1e9,on=t>=m-.05,x=[215,540,865][i],c=TRIO[i][1],p=out3(P(t,m+.1,.6)),y=960-v.pnl/mx*80*p,hop=on&&now==i?-Math.abs(Math.sin((t-m)*6))*26:0;
+  rect(x-140,y+190,280,1380-(y+190),c);txt(v.trades?v.trades+(v.trades==1?' TRADE':' TRADES'):'NO TRADES',x,y+240,30,CAP,i==2?INK:'#fff');
+  robot(x,y+38+hop,.46,{bulb:c,glasses:i==0,blink:!on||t%2.2<.1,mouth:!on?0:v.trades?(v.pnl>0?1:-.8):.1,brow:on&&v.trades&&v.pnl<0?.3:0,look:on?[0,0]:[(now-i)*.6,0],aL:on&&v.pnl>0?2.4:.35,aR:on&&v.pnl>0?-2.4:-.35});
+  tag(v.trader.toUpperCase(),x,[425,470,425][i],fit(v.trader.toUpperCase(),58,BIG,300),BIG,on&&now==i?'#ffd23f':PAPER,INK,[-.04,.03,-.03][i],bounce(t,q.start-.1+i*.1));
+  if(t>m+.4){const s=v.pnl?money(v.pnl):'$0';tag(s,x,[560,605,560][i],fit(s,66,BIG,290),BIG,v.pnl>0?'#1e8a5b':v.pnl<0?'#d8321f':INK,'#fff',.02,slam(t,m+.4))}})};
+SC.w_change=(t,q)=>{const a=q.start,b=mark(q,1),c=mark(q,2),n=q.sign.length;
+ tag(q.title,540,365,62,BIG,INK,'#fff',-.02,bounce(t,a));
+ if(t<b){const k=Math.sin(t*9)*.03;at(540,640,k,1,()=>{rect(-300,-150,600,300,BOXD);g.strokeStyle=INK;g.lineWidth=12;g.lineJoin='round';g.beginPath();[[-40,-150],[25,-80],[-50,-20],[45,50],[-15,150]].forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()});
+  tag('PROBLEM',540,640,120,BIG,'#d8321f','#fff',-.07,slam(t,a+.25));for(let i=0;i<3;i++){const p=((t*.6+i/3)%1);disc(400+i*140+Math.sin(t*2+i)*16,470-p*70,(1-p)*34+8,'rgba(28,26,23,.35)',{sh:0})}
+  robot(540,1130,.74,{look:[0,-1],mouth:-.7,brow:.3,aL:2.3,aR:-2.3,blink:t%2.3<.1});return}
+ at(540,640,.012,back(P(t,b,.35)),()=>{rect(-440,-175,880,350,PAPER);[[-400,-135],[400,-135],[-400,135],[400,135]].forEach(z=>disc(z[0],z[1],16,'#8b857a',{sh:2}))});
+ if(t>b+.3)q.sign.forEach((r,i)=>{const z=fit(r,118,BIG,780,0);at(540,640+(i-(n-1)/2)*135,-.02,slam(t,b+.3+i*.15),()=>txt(r,0,0,z,BIG,INK))});
+ const w=Math.sin(t*11)*.3,h=t<c,r=-2.35+w;
+ if(h)at(420+135*.74,1130+60*.74,r,.74,()=>{rect(-15,190,30,190,'#8a5a12');rect(-80,350,160,80,'#4a453d')});
+ robot(420,1130,.74,{look:h?[.5,-1]:[0,0],mouth:h?.3:.8,aR:h?r:-.35,aL:.35,blink:t%2.3<.1});
+ if(!h)tag('WHY?',800,985,100,BIG,'#ffd23f',INK,.06,slam(t,c))};
+SC.w_next=(t,q)=>{const a=q.start;tag(q.title,540,390,80,BIG,INK,'#fff',-.03,bounce(t,a));if(t>a+.6)sign2(q.sign,560,t,a+.6);
+ robot(450,1120,.78,{look:[.9,-.6],mouth:.7,aL:.35,aR:-2.0+Math.sin(t*1.6)*.05,blink:false});
+ at(585,1010,-.42+Math.sin(t*1.6)*.05,1,()=>{rect(-60,-34,200,68,'#4a453d');rect(130,-46,170,92,INK);rect(290,-54,34,108,'#ffd23f')})};
 let grain;function mk(){grain=document.createElement('canvas');grain.width=W;grain.height=H;const q=grain.getContext('2d'),d=q.createImageData(W,H),r=rng(3);for(let i=0;i<d.data.length;i+=4){const v=r();d.data[i]=d.data[i+1]=d.data[i+2]=v>.5?255:0;d.data[i+3]=v>.5?(v-.5)*26:(.5-v)*40}q.putImageData(d,0,0);q.strokeStyle='rgba(0,0,0,.05)';q.lineWidth=2;for(let i=0;i<260;i++){const x=r()*W,y=r()*H,a=r()*6.3,l=15+r()*40;q.beginPath();q.moveTo(x,y);q.quadraticCurveTo(x+Math.cos(a)*l*.5+6,y+Math.sin(a)*l*.5,x+Math.cos(a)*l,y+Math.sin(a)*l);q.stroke()}}
 async function loadFonts(fs){for(const[k,b]of fs){const f=new FontFace(k,`url(data:font/woff2;base64,${b})`);await f.load();document.fonts.add(f)}}
 function start(b){T=b;mk()}

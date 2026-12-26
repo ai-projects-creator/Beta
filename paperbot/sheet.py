@@ -2,13 +2,17 @@
 from __future__ import annotations
 
 import csv
+import json
 import io
 import os
 import re
 from datetime import date, timedelta
+from pathlib import Path
 
 import requests
 
+# Changes made on days without a blog post, by date. The blogs cover the rest.
+CHANGES = json.loads((Path(__file__).parent / "changes.json").read_text())
 NAMES = {"A": "Sniper", "B": "Drift rider", "C": "Hunter"}
 START_POT = 1000.0
 
@@ -42,7 +46,9 @@ def _trade(r: dict) -> dict:
             "exited": r["Exited"], "minutes": max(1, round((b - a).total_seconds() / 60)),
             "entry": num(r["Entry"]), "target": num(r["Target"]), "stop": num(r["Stop"]), "exit": num(r["Exit"]),
             "exit_reason": r["Exit reason"], "pnl": num(r["Realistic P&L $"]), "ai_confidence": num(r["AI confidence"]),
-            "headline": r["Headline"], "source": r["Source"], "ai_rationale": r["AI rationale"]}
+            "headline": r["Headline"], "source": r["Source"], "ai_rationale": r["AI rationale"],
+            "ai_expected_move_pct": num(r.get("Expected move %", "")), "ai_causal_chain": r.get("Causal chain", ""),
+            "ai_main_risk": r.get("Main risk", "")}
 
 
 def closed_trades(raw: dict) -> list[dict]:
@@ -105,6 +111,20 @@ def daily_facts(raw: dict, day: str) -> dict | None:
             "since_start": _snap(_totals([t for t in done if t["exited"][:10] <= day]), blog), "equity": equity_at(raw, day)}
 
 
+def trade_facts(raw: dict, day: str) -> dict | None:
+    """Everything for "Trade of the day": every trade closed that day, so the script can pick the one worth a look back."""
+    f = daily_facts(raw, day)
+    if not f or not f["trades"]:
+        return None
+    return {**f, "kind": "trade", "id": f"{day}-trade"}
+
+
+def changes_facts(raw: dict, day: str) -> dict | None:
+    """The same week as the weekly video, for the video about changes to the system."""
+    f = weekly_facts(raw, day)
+    return {**f, "kind": "changes", "id": f"{f['id']}-changes"} if f else None
+
+
 def weekly_facts(raw: dict, saturday: str) -> dict | None:
     """The Monday-to-Friday week that ended just before `saturday` (any day of that weekend works)."""
     s = date.fromisoformat(saturday)
@@ -123,6 +143,7 @@ def weekly_facts(raw: dict, saturday: str) -> dict | None:
     worst = s2[0] if s2 and s2[0]["pnl"] < 0 else None
     has_blog = {b["date"] for b in blogs}
     return {"kind": "weekly", "id": f"week-{days[0]}", "date": days[-1], "monday": days[0], "blogs": blogs,
+            "changes": [{"date": d, "changes": x} for d, x in sorted(CHANGES.items()) if d in days],
             "week": _totals(week), "traders": traders, "trades": week, "show": [t for t in (best, worst) if t],
             "days": [{"day": date.fromisoformat(d).strftime("%a").upper(), "open": d in has_blog,
                       **_totals([t for t in week if t["exited"][:10] == d])} for d in days],

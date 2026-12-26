@@ -5,10 +5,12 @@ on:
   #   - cron: "35 21 * * 1-5"       # after the evening blog post
   #   - cron: "10 0 * * 2-6"        # again, for a post that waited for the AI budget
   #   - cron: "15 6 * * 2-6"        # last try
+  #   - cron: "0 12 * * 2-6"        # "Trade of the day", about the last session
   #   - cron: "0 8 * * 6"           # Saturday: weekly round-up
+  #   - cron: "0 8 * * 0"           # Sunday: what we changed (skipped when nothing did)
   workflow_dispatch:
     inputs:
-      kind: {type: choice, options: [daily, weekly], default: daily}
+      kind: {type: choice, options: [daily, trade, weekly, changes], default: daily}
       date: {description: "YYYY-MM-DD (empty = newest)", required: false}
 permissions: {contents: write}
 concurrency: {group: paperbot, cancel-in-progress: false}
@@ -46,7 +48,7 @@ jobs:
       - run: .github/load.sh
       - name: Make
         env:
-          KIND: ${{ inputs.kind || (github.event.schedule == '0 8 * * 6' && 'weekly') || 'daily' }}
+          KIND: ${{ inputs.kind || (github.event.schedule == '0 8 * * 6' && 'weekly') || (github.event.schedule == '0 12 * * 2-6' && 'trade') || (github.event.schedule == '0 8 * * 0' && 'changes') || 'daily' }}
           DAY: ${{ inputs.date }}
         run: python -m paperbot make "$KIND" --date "$DAY"
       - if: always()
