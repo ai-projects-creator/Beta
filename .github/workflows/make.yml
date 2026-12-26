@@ -6,9 +6,11 @@ on:
     - cron: "15 6 * * 2-6"        # last try
     - cron: "0 8 * * 6"           # Saturday: weekly video
     - cron: "0 8 * * 0"           # Sunday: what we changed (skipped when nothing did)
+    - cron: "50 21 28-31 * *"     # last day of the month: monthly overview (does nothing on other days)
+    - cron: "25 0,6 1 * *"        # again, if the last trading day was not complete yet
   workflow_dispatch:
     inputs:
-      kind: {type: choice, options: [daily, trade, weekly, changes], default: daily}
+      kind: {type: choice, options: [daily, trade, weekly, changes, monthly], default: daily}
       date: {description: "YYYY-MM-DD (empty = newest)", required: false}
 permissions: {contents: write, actions: write}
 concurrency: {group: paperbot, cancel-in-progress: false}
@@ -46,7 +48,7 @@ jobs:
       - run: .github/load.sh
       - name: Make
         env:
-          KIND: ${{ inputs.kind || (github.event.schedule == '0 8 * * 6' && 'weekly') || (github.event.schedule == '0 8 * * 0' && 'changes') || 'daily trade' }}
+          KIND: ${{ inputs.kind || (github.event.schedule == '0 8 * * 6' && 'weekly') || (github.event.schedule == '0 8 * * 0' && 'changes') || ((github.event.schedule == '50 21 28-31 * *' || github.event.schedule == '25 0,6 1 * *') && 'monthly') || 'daily trade' }}
           DAY: ${{ inputs.date }}
         run: |
           failed=0

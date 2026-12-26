@@ -6,7 +6,7 @@ from datetime import date
 
 from . import market
 from .sheet import NAMES
-from .story import CALL_TO_ACTION, AnyScript, Changes, Script, TradeOfDay, TradeStory, Weekly
+from .story import CALL_TO_ACTION, AnyScript, Changes, Monthly, Script, TradeOfDay, TradeStory, Weekly
 
 
 # Background of the opening scene, which is also the cover in the profile grid. Red is last: the first two posts are red.
@@ -66,6 +66,26 @@ def _week(facts: dict, s: Weekly) -> list[dict]:
     return sc
 
 
+def _month(facts: dict, s: Monthly) -> list[dict]:
+    months = [{"name": m["month"][:3].upper(), "pnl": m["result"]["pnl"]} for m in facts["earlier_months"][-4:] + [facts]]
+    n = len(s.learning_lines)
+    return [{"type": "hook", "lines": s.hook_lines, "sign": s.hook_sign, "stamps": [], "mood": s.hook_mood},
+            {"type": "m_spend", "lines": s.spend_lines, "total": facts["ai_spend_usd"], "hits": [[0, .4, .6]],
+             "rows": [[k.upper(), v] for k, v in facts["ai_spend_parts_usd"].items()]},
+            {"type": "w_robots", "lines": [r.line for r in s.robots], "traders": facts["traders"],
+             "hits": [[i, .55, .6] for i in range(len(s.robots))]},
+            *([{"type": "total", "lines": [s.total_line], "pnl": facts["result"]["pnl"], "chips": facts["weeks"]}] if facts["result"]["trades"]
+              else [{"type": "lesson", "lines": [s.total_line], "visuals": ["sign"], "sign": ["0 TRADES"], "cards": [], "since": {}}]),
+            {"type": "m_compare", "lines": s.compare_lines, "months": months, "hits": [[0, .5, .6]]},
+            *([{"type": "m_evolve", "lines": [e.line for e in s.evolution], "hits": [[i, .35, .6] for i in range(len(s.evolution))],
+                "steps": [{"area": {"models": "AI MODELS", "news": "NEWS SOURCES", "budget": "BUDGET", "rules": "RULES", "social": "GOING PUBLIC"}[e.area],
+                           "sign": e.sign} for e in s.evolution]}] if s.evolution else []),
+            *({"type": "m_found", "lines": [d.line], "sign": d.sign, "title": f"DISCOVERY {i + 1}", "hits": [[0, .7, .6]]}
+              for i, d in enumerate(s.discoveries)),
+            {"type": "lesson", "lines": s.learning_lines, "visuals": ["none"] * (n - 1) + ["sign"], "sign": s.learning_sign, "cards": [], "since": {}},
+            {"type": "w_next", "lines": [s.next_line], "sign": s.next_sign, "title": "NEXT MONTH", "hits": [[0, .75, .6]]}]
+
+
 def _changes(facts: dict, s: Changes) -> list[dict]:
     many = len(s.changes) > 1
     return [{"type": "hook", "lines": s.hook_lines, "sign": s.hook_sign, "stamps": [], "mood": s.hook_mood},
@@ -93,10 +113,12 @@ def _trade_of_day(facts: dict, s: TradeOfDay) -> list[dict]:
 def _paint(scenes: list[dict], opener: str):
     """The opening changes per video. Every other scene has its usual color, unless the opening or a neighbour has it."""
     usual = {"hook": opener, "funnel": "#2b50d8", "quiet": "#e58a2d", "total": "#3a3631", "t_news": "#2b50d8", "t_thought": "#0f7c86",
-             "lesson": "#6a3fb5", "w_robots": "#0f7c86", "w_change": "#e58a2d", "w_next": "#f09bb8", "out": "#14284f"}
+             "lesson": "#6a3fb5", "w_robots": "#0f7c86", "w_change": "#e58a2d", "w_next": "#f09bb8", "m_spend": "#1c7f56", "m_compare": "#2b50d8", "m_evolve": "#6a3fb5", "out": "#14284f"}
     trades = ["#1c7f56", "#efae1f", "#f09bb8"]
     for i, x in enumerate(x for x in scenes if x["type"] == "trade"):
         x["color"] = trades[i % 3]
+    for i, x in enumerate(x for x in scenes if x["type"] == "m_found"):
+        x["color"] = ["#e58a2d", "#f09bb8", "#0f7c86"][i % 3]
     for x in scenes:
         x.setdefault("color", usual.get(x["type"]))
     for i, x in enumerate(scenes[1:], 1):
@@ -107,17 +129,20 @@ def _paint(scenes: list[dict], opener: str):
 
 # the question of the ending, painted for people who watch without sound
 ASK_SIGN = {"daily": ["CAN AI", "LEARN THIS?"], "trade": ["WOULD YOU", "HAVE BOUGHT?"], "weekly": ["PICK YOUR", "ROBOT"],
-            "changes": ["WILL IT", "WORK?"]}
+            "changes": ["WILL IT", "WORK?"], "monthly": ["WHAT SHOULD", "WE TRY?"]}
 
 
 def build(facts: dict, s: AnyScript, opener: str = OPENERS[0]) -> dict:
     d = date.fromisoformat(facts["date"])
-    sc = {"trade": _trade_of_day, "weekly": _week, "changes": _changes, "daily": _recap}[facts["kind"]](facts, s)
+    sc = {"trade": _trade_of_day, "weekly": _week, "changes": _changes, "daily": _recap, "monthly": _month}[facts["kind"]](facts, s)
     sc.append({"type": "out", "lines": CALL_TO_ACTION[facts["kind"]], "ask": ASK_SIGN[facts["kind"]],
                "sign": os.environ.get("HANDLE") or "SEE YOU SOON", "snow": d.month == 12 or (d.month == 1 and d.day < 7),
                "hat": d.month == 12 and 10 <= d.day <= 26})
     _paint(sc, opener)
-    if "monday" in facts:
+    if "month_number" in facts:
+        span = f"MONTH {facts['month_number']}"
+        when = f"{span} ({market.short(date.fromisoformat(facts['first']))}-{market.short(d)})"
+    elif "monday" in facts:
         span = f"WEEK {facts['week_number']}"
         when = f"{span} ({market.short(date.fromisoformat(facts['monday']))}-{market.short(d)})"
     else:
@@ -125,6 +150,6 @@ def build(facts: dict, s: AnyScript, opener: str = OPENERS[0]) -> dict:
         when = f"{span} ({market.short(d)})"
     sc[0]["when"] = when
     label = {"daily": "ROBOT TRADER'S DIARY", "trade": "TRADE OF THE DAY", "weekly": "THE WEEK IN REVIEW",
-             "changes": "WHAT WE CHANGED"}[facts["kind"]] + f" \u00b7 {span}"
+             "changes": "WHAT WE CHANGED", "monthly": "THE MONTH IN REVIEW"}[facts["kind"]] + f" \u00b7 {span}"
     return {"id": facts["id"], "label": label, "scenes": [x for x in sc if x["lines"]],
             "names": {t["ticker"]: t["company"] for t in facts["trades"]}}

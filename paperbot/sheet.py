@@ -39,7 +39,11 @@ def num(s: str) -> float | None:
 
 
 def load() -> dict:
-    return {"blog": fetch("Daily Blog"), "trades": fetch("Trades"), "equity": fetch("Equity")}
+    try:
+        spend = fetch("AI spend")
+    except requests.RequestException:  # only the monthly overview needs it, and it copes without
+        spend = []
+    return {"blog": fetch("Daily Blog"), "trades": fetch("Trades"), "equity": fetch("Equity"), "spend": spend}
 
 
 def _trade(r: dict) -> dict:
@@ -123,6 +127,65 @@ def changes_facts(raw: dict, day: str) -> dict | None:
     """The same week as the weekly video, for the video about changes to the system."""
     f = weekly_facts(raw, day)
     return {**f, "kind": "changes", "id": f"{f['id']}-changes"} if f else None
+
+
+# How the project itself changed: models, news sources, budgets, rules, socials. Add a line here with every such change.
+EVOLUTION = json.loads((Path(__file__).parent / "evolution.json").read_text())
+SPEND = {"screening": "Haiku $", "analysis": "Sonnet $", "second opinion": "Opus $", "other": "Other $"}
+
+
+def _month(raw: dict, done: list[dict], first: date) -> dict:
+    """Results and recorded AI spend of one calendar month, for the overview and for comparing months."""
+    key = first.isoformat()[:7]
+    ts = [t for t in done if t["exited"][:7] == key]
+    rows = [r for r in raw.get("spend", []) if r["Day (UTC)"][:7] == key]
+    parts = {k: round(sum(num(r.get(c, "")) or 0 for r in rows), 2) for k, c in SPEND.items()}
+    total = round(sum(num(r["Total $"]) or 0 for r in rows), 2)
+    if rows and parts:  # rounding must not leave the bill a cent off its total
+        top = max(parts, key=parts.get)
+        parts[top] = round(parts[top] + total - sum(parts.values()), 2) if abs(total - sum(parts.values())) < .05 else parts[top]
+    return {"month": first.strftime("%B %Y"), "result": _totals(ts),
+            "ai_spend_usd": total if rows else None,
+            "ai_spend_parts_usd": {k: v for k, v in parts.items() if v} if rows else {},
+            "headlines_screened": int(sum(num(r.get("Haiku calls (screening)", "")) or 0 for r in rows)) or None,
+            "headlines_analysed": int(sum(num(r.get("Sonnet calls (deep analysis)", "")) or 0 for r in rows)) or None}
+
+
+def monthly_facts(raw: dict, day: str, wait_for_blog: bool = False) -> dict | None:
+    """The calendar month of `day`. With `wait_for_blog` it returns nothing until the last trading day has its blog post."""
+    d = date.fromisoformat(day)
+    first, last = d.replace(day=1), market.month_end(d)
+    key = day[:7]
+    blogs = sorted(({"date": r["Date"], "text": r["Daily Blog"]} for r in raw["blog"] if r["Date"][:7] == key), key=lambda b: b["date"])
+    if not blogs or last < market.FIRST_DAY:
+        return None
+    if wait_for_blog and market.is_open(last) and blogs[-1]["date"] < last.isoformat():
+        return None
+    done = closed_trades(raw)
+    trades = [t for t in done if t["exited"][:7] == key]
+    ranked = sorted(trades, key=lambda t: t["pnl"])
+    keep = ("trader", "company", "headline", "minutes", "pnl", "ai_confidence", "exit_reason", "ai_rationale")
+    earlier, m = [], market.FIRST_DAY.replace(day=1)
+    while m < first:
+        earlier.append(_month(raw, done, m))
+        m = market.month_end(m) + timedelta(days=1)
+    weeks: dict[str, float] = {}
+    for t in trades:
+        e = date.fromisoformat(t["exited"][:10])
+        k = (e - timedelta(days=e.weekday())).isoformat()
+        weeks[k] = weeks.get(k, 0) + t["pnl"]
+    notes = ["ai_spend_usd is what the trading robots' AI cost, in real money. The AI that writes the videos and the blog is not in it."]
+    if not earlier:
+        notes.append(f"This is the first month, so there is no earlier month to compare with. It is a short one: trading began on {market.FIRST_DAY:%B} {market.FIRST_DAY.day}.")
+    notes += [f"On {date.fromisoformat(x):%B} {int(x[8:])} each pot was reset to ${pot:,.0f}. Results here are the closed trades only, so the reset is not a profit."
+              for x, pot in POTS if x[:7] == key]
+    return {"kind": "monthly", "id": f"month-{key}", "date": last.isoformat(), "first": max(first, market.FIRST_DAY).isoformat(),
+            "month_number": market.month_number(d), "robots": ROBOTS, **_month(raw, done, first), "notes": notes,
+            "traders": [{"version": v, "trader": NAMES[v], **_totals([t for t in trades if t["version"] == v])} for v in NAMES],
+            "best_trade": {k: ranked[-1][k] for k in keep} if ranked and ranked[-1]["pnl"] > 0 else None,
+            "worst_trade": {k: ranked[0][k] for k in keep} if ranked and ranked[0]["pnl"] < 0 else None,
+            "weeks": [round(x, 2) for _, x in sorted(weeks.items())], "earlier_months": earlier,
+            "evolution": [{"date": x, **e} for x, es in sorted(EVOLUTION.items()) if x[:7] == key for e in es], "blogs": blogs, "trades": []}
 
 
 def weekly_facts(raw: dict, saturday: str) -> dict | None:

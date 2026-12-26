@@ -31,6 +31,11 @@ def today() -> date:
 
 
 def find_facts(kind: str, day: str | None, raw: dict) -> dict | None:
+    if kind == "monthly":  # on the last day of the month, or shortly after it
+        d = date.fromisoformat(day) if day else today() if today() == market.month_end(today()) else today() - timedelta(days=3)
+        if not day and today().day > 3 and today() != market.month_end(today()):
+            return None
+        return sheet.monthly_facts(raw, d.isoformat(), wait_for_blog=not day and d == today())
     if kind in ("weekly", "changes"):
         return (sheet.weekly_facts if kind == "weekly" else sheet.changes_facts)(raw, day or today().isoformat())
     if not day:  # the newest post, if it is fresh
@@ -306,7 +311,7 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     for name in ("make", "script"):
         m = sub.add_parser(name)
-        m.add_argument("kind", choices=["daily", "trade", "weekly", "changes"] + ["all"] * (name == "script"))
+        m.add_argument("kind", choices=["daily", "trade", "weekly", "changes", "monthly"] + ["all"] * (name == "script"))
         m.add_argument("--date")
         if name == "make":
             m.add_argument("--preview", help="only write this file; no Telegram, no state")

@@ -1,0 +1,32 @@
+{
+ "2026-12-13": [
+  {"area": "models", "text": "The first setup used 2 AI models: Claude Haiku, fast and cheap, screened every headline, and Claude Sonnet, slower and more careful, analysed the promising ones."},
+  {"area": "news", "text": "The robots started with 20 news sources, weighted by quality, and a list of 55 stocks."},
+  {"area": "budget", "text": "Rules from the start: paper money only, mostly free tools, and a monthly budget and a daily cap for the AI. Each robot got a paper pot of $1,000."}
+ ],
+ "2026-12-14": [
+  {"area": "models", "text": "First live day: the screening AI was never told its score went from 0 to 100, so it scored everything from 0 to 3 and nothing got through. Fixed the same day."},
+  {"area": "news", "text": "The list of stocks grew from 55 to 111, because too few headlines matched a stock on the list."}
+ ],
+ "2026-12-15": [
+  {"area": "news", "text": "3 free news feeds that reached us late were dropped, a real-time stream got more weight, and trading-halt alerts were added."},
+  {"area": "rules", "text": "Hunter became the high risk robot: it may buy on the AI's hunch even when the AI itself advises no trade."}
+ ],
+ "2026-12-16": [
+  {"area": "rules", "text": "The first trade was stopped out within about a minute because target and stop came from an old price. Now they are reset from the price really paid."},
+  {"area": "rules", "text": "Hunter may no longer bet its whole pot: at most 25% per trade."},
+  {"area": "models", "text": "A third and larger model, Claude Opus, gave a second opinion on some trades from about this day."}
+ ],
+ "2026-12-25": [
+  {"area": "models", "text": "The second opinion of the largest model was switched off: nobody had measured whether it helped, and it slowed the robots down."},
+  {"area": "rules", "text": "The robots stopped trusting the AI's own confidence, which did not predict when it was right. They now use how often calls like this one were right before."},
+  {"area": "rules", "text": "Targets and stops are now sized to how much each stock normally moves, because the old ones sat inside a normal hourly wobble."},
+  {"area": "news", "text": "Sources are now judged on their record: 1 weak feed was dropped, 1 lost half its weight, and 3 new ones were added."},
+  {"area": "budget", "text": "Each paper pot went from $1,000 to $10,000, so that fixed trading costs no longer swamp the results."}
+ ],
+ "2026-12-26": [
+  {"area": "social", "text": "The project went public on Instagram as Project Beta: an AI writes, checks, voices, draws and posts the videos by itself."},
+  {"area": "social", "text": "A public blog went live, written by the AI, and the AI now also answers public comments."},
+  {"area": "budget", "text": "The monthly ceiling for all AI use went up to $60, to make room for the videos, the blog and the comments. It is a ceiling, not what was spent."}
+ ]
+}

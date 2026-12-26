@@ -3,7 +3,7 @@ name: Try a script
 on:
   workflow_dispatch:
     inputs:
-      kind: {type: choice, options: [daily, trade, weekly, changes, all, blog], default: trade}
+      kind: {type: choice, options: [daily, trade, weekly, changes, monthly, all, blog], default: trade}
       date: {description: "YYYY-MM-DD (empty = newest, or the last day to include for all)", required: false}
 permissions: {contents: read}
 jobs:

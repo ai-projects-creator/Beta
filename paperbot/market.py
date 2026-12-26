@@ -48,5 +48,13 @@ def week_number(monday: date) -> int:
     return (monday - FIRST_DAY).days // 7 + 1
 
 
+def month_number(d: date) -> int:
+    return (d.year - FIRST_DAY.year) * 12 + d.month - FIRST_DAY.month + 1
+
+
+def month_end(d: date) -> date:
+    return (d.replace(day=28) + timedelta(days=4)).replace(day=1) - timedelta(days=1)
+
+
 def short(d: date) -> str:
     return d.strftime("%d.%m.%y")

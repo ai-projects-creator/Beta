@@ -1,6 +1,7 @@
 import json
 import os
 import time
+from datetime import date
 from types import SimpleNamespace as NS
 
 import pytest
@@ -443,3 +444,40 @@ def test_videos_keep_a_gap_however_often_the_job_runs(tmp_path, monkeypatch):
     st.save()
     app.post()
     assert sent == ["b"]
+
+
+def month_raw():
+    spend = lambda d, total, a, b: {"Day (UTC)": d, "Total $": total, "Haiku $": a, "Sonnet $": b, "Opus $": "$0.000", "Other $": "$0.000",
+                                    "Haiku calls (screening)": "100", "Sonnet calls (deep analysis)": "10"}
+    return {**RAW, "spend": [spend("2026-12-22", "$1.004", "$0.334", "$0.670"), spend("2026-12-23", "$0.504", "$0.334", "$0.170")]}
+
+
+def test_monthly_overview_adds_up_and_passes_its_own_checks(monkeypatch):
+    f = sheet.monthly_facts(month_raw(), "2026-12-31")
+    assert f["id"] == "month-2026-12" and f["month_number"] == 1 and f["earlier_months"] == []
+    assert f["ai_spend_usd"] == 1.51 and round(sum(f["ai_spend_parts_usd"].values()), 2) == 1.51
+    assert any("no earlier month" in n for n in f["notes"]) and any("reset" in n for n in f["notes"])
+    assert {e["area"] for e in f["evolution"]} == {"models", "news", "budget", "rules", "social"}
+    s = story.template(f)
+    assert story.problems(s, f) == []
+    b = board.build(f, s)
+    assert b["scenes"][0]["when"] == "MONTH 1 (14.12.26-31.12.26)"
+    assert [x["type"] for x in b["scenes"]][-1] == "out" and "m_evolve" in [x["type"] for x in b["scenes"]]
+    assert "AI cost" in " ".join(story.problems(s.model_copy(update={"spend_lines": ["It was cheap."]}), f))
+
+
+def test_monthly_overview_waits_for_the_last_day_and_runs_only_at_the_end(monkeypatch):
+    raw = month_raw()
+    assert sheet.monthly_facts(raw, "2026-12-31", wait_for_blog=True) is None  # an open day without its blog post yet
+    for day, made in (("2026-12-30", False), ("2027-01-01", True), ("2027-01-04", False)):
+        monkeypatch.setattr(app, "today", lambda d=day: date.fromisoformat(d))
+        assert bool(app.find_facts("monthly", None, raw)) is made
+
+
+def test_january_is_compared_with_december():
+    raw = month_raw()
+    raw["blog"] = raw["blog"] + [{"Date": "2027-01-29", "Daily Blog": "A quiet day."}]
+    f = sheet.monthly_facts(raw, "2027-01-31")
+    assert [m["month"] for m in f["earlier_months"]] == ["December 2026"] and f["ai_spend_usd"] is None
+    assert f["result"]["trades"] == 0 and story.problems(story.template(f), f) == []
+    assert board.build(f, story.template(f))
