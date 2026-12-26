@@ -1,0 +1,306 @@
+import json
+import os
+import time
+from types import SimpleNamespace as NS
+
+import pytest
+
+os.environ.setdefault("SHEET_ID", "x")
+from paperbot import __main__ as app
+from paperbot import board, instagram, sheet, speech, story, telegram
+from paperbot.net import ApiError
+from paperbot.state import State
+
+
+def row(key, tick, day, pnl, conf="40", v="C", t0="18:00", t1="18:38"):
+    return {"Key": key, "Version": v, "Status": "closed", "Ticker": tick, "Company": f"{tick} Corp", "Side": "long",
+            "Entered": f"{day} {t0}", "Exited": f"{day} {t1}", "Entry": "10", "Target": "11", "Stop": "9", "Exit": "10.5",
+            "Exit reason": "time", "Realistic P&L $": pnl, "AI confidence": conf, "Headline": f"{tick} does a thing in a long headline",
+            "Source": "x", "AI rationale": "r"}
+
+
+RAW = {"blog": [{"Date": "2026-12-21", "Daily Blog": "Monday post 1,098 headlines"},
+                {"Date": "2026-12-23", "Daily Blog": "About 1,900 headlines. Down $21.33 in total."},
+                {"Date": "2026-12-24", "Daily Blog": "Quiet. 940 headlines."}],
+       "trades": [row("C-4", "DDD", "2026-12-23", "-$1.80", t0="20:05", t1="20:09"), row("C-3", "CCC", "2026-12-23", "-$2.25"),
+                  row("C-2", "BBB", "2026-12-23", "$1.55"), row("C-1", "AAA", "2026-12-21", "-$18.82")],
+       "equity": [{"Time (Brussels)": "2026-12-20 1:00", "A": "1000", "B": "1000", "C": "1000"},
+                  {"Time (Brussels)": "2026-12-25 1:00", "A": "10000", "B": "10000", "C": "10000"}]}
+
+
+def test_facts_and_cent_differences():
+    f = sheet.daily_facts(RAW, "2026-12-23")
+    assert f["today"] == {"trades": 3, "wins": 1, "losses": 2, "pnl": -2.5}
+    assert f["since_start"]["pnl"] == -21.33          # rows add up to 21.32, the blog says 21.33
+    assert sheet.daily_facts(RAW, "2026-12-22") is None
+
+
+def test_weekly_ignores_pot_reset():
+    f = sheet.weekly_facts(RAW, "2026-12-26")
+    assert [d["trades"] for d in f["days"]] == [1, 0, 3, 0, 0] and [d["open"] for d in f["days"]] == [True, False, True, True, False]
+    assert [t["pnl"] for t in f["traders"]] == [0, 0, -21.32] or f["traders"][2]["pnl"] == -21.32
+    assert [t["ticker"] for t in f["show"]] == ["BBB", "AAA"]
+    assert sheet.weekly_facts(RAW, "2026-12-27")["id"] == f["id"] == "week-2026-12-21"
+
+
+@pytest.mark.parametrize("text,said", [
+    ("Up $1.55.", "Up one dollar fifty five."), ("Down $2.25", "Down two dollars twenty five"),
+    ("about 1,900 headlines", "about nineteen hundred headlines"), ("$994.65", "nine hundred ninety four dollars sixty five"),
+    ("54% right", "fifty four percent right"), ("in 0.6 hours", "in zero point six hours"), ("$0.26", "twenty six cents"),
+    ("1,098 stories", "one thousand ninety eight stories"), ("The AI said no", "The A I said no")])
+def test_spoken(text, said):
+    assert speech.spoken(text) == said
+
+
+def test_captions_are_short_and_complete():
+    t = "It uses paper money, so nothing real is at stake."
+    c = speech.chunks(t)
+    assert all(6 <= len(x) <= 31 for x in c) and "".join("".join(c).split()) == "".join(t.replace(",", "").replace(".", "").split())
+
+
+@pytest.mark.parametrize("facts", [sheet.daily_facts(RAW, "2026-12-23"), sheet.daily_facts(RAW, "2026-12-24"),
+                                   sheet.weekly_facts(RAW, "2026-12-26")])
+def test_template_passes_its_own_checks(facts):
+    s = story.template(facts)
+    assert story.problems(s, facts) == []
+    b = board.build(facts, s)
+    assert b["scenes"][0]["type"] == "hook" and b["scenes"][-1]["type"] == "out"
+
+
+def test_bad_scripts_are_caught(monkeypatch):
+    f = sheet.daily_facts(RAW, "2026-12-23")
+    good = story.template(f)
+
+    def broken(**kw):
+        return " ".join(story.problems(good.model_copy(update=kw), f))
+    assert "not in the facts" in broken(total_line="Down $7.77 today.")
+    assert "digits" in broken(total_line="Down twenty dollars.")
+    assert "in that order" in broken(trades=good.trades[::-1])
+    t = good.trades[0].model_copy(update={"lines": ["Bought it.", "Up $2.25."]})
+    assert "other way" in broken(trades=[t] + good.trades[1:])
+    monkeypatch.setenv("BANNED_WORDS", "Acme, Zed")
+    assert "Remove this word" in broken(caption="Built at acme.")
+
+
+def client(*scripts, reviews=()):
+    it, seen, reviews = iter(scripts), [], list(reviews)
+
+    def parse(**kw):
+        seen.append(kw)
+        if kw["output_format"] is story.Review:
+            return NS(stop_reason="end_turn", parsed_output=story.Review(errors=reviews.pop(0) if reviews else []))
+        x = next(it)
+        if isinstance(x, Exception):
+            raise x
+        return NS(stop_reason="end_turn", parsed_output=x)
+    return NS(beta=NS(messages=NS(parse=parse))), seen
+
+
+def test_rejected_draft_goes_back_with_reasons_then_falls_back():
+    f = sheet.daily_facts(RAW, "2026-12-23")
+    good, bad = story.template(f), story.template(f).model_copy(update={"total_line": "Down $9.99."})
+    c, seen = client(bad, good)
+    assert story.write(f, c) == (good, True) and "9.99" in seen[1]["messages"][0]["content"]
+    c, seen = client(good, good, reviews=[["BBB was a win, not a loss"], []])
+    assert story.write(f, c) == (good, True) and "BBB was a win" in seen[2]["messages"][0]["content"]
+    assert story.write(f, client(good, good, good, reviews=[["x"]] * 3)[0])[1] is False
+    assert story.write(f, client(bad, bad, bad)[0])[1] is False
+    assert story.write(f, client(RuntimeError("down"))[0])[1] is False
+
+
+# ---- approval and posting, with a pretend Instagram and Telegram ----
+def test_both_login_types_and_wrong_account(monkeypatch):
+    seen = []
+
+    def fake(what, method, url, **kw):
+        seen.append(url)
+        return {"user_id": "7", "username": "bot"} if "instagram.com" in url else {"data": [{"id": "8", "username": "Bot"}, {"id": "9", "username": "other"}]}
+    monkeypatch.setattr(instagram, "call", fake)
+    monkeypatch.setenv("HANDLE", "@bot")
+    assert instagram.user_id("IGAA") == "7" and instagram.user_id("EAAG") == "8"
+    assert seen == ["https://graph.instagram.com/me", "https://graph.facebook.com/me/assigned_instagram_accounts"]
+    monkeypatch.setenv("HANDLE", "@nobody")
+    with pytest.raises(ApiError):
+        instagram.user_id("EAAG")
+
+
+class World:
+    def __init__(self, mp, tmp):
+        self.sent, self.published, self.codes, self.tap = [], [], [], []
+        self.fail_publish, self.up, self.label = False, True, True
+        mp.setattr("paperbot.state.SITE", tmp)
+        mp.setattr(app, "SITE", tmp)
+        for k, v in {"INSTAGRAM_TOKEN": "IGsecret", "TELEGRAM_CHAT_ID": "1", "TELEGRAM_BOT_TOKEN": "t", "PAGES_URL": "https://x.io/r", "AUTO_POST": "false"}.items():
+            mp.setenv(k, v)
+        mp.setattr(telegram, "say", self.sent.append)
+        mp.setattr(telegram, "taps", lambda o: (self.tap, o + len(self.tap)))
+        mp.setattr(instagram, "refresh", lambda t: "fresh")
+        mp.setattr(instagram, "user_id", lambda t: "u")
+        mp.setattr(instagram, "create", lambda t, u, url, c: self.published.append(("create", t, url)) or "c1")
+        mp.setattr(instagram, "wait_ready", lambda t, c: self.codes.pop(0) if self.codes else "FINISHED")
+        mp.setattr(app, "online", lambda url: self.up)
+        mp.setattr(instagram, "labelled", lambda t, m: self.label)
+        mp.setattr(instagram, "link", lambda t, m: "https://ig/p")
+        mp.setattr(instagram, "publish", self._publish)
+        self.tmp = tmp
+
+    def _publish(self, t, u, c):
+        self.published.append(("publish", c))
+        if self.fail_publish:
+            raise ApiError("Instagram publish", None, "Timeout")
+        return "m"
+
+    def add(self, status="waiting", age=0):
+        s = State()
+        (self.tmp / "v.mp4").write_text("x")
+        s.videos["d"] = {"status": status, "file": "v.mp4", "caption": "c", "made": time.time() - age * 86400}
+        s.save()
+
+
+@pytest.fixture
+def world(monkeypatch, tmp_path):
+    return World(monkeypatch, tmp_path)
+
+
+def n(world, what):
+    return sum(p[0] == what for p in world.published)
+
+
+def test_nothing_is_posted_without_a_tap(world):
+    world.add()
+    app.post()
+    assert world.published == [] and State().videos["d"]["status"] == "waiting"
+
+
+def test_tap_posts_once(world):
+    world.add()
+    world.tap = [("post", "d"), ("post", "d")]
+    app.post()
+    app.post()
+    assert n(world, "publish") == 1 and State().videos["d"]["status"] == "posted"
+    assert world.published[0] == ("create", "fresh", "https://x.io/r/v.mp4")
+
+
+def test_skip_wins_and_expiry_blocks(world):
+    world.add()
+    world.tap = [("skip", "d")]
+    app.post()
+    world.tap = [("post", "d")]
+    app.post()
+    assert world.published == []
+    world.add(age=4)
+    world.tap = []
+    app.post()
+    world.tap = [("post", "d")]
+    app.post()
+    assert world.published == [] and not (world.tmp / "v.mp4").exists()
+
+
+def test_lost_answer_never_posts_twice(world):
+    world.add("approved")
+    world.fail_publish = True
+    app.post()
+    assert State().videos["d"]["status"] == "approved"
+    world.codes = ["PUBLISHED"]
+    app.post()
+    assert n(world, "publish") == 1 and n(world, "create") == 1 and State().videos["d"]["status"] == "posted"
+
+
+def test_gives_up_and_says_so(world):
+    world.add("approved")
+    world.codes = ["ERROR"] * 9
+    for _ in range(6):
+        app.post()
+    assert State().videos["d"]["status"] == "failed" and len(world.sent) == 1 and n(world, "publish") == 0
+
+
+def test_token_is_encrypted_and_new_secret_wins(world, monkeypatch):
+    s = State()
+    s.keep_token("fresh-token")
+    s.save()
+    assert "fresh-token" not in (world.tmp / "state.json").read_text() and State().token() == "fresh-token"
+    monkeypatch.setenv("INSTAGRAM_TOKEN", "new")
+    assert State().token() == "new"
+
+
+def test_only_the_owner_can_approve(monkeypatch):
+    monkeypatch.setenv("TELEGRAM_CHAT_ID", "1")
+    ups = [{"update_id": 5, "callback_query": {"from": {"id": 2}, "data": "post:d"}},
+           {"update_id": 6, "callback_query": {"from": {"id": 1}, "data": "skip:e"}}]
+    monkeypatch.setattr(telegram, "_api", lambda m, **k: {"result": ups})
+    assert telegram.taps(0) == ([("skip", "e")], 7)
+
+
+def test_errors_hide_tokens(monkeypatch):
+    import requests
+
+    from paperbot import net
+
+    def boom(*a, **k):
+        raise requests.ConnectionError("https://api/botSECRET/x")
+    monkeypatch.setattr(requests, "request", boom)
+    with pytest.raises(ApiError) as e:
+        net.call("Telegram", "POST", "https://api/botSECRET/x")
+    assert "SECRET" not in str(e.value)
+
+
+def setup_make(monkeypatch, hold=()):
+    seen = []
+    monkeypatch.setattr(sheet, "load", lambda: RAW)
+    monkeypatch.setattr(app, "produce", lambda f, out: (open(out, "w").close(), (story.template(f), True, list(hold)))[1])
+    monkeypatch.setattr(telegram, "send_video", lambda p, v, c, buttons: seen.append((v, buttons, c)))
+    return seen
+
+
+def test_auto_posting_is_the_default_and_reads_no_taps(world, monkeypatch):
+    seen = setup_make(monkeypatch)
+    monkeypatch.setenv("AUTO_POST", "")
+    monkeypatch.setattr(telegram, "taps", lambda o: pytest.fail("must not read a shared bot"))
+    app.make("daily", "2026-12-23", None)
+    app.post()
+    app.post()
+    assert n(world, "publish") == 1 and seen[0][:2] == ("2026-12-23", False)
+    app.make("daily", "2026-12-23", None)      # asking again never posts a second copy
+    app.post()
+    assert n(world, "publish") == 1 and len(seen) == 1
+
+
+def test_approval_mode_still_works(world, monkeypatch):
+    seen = setup_make(monkeypatch)
+    app.make("daily", "2026-12-23", None)
+    app.post()
+    assert seen[0][1] is True and world.published == []
+
+
+def test_failed_check_holds_the_video_and_says_why(world, monkeypatch):
+    seen = setup_make(monkeypatch, hold=["numbers do not match"])
+    monkeypatch.setenv("AUTO_POST", "true")
+    app.make("daily", "2026-12-23", None)
+    app.post()
+    assert world.published == [] and "Held back" in seen[0][2] and "numbers do not match" in seen[0][2]
+
+
+def test_hold_reasons(monkeypatch):
+    f = sheet.daily_facts(RAW, "2026-12-23")
+    s = story.template(f)
+    monkeypatch.delenv("BANNED_WORDS", raising=False)
+    assert "BANNED_WORDS" in story.reasons_to_hold(s, f)[0]
+    monkeypatch.setenv("BANNED_WORDS", "acme")
+    assert story.reasons_to_hold(s, f) == []
+    assert "other way" in " ".join(story.reasons_to_hold(s.model_copy(update={"total_line": "Up $2.50 today."}), f))
+
+
+def test_waits_for_the_video_address_and_reports_missing_label(world):
+    world.add("approved")
+    world.up = False
+    app.post()
+    assert world.published == [] and State().videos["d"]["status"] == "approved"
+    world.up, world.label = True, False
+    app.post()
+    assert n(world, "publish") == 1 and "AI label" in world.sent[-1]
+
+
+def test_check_names_every_missing_key(monkeypatch, capsys):
+    for k in ("SHEET_ID", "BANNED_WORDS", "ANTHROPIC_API_KEY", "TELEGRAM_BOT_TOKEN", "INSTAGRAM_TOKEN", "GITHUB_STEP_SUMMARY"):
+        monkeypatch.delenv(k, raising=False)
+    assert app.check() is False and capsys.readouterr().out.count("MISSING") == 5

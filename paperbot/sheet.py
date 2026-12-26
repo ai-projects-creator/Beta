@@ -1,0 +1,129 @@
+"""Reads the public dashboard sheet and turns it into plain facts. Every number in a video starts here."""
+from __future__ import annotations
+
+import csv
+import io
+import os
+import re
+from datetime import date, timedelta
+
+import requests
+
+NAMES = {"A": "Sniper", "B": "Drift rider", "C": "Hunter"}
+START_POT = 1000.0
+
+
+def fetch(tab: str) -> list[dict]:
+    url = f"https://docs.google.com/spreadsheets/d/{os.environ['SHEET_ID']}/gviz/tq"
+    r = requests.get(url, params={"tqx": "out:csv", "sheet": tab}, timeout=60)
+    r.raise_for_status()
+    r.encoding = "utf-8"
+    return list(csv.DictReader(io.StringIO(r.text)))
+
+
+def num(s: str) -> float | None:
+    m = re.sub(r"[^0-9.\-]", "", (s or "").replace("\u2212", "-"))
+    try:
+        return float(m)
+    except ValueError:
+        return None
+
+
+def load() -> dict:
+    return {"blog": fetch("Daily Blog"), "trades": fetch("Trades"), "equity": fetch("Equity")}
+
+
+def _trade(r: dict) -> dict:
+    from datetime import datetime
+    f = "%Y-%m-%d %H:%M"
+    a, b = datetime.strptime(r["Entered"], f), datetime.strptime(r["Exited"], f)
+    return {"id": r["Key"], "version": r["Version"], "trader": NAMES.get(r["Version"], r["Version"]),
+            "ticker": r["Ticker"], "company": r["Company"], "side": r["Side"], "entered": r["Entered"],
+            "exited": r["Exited"], "minutes": max(1, round((b - a).total_seconds() / 60)),
+            "entry": num(r["Entry"]), "target": num(r["Target"]), "stop": num(r["Stop"]), "exit": num(r["Exit"]),
+            "exit_reason": r["Exit reason"], "pnl": num(r["Realistic P&L $"]), "ai_confidence": num(r["AI confidence"]),
+            "headline": r["Headline"], "source": r["Source"], "ai_rationale": r["AI rationale"]}
+
+
+def closed_trades(raw: dict) -> list[dict]:
+    out = []
+    for r in raw["trades"]:
+        if r["Status"] != "closed" or not r["Exited"]:
+            continue
+        t = _trade(r)
+        if None not in (t["entry"], t["target"], t["stop"], t["exit"], t["pnl"]):
+            out.append(t)
+    return sorted(out, key=lambda t: (t["exited"], t["entered"]))
+
+
+def equity_at(raw: dict, day: str) -> dict:
+    """Last recorded equity of each version on or before that day."""
+    last = {}
+    for r in raw["equity"]:
+        if r["Time (Brussels)"][:10] <= day:
+            for v in NAMES:
+                x = num(r.get(v, ""))
+                if x is not None:
+                    last[v] = x
+    return {v: last.get(v, START_POT) for v in NAMES}
+
+
+def pick(trades: list[dict], n: int = 3) -> list[dict]:
+    """At most n trades to show: the best, the worst, then the biggest others; in time order."""
+    if len(trades) <= n:
+        return trades
+    s = sorted(trades, key=lambda t: t["pnl"])
+    chosen = [s[0], s[-1]] + sorted(s[1:-1], key=lambda t: -abs(t["pnl"]))[: n - 2]
+    return [t for t in trades if t in chosen]
+
+
+def _totals(trades: list[dict]) -> dict:
+    return {"trades": len(trades), "wins": sum(t["pnl"] > 0 for t in trades),
+            "losses": sum(t["pnl"] <= 0 for t in trades), "pnl": round(sum(t["pnl"] for t in trades), 2)}
+
+
+def _snap(tot: dict, text: str) -> dict:
+    """The sheet shows trades rounded to cents, so a sum can be a cent or two off the blog. Use the blog's figure."""
+    from .speech import numbers
+    near = [n for n in numbers(text) if n and abs(n - abs(tot["pnl"])) <= 0.035]
+    if near and tot["trades"]:
+        best = min(near, key=lambda n: abs(n - abs(tot["pnl"])))
+        tot["pnl"] = best if tot["pnl"] > 0 else -best
+    return tot
+
+
+def daily_facts(raw: dict, day: str) -> dict | None:
+    blog = next((r["Daily Blog"] for r in raw["blog"] if r["Date"] == day), None)
+    if not blog:
+        return None
+    done = closed_trades(raw)
+    today = [t for t in done if t["exited"][:10] == day]
+    d = date.fromisoformat(day)
+    return {"kind": "daily", "id": day, "date": day, "weekday": d.strftime("%A"),
+            "next_session": "the next session", "blog": blog,
+            "today": _snap(_totals(today), blog), "trades": today, "show": pick(today),
+            "since_start": _snap(_totals([t for t in done if t["exited"][:10] <= day]), blog), "equity": equity_at(raw, day)}
+
+
+def weekly_facts(raw: dict, saturday: str) -> dict | None:
+    """The Monday-to-Friday week that ended just before `saturday` (any day of that weekend works)."""
+    s = date.fromisoformat(saturday)
+    mon = s - timedelta(days=s.weekday())
+    days = [(mon + timedelta(days=i)).isoformat() for i in range(5)]
+    blogs = [{"date": r["Date"], "text": r["Daily Blog"]} for r in raw["blog"] if r["Date"] in days]
+    if not blogs:
+        return None
+    done = closed_trades(raw)
+    week = [t for t in done if t["exited"][:10] in days]
+    # Results come from closed trades, not account balances: a pot that is topped up or reset is not a profit.
+    traders = [{"version": v, "trader": NAMES[v], **_totals([t for t in week if t["version"] == v])} for v in NAMES]
+    text = " ".join(b["text"] for b in blogs)
+    s2 = sorted(week, key=lambda t: t["pnl"])
+    best = s2[-1] if s2 and s2[-1]["pnl"] > 0 else None
+    worst = s2[0] if s2 and s2[0]["pnl"] < 0 else None
+    has_blog = {b["date"] for b in blogs}
+    return {"kind": "weekly", "id": f"week-{days[0]}", "date": days[-1], "monday": days[0], "blogs": blogs,
+            "week": _totals(week), "traders": traders, "trades": week, "show": [t for t in (best, worst) if t],
+            "days": [{"day": date.fromisoformat(d).strftime("%a").upper(), "open": d in has_blog,
+                      **_totals([t for t in week if t["exited"][:10] == d])} for d in days],
+            "since_start": _snap(_totals([t for t in done if t["exited"][:10] <= days[-1]]), text)}
