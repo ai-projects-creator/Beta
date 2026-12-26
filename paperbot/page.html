@@ -42,7 +42,8 @@ SC.hook=(t,q)=>{const s=q.marks,b=t>(s[1]??s[0]+2.2);sign(q.sign,q.sign.length>1
  const m=MOOD[q.mood]||{};
  robot(540,1010,1.02,b?{look:[Math.sin((t-s[0])*4)>0?.9:-.9,.1],aL:q.mood=='sleepy'?.35:2,aR:q.mood=='sleepy'?-.35:-2,tilt:.07,blink:t%2.6<.12,...m}:{look:[0,-1],mouth:.4,aL:.5,aR:-.5,blink:t%2.6<.12});
  if(q.mood=='sleepy')for(let i=0;i<3;i++)txt('z',760+i*55,760-i*70+Math.sin(t*2+i)*12,70+i*25,BIG,'#fff');
- q.stamps.forEach((w,i)=>{const a=s[0]+1.15+i*.45;if(t>a)tag(w,[200,880,870][i],[770,760,1010][i],fit(w,84,BIG,300),BIG,'#1e8a5b','#fff',[-.22,.18,-.04][i],slam(t,a))})};
+ q.stamps.forEach((w,i)=>{const a=s[0]+1.15+i*.45;if(t>a)tag(w,[200,880,870][i],[770,760,1010][i],fit(w,84,BIG,300),BIG,'#1e8a5b','#fff',[-.22,.18,-.04][i],slam(t,a))});
+ if(q.when)tag(q.when,540,1290,fit(q.when,66,BIG,900),BIG,INK,'#ffd23f',-.02,1)};
 SC.funnel=(t,q)=>{const a=q.marks[0],two=q.marks.length>1,b=two?q.marks[1]:q.end,g0=two?b-.9:q.start+(q.end-q.start)*.6;const r=rng(5);const N=q.read?parseFloat(q.read.replace(/[^0-9.]/g,'')):0;
  const gone=P(t,g0,.5);
  for(let i=0;i<34;i++){const x=120+r()*840,d=r()*1.9,ro=(r()-.5)*.7,w=300+r()*190,y1=560+r()*620,p=P(t,a+d,.45),k=r();if(p<=0)continue;

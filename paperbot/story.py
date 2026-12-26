@@ -369,7 +369,11 @@ def review(s: AnyScript, facts: dict, client) -> list[str]:
     return r.parsed_output.errors
 
 
-def ask_claude(facts: dict, client=None) -> AnyScript | None:
+def hook(s: AnyScript) -> str:
+    return " ".join(s.hook_lines)
+
+
+def ask_claude(facts: dict, client=None, earlier: list[str] | None = None) -> AnyScript | None:
     if client is None:
         if not os.environ.get("ANTHROPIC_API_KEY"):
             log.warning("no ANTHROPIC_API_KEY: using the template script")
@@ -379,6 +383,9 @@ def ask_claude(facts: dict, client=None) -> AnyScript | None:
     task = {"daily": DAILY, "weekly": WEEKLY, "trade": TRADE, "changes": CHANGES}[facts["kind"]]
     form = {"daily": Script, "weekly": Weekly, "trade": TradeOfDay, "changes": Changes}[facts["kind"]]
     base = f"{task}\n\n<facts>\n{json.dumps(facts, ensure_ascii=False)}\n</facts>"
+    if earlier:
+        base += ("\n\nOpenings of the latest videos. Viewers have seen these, so find another angle, joke, sentence shape and "
+                 "lesson; do not repeat their point:\n- " + "\n- ".join(earlier))
     note = ""
     for attempt in range(5):
         try:
@@ -496,11 +503,11 @@ def template(facts: dict) -> AnyScript:
         caption=" ".join(hook), hashtags=["buildinpublic", "papertrading", "AIagent", "algotrading"])
 
 
-def write(facts: dict, client=None) -> tuple[AnyScript, bool]:
+def write(facts: dict, client=None, earlier: list[str] | None = None) -> tuple[AnyScript, bool]:
     """Returns the script and whether Claude wrote it."""
     s = None
     try:
-        s = ask_claude(facts, client)
+        s = ask_claude(facts, client, earlier)
     except Exception as ex:  # an outage must never stop the series
         log.warning("Claude unavailable: %s", ex)
     if not s and facts["kind"] == "changes":  # what changed is only in free text, so there is no plain version

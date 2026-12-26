@@ -1,5 +1,5 @@
 """python -m paperbot make daily|trade|weekly|changes [--date YYYY-MM-DD] [--preview out.mp4]
-python -m paperbot script daily|trade|weekly|changes [--date YYYY-MM-DD]      (only write and print the script)
+python -m paperbot script daily|trade|weekly|changes|all [--date YYYY-MM-DD]      (only write and print the script)
 python -m paperbot post
 python -m paperbot check      (are all keys in place and working?)"""
 from __future__ import annotations
@@ -15,7 +15,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import board, instagram, sheet, sound, story, telegram, voice
+from . import board, instagram, market, sheet, sound, story, telegram, voice
 from .net import ApiError
 from .state import SITE, State
 
@@ -49,11 +49,16 @@ class NothingChanged(Exception):
     """The week had no change to the system, so there is no video to make."""
 
 
-def produce(facts: dict, out: str, opener: str) -> tuple[story.Script, bool, list[str], int]:
+def recent_hooks(st: State) -> list[str]:
+    vs = sorted(st.videos.values(), key=lambda v: v["made"])
+    return [v["hook"] for v in vs if v.get("hook")][-10:]
+
+
+def produce(facts: dict, out: str, opener: str, earlier: list[str]) -> tuple[story.Script, bool, list[str], int]:
     import soundfile as sf
 
     from . import render
-    script, by_claude = story.write(facts)
+    script, by_claude = story.write(facts, earlier=earlier)
     if isinstance(script, story.Changes) and not script.changes:
         raise NothingChanged
     b = board.build(facts, script, opener)
@@ -70,14 +75,26 @@ def auto_post() -> bool:
     return os.environ.get("AUTO_POST", "").strip().lower() != "false"
 
 
+def everything(raw: dict, until: date) -> list[dict | None]:
+    """Facts for every video of the series up to a date, in the order they would have been posted."""
+    out, d = [], market.FIRST_DAY
+    while d <= until:
+        day = d.isoformat()
+        out += {5: [sheet.weekly_facts(raw, day)], 6: [sheet.changes_facts(raw, day)]}.get(
+            d.weekday(), [sheet.daily_facts(raw, day), sheet.trade_facts(raw, day)])
+        d += timedelta(days=1)
+    return out
+
+
 def script(kind: str, day: str | None):
     """Prints a script made by the real writer, for a look before anything is drawn or posted."""
-    facts = find_facts(kind, day, sheet.load())
-    if not facts:
-        print("nothing to write about")
-        return
-    s, by_claude = story.write(facts)
-    print("SCRIPT " + ("claude " if by_claude else "template ") + s.model_dump_json())
+    raw = sheet.load()
+    todo = everything(raw, date.fromisoformat(day) if day else today()) if kind == "all" else [find_facts(kind, day, raw)]
+    earlier: list[str] = []
+    for facts in filter(None, todo):
+        s, by_claude = story.write(facts, earlier=earlier[-10:])
+        earlier.append(story.hook(s))
+        print(f"SCRIPT {facts['id']} {facts['kind']} {'claude' if by_claude else 'template'} {s.model_dump_json()}", flush=True)
 
 
 def make(kind: str, day: str | None, preview: str | None):
@@ -88,7 +105,7 @@ def make(kind: str, day: str | None, preview: str | None):
         return
     opener = board.next_opener(recent_colors(st))
     if preview:
-        s, by_claude, hold, _ = produce(facts, preview, opener)
+        s, by_claude, hold, _ = produce(facts, preview, opener, recent_hooks(st))
         print(("Script by Claude" if by_claude else "Template script") + "\n" + "\n".join(story.spoken_lines(s)))
         print("Would be held back: " + "; ".join(hold) if hold else "Passes every check")
         return
@@ -102,7 +119,7 @@ def make(kind: str, day: str | None, preview: str | None):
         log.info("%s is already on Instagram or on its way", vid)
         return
     try:
-        s, by_claude, hold, cover = produce(facts, str(SITE / name), opener)
+        s, by_claude, hold, cover = produce(facts, str(SITE / name), opener, recent_hooks(st))
     except NothingChanged:
         log.info("nothing changed this week, so no video")
         st.videos[vid] = {"status": "skipped", "made": time.time()}
@@ -114,7 +131,7 @@ def make(kind: str, day: str | None, preview: str | None):
     auto = auto_post()
     caption = story.full_caption(s)
     st.videos[vid] = {"status": "held" if hold else "approved" if auto else "waiting", "file": name, "caption": caption, "made": time.time(),
-                      "color": opener, "cover": cover}
+                      "color": opener, "cover": cover, "hook": story.hook(s)}
     st.save()
     note = "" if by_claude else "\u26a0\ufe0f Claude could not write this one, so it uses the plain template.\n\n"
     if hold:
@@ -145,9 +162,10 @@ def post():
                 v["status"] = "approved" if action == "post" else "skipped"
                 if action == "skip":
                     telegram.say(f"Skipped the video for {vid}.")
-        for vid, v in st.videos.items():
-            if v["status"] == "approved":
-                _publish(st, vid, v)
+        # one per run, oldest first, so that several finished videos reach followers spaced out
+        ready = sorted((v["made"], vid) for vid, v in st.videos.items() if v["status"] == "approved")
+        if ready:
+            _publish(st, ready[0][1], st.videos[ready[0][1]])
         _tidy(st)
     finally:
         st.save()
@@ -258,7 +276,7 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     for name in ("make", "script"):
         m = sub.add_parser(name)
-        m.add_argument("kind", choices=["daily", "trade", "weekly", "changes"])
+        m.add_argument("kind", choices=["daily", "trade", "weekly", "changes"] + ["all"] * (name == "script"))
         m.add_argument("--date")
         if name == "make":
             m.add_argument("--preview", help="only write this file; no Telegram, no state")
