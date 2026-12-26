@@ -1,0 +1,320 @@
+"""Draws the whole blog as static pages from the stored posts. The same posts always give the same files."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+from datetime import date, datetime, time, timedelta, timezone
+from email.utils import format_datetime
+from html import escape
+from pathlib import Path
+
+from . import market, picture
+from .state import SITE
+
+HERE = Path(__file__).parent
+NAME = "Project Beta"
+TAGLINE = "Three AI robots trade the news with paper money. An AI writes down what happens."
+NOTICE = "Paper money only: no real trades. Not financial advice."
+FONTS = {"bowlby.woff2": "bowlby-one-latin-400-normal.woff2", "archivo.woff2": "archivo-latin-wght-normal.woff2"}
+
+
+def base() -> str:
+    return (os.environ.get("PAGES_URL") or "https://ai-projects-creator.github.io/Beta").rstrip("/")
+
+
+def instagram() -> str:
+    return "https://www.instagram.com/" + (os.environ.get("HANDLE") or "@projectbetaaitrading").lstrip("@") + "/"
+
+
+def esc(s) -> str:
+    return escape(str(s), quote=True)
+
+
+def rich(s: str) -> str:
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", esc(s)).replace("**", "")
+
+
+def long(d: date) -> str:
+    return f"{d.strftime('%A')} {d.day} {d.strftime('%B %Y')}"
+
+
+def money(v: float) -> str:
+    return ("+" if v > 0 else "\u2212" if v < 0 else "") + f"${abs(v):,.2f}"
+
+
+def result(v: float) -> str:
+    return f'<span class="{"up" if v > 0 else "down" if v < 0 else ""}">{money(v)}</span>'
+
+
+def held(m: int) -> str:
+    return f"{m} min" if m < 120 else f"{m / 60:.1f} hours" if m < 2880 else f"{round(m / 1440)} days"
+
+
+def day_label(p: dict) -> str:
+    d = date.fromisoformat(p["date"])
+    return f"Day {market.day_number(d)}" if p["open"] else "Before the start" if d < market.FIRST_DAY else "Market closed"
+
+
+def sources(s: str) -> str:
+    names = {"wsj": "WSJ", "cnbc": "CNBC", "nyt": "NYT", "ft": "FT", "sec": "SEC", "prnewswire": "PR Newswire", "marketwatch": "MarketWatch"}
+    k = s.split("_")[0]
+    return names.get(k, k.capitalize())
+
+
+# --- tables
+
+def _table(cls: str, caption: str, head: list[tuple[str, bool]], rows: list[str]) -> str:
+    th = "".join(f'<th scope="col"{" class=n" if n else ""}>{esc(h)}</th>' for h, n in head)
+    return (f'<div class="table" tabindex="0" role="region" aria-label="{esc(caption)}"><table class="{cls}"><caption>{esc(caption)}</caption>'
+            f"<thead><tr>{th}</tr></thead><tbody>{''.join(rows)}</tbody></table></div>")
+
+
+def trades(p: dict) -> str:
+    rows = []
+    for t in p["trades"]:
+        link = t["link"] if t["link"].startswith("https://") else ""
+        head = f'<a href="{esc(link)}" rel="nofollow noopener">{esc(t["headline"])}</a>' if link else esc(t["headline"])
+        end = (f'<td data-l="Held">{held(t["minutes"])}</td><td data-l="Ended by">{esc(t["why"])}</td><td class="n" data-l="Result">{result(t["pnl"])}</td>'
+               if t.get("pnl") is not None else '<td data-l="Held">Still open</td><td></td><td class="n"></td>')
+        sure = f' The AI was {t["confidence"]:g}% sure.' if t["confidence"] is not None else ""
+        rows.append(f'<tr><td><strong>{esc(t["company"])}</strong><small>{esc(t["robot"])}, {t["entered"]} New York time</small></td>'
+                    f'<td>{head}<small>{esc(sources(t["source"]))}.{sure}</small></td>{end}</tr>')
+    return _table("trades", "The trades of the day, in paper money after costs",
+                  [("Stock", 0), ("The headline", 0), ("Held", 0), ("Ended by", 0), ("Result", 1)], rows) if rows else ""
+
+
+def robots(p: dict) -> str:
+    rows = [f'<tr><th scope="row">{esc(r["robot"])}</th><td class="n">{r["today"]["trades"]}</td><td class="n">{result(r["today"]["pnl"])}</td>'
+            f'<td class="n">{r["since_start"]["trades"]}</td><td class="n">{result(_since(p, r))}</td></tr>' for r in p["robots"]]
+    return _table("", "The robots so far, in paper money after costs",
+                  [("Robot", 0), ("Trades today", 1), ("Result today", 1), ("All trades", 1), ("Result so far", 1)], rows)
+
+
+def _since(p: dict, r: dict) -> float:
+    """If one robot made every trade, its total is the total in the text, to the cent."""
+    s = p["since_start"]
+    return s["pnl"] if r["since_start"]["trades"] == s["trades"] else r["since_start"]["pnl"]
+
+
+def funnel(p: dict) -> str:
+    top = max((r["count"] for r in p["funnel"]), default=0) or 1
+    rows = [f'<tr><th scope="row">{esc(r["label"])}</th><td class="n">{r["count"]:,}</td><td class="bar"><i style="width:{r["count"] / top * 100:.1f}%"></i></td></tr>'
+            for r in p["funnel"]]
+    return _table("", "What happened to the day's headlines", [("", 0), ("Headlines", 1), ("", 0)], rows) if rows else ""
+
+
+TABLES = {"trades": trades, "robots": robots, "funnel": funnel}
+
+
+# --- parts of pages
+
+def video(v: dict, title: str) -> str:
+    return (f'<div class="video"><button data-video="{esc(v["link"])}" data-title="{esc(title)}">Play</button><div><strong>{esc(title)}</strong>'
+            f'<small>Playing it loads Instagram, which may set cookies and sees your IP address. <a href="{esc(v["link"])}" rel="noopener">Open on Instagram</a></small></div></div>')
+
+
+def page(path: str, title: str, about: str, body: str, image: str = "og.png", kind: str = "website", extra: str = "") -> None:
+    up = "../" * path.count("/")
+    url = f"{base()}/{path.removesuffix('index.html')}"
+    full = title if title.startswith(NAME) else f"{title} | {NAME}"
+    html = f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(full)}</title><meta name="description" content="{esc(about)}"><link rel="canonical" href="{url}">
+<meta property="og:type" content="{kind}"><meta property="og:site_name" content="{NAME}"><meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(about)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{base()}/{image}">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{up}icon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="{NAME}" href="{up}feed.xml">
+<link rel="preload" href="{up}web/bowlby.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{up}web/site.css">
+<script src="{up}web/site.js" defer></script>{extra}</head><body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top"><div class="wrap"><a class="logo" href="{up or './'}">{NAME}</a><nav aria-label="Main"><a href="{up or './'}#posts">Posts</a><a href="{up}about/">How it works</a><a href="{instagram()}" rel="noopener">Instagram</a></nav></div></header>
+<main id="main">{body}</main>
+<footer><div class="wrap"><p><strong>{NOTICE}</strong> One experiment with few trades proves nothing, so please don't trade on it.</p>
+<p>The texts, pictures and videos are made and published by AI, without a person approving each one. Mistakes can happen: tell us in the comments on <a href="{instagram()}" rel="noopener">Instagram</a>.</p>
+<p><a href="{up}about/">How it works</a> &nbsp; <a href="{up}about/#privacy">Privacy</a> &nbsp; <a href="{up}feed.xml">RSS feed</a></p></div></footer></body></html>
+"""
+    _write(path, html)
+
+
+def _write(path: str, text: str):
+    f = SITE / path
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(text)
+
+
+def _img(p: dict, up: str, lazy: bool = True) -> str:
+    return (f'<div class="cutout"><img src="{up}posts/{p["date"]}/picture.png" alt="{esc(p["picture"]["alt"])}" width="1200" height="630"'
+            f'{" loading=lazy" if lazy else ""}></div>')
+
+
+def _monday(p: dict) -> date:
+    d = date.fromisoformat(p["date"])
+    return d - timedelta(days=d.weekday())
+
+
+def chart(posts: list[dict]) -> str:
+    pts = [(date.fromisoformat(p["date"]), p["since_start"]["pnl"]) for p in posts if p["open"]]
+    if len(pts) < 3:
+        return ""
+    w, h, left, right, top, bottom = 640, 260, 60, 92, 18, 40
+    lo, hi = min(0, *(v for _, v in pts)), max(0, *(v for _, v in pts))
+    step = next(s for s in (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10 ** 9) if (hi - lo) / s <= 5)
+    lo, hi = -step * -(lo // step), step * -(-hi // step)
+    hi = hi if hi > lo else lo + step
+    x = lambda i: left + i / (len(pts) - 1) * (w - left - right)
+    y = lambda v: top + (hi - v) / (hi - lo) * (h - top - bottom)
+    out, v = [], lo
+    while v <= hi:
+        out.append(f'<line x1="{left}" x2="{w - right}" y1="{y(v):.1f}" y2="{y(v):.1f}" stroke="{"#8b857a" if v == 0 else "#e4dccb"}"/>'
+                   f'<text x="{left - 8}" y="{y(v) + 5:.1f}" text-anchor="end">{"\u2212" if v < 0 else ""}${abs(v):,.0f}</text>')
+        v += step
+    out.append('<path d="M' + " L".join(f"{x(i):.1f} {y(v):.1f}" for i, (_, v) in enumerate(pts)) + '" fill="none" stroke="#1c1a17" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>')
+    wide = (w - left - right) / (len(pts) - 1)
+    for i, (d, v) in enumerate(pts):
+        last = i == len(pts) - 1
+        dot = f'<circle class="dot" cx="{x(i):.1f}" cy="{y(v):.1f}" r="{5 if last or len(pts) < 25 else 0}" fill="#1c1a17" stroke="#fffdf7" stroke-width="2"/>'
+        out.append(f'<g><title>{d.day} {d.strftime("%b")}: {money(v)}</title><rect class="hit" x="{x(i) - wide / 2:.1f}" y="{top}" width="{wide:.1f}" height="{h - top - bottom}"/>{dot}</g>')
+    out.append(f'<text class="end" x="{x(len(pts) - 1) + 11:.1f}" y="{y(pts[-1][1]) + 5:.1f}">{money(pts[-1][1])}</text>')
+    for i, a in ((0, "start"), (len(pts) - 1, "end")):
+        out.append(f'<text x="{x(i):.1f}" y="{h - 8}" text-anchor="{a}">{pts[i][0].day} {pts[i][0].strftime("%b")}</text>')
+    return (f'<figure class="chart"><svg viewBox="0 0 {w} {h}" role="img" aria-label="Result of all robots together since the start, now {money(pts[-1][1])}">'
+            f'{"".join(out)}</svg><figcaption>All robots together, after costs, day by day. The tables in each post have the numbers.</figcaption></figure>')
+
+
+# --- pages
+
+def post_page(p: dict, before: dict | None, after: dict | None, videos: dict, weeks: set[date]):
+    d = date.fromisoformat(p["date"])
+    vids = "".join(video(videos[k], t) for k, t in ((p["date"], "The day in a short video"), (f'{p["date"]}-trade', "Trade of the day, in a short video")) if k in videos)
+    text, first = [], True
+    for s in p["sections"]:
+        if s["heading"]:
+            text.append(f"<h2>{esc(s['heading'])}</h2>")
+        for b in s["blocks"]:
+            if "p" in b:
+                text.append(f"<p>{rich(b['p'])}</p>")
+            elif "ul" in b:
+                text.append("<ul>" + "".join(f"<li>{rich(x)}</li>" for x in b["ul"]) + "</ul>")
+            else:
+                text.append(TABLES[b["table"]](p))
+        if first and vids:
+            text.append(vids)
+        first = False
+    quote = f'<div class="cutout"><div class="quote"><p>{esc(p["takeaway"])}</p><button data-share="{esc(p["takeaway"])}">Share this story</button></div></div>'
+    made = date.fromisoformat(p["published"])
+    late = (f"This story was published later, not at the time. It covers {long(d)} and was written on {long(date.fromisoformat(p.get("written", p["published"])))} from the AI's own log of that day. "
+            if made > d + timedelta(days=1) else "")
+    week = f' This day is part of <a href="../../weeks/{_monday(p)}/">week {market.week_number(_monday(p))}</a>.' if _monday(p) in weeks else ""
+    more = "".join(f'<a href="../{q["date"]}/"><span>{t}</span>{esc(q["title"])}</a>' for q, t in ((before, "The day before"), (after, "What happened next")) if q)
+    body = f"""<article class="wrap"><header class="read"><p class="meta"><b>{day_label(p)}</b> &nbsp; <time datetime="{p['date']}">{long(d)}</time></p>
+<h1>{esc(p['title'])}</h1><p class="stand">{esc(p['standfirst'])}</p><p class="by">Written by AI. {NOTICE}</p></header>
+<figure class="wide">{_img(p, '../../', False)}<figcaption>Picture made by AI.</figcaption></figure>
+<div class="read"><div class="short"><h2>The short version</h2><ul>{''.join(f'<li>{rich(x)}</li>' for x in p['short'])}</ul></div>
+<div class="text">{''.join(text)}</div>{quote}
+<p>A new story appears after every trading day. <a href="{instagram()}" rel="noopener">Follow Project Beta on Instagram</a> to get it as a short video.</p>
+<p class="note">{late}{week.strip()}</p></div>
+<nav class="read more" aria-label="More posts">{more}</nav></article>"""
+    if not late and not week:
+        body = body.replace('<p class="note"></p>', "")
+    data = {"@context": "https://schema.org", "@type": "BlogPosting", "headline": p["title"], "description": p["summary"], "datePublished": p["published"],
+            "about": f"Paper trading on {p['date']}", "image": f"{base()}/posts/{p['date']}/picture.png", "url": f"{base()}/posts/{p['date']}/",
+            "author": {"@type": "Organization", "name": f"{NAME} AI"}, "publisher": {"@type": "Organization", "name": NAME}}
+    ld = '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False).replace("<", "\\u003c") + "</script>"
+    page(f"posts/{p['date']}/index.html", p["title"], p["summary"], body, f"posts/{p['date']}/picture.png", "article", ld)
+
+
+def week_page(monday: date, posts: list[dict], videos: dict):
+    n, days = market.week_number(monday), [p for p in posts if p["open"]]
+    total, count = round(sum(p["today"]["pnl"] for p in days), 2), sum(p["today"]["trades"] for p in days)
+    span = f"{monday.day} {monday.strftime('%B')} to {(monday + timedelta(days=4)).day} {(monday + timedelta(days=4)).strftime('%B %Y')}"
+    rows = [f'<tr><th scope="row">{date.fromisoformat(p["date"]).strftime("%A")}</th><td><a href="../../posts/{p["date"]}/">{esc(p["title"])}</a></td>'
+            + (f'<td class="n">{p["today"]["trades"]}</td><td class="n">{result(p["today"]["pnl"])}</td></tr>' if p["open"] else '<td class="n" colspan="2">Market closed</td></tr>')
+            for p in posts]
+    names = [r["robot"] for r in posts[-1]["robots"]]
+    per = [(x, [r["today"] for p in days for r in p["robots"] if r["robot"] == x]) for x in names]
+    rr = [f'<tr><th scope="row">{esc(x)}</th><td class="n">{sum(t["trades"] for t in ts)}</td><td class="n">{sum(t["wins"] for t in ts)}</td>'
+          f'<td class="n">{result(total if sum(t["trades"] for t in ts) == count else round(sum(t["pnl"] for t in ts), 2))}</td></tr>' for x, ts in per]
+    key = f"week-{monday}"
+    vids = "".join((f"<p>{esc(videos[k]['text'])}</p>" if videos[k].get("text") else "") + video(videos[k], t)
+                   for k, t in ((key, "The week in a short video"), (f"{key}-changes", "What we changed this week, in a short video")) if k in videos)
+    title = f"Week {n}: {count} trade{'' if count == 1 else 's'}, {money(total) if total else 'nothing won or lost'}"
+    about = f"The week of {span} in our AI paper-trading experiment: every day, every robot and the result after costs."
+    pic = next((p for p in reversed(posts) if p["open"]), posts[-1])
+    page(f"weeks/{monday}/index.html", title, about, f"""<article class="wrap"><header class="read"><p class="meta"><b>Week in review</b> &nbsp; {span}</p><h1>{esc(title)}</h1>
+<p class="by">Put together by AI. {NOTICE}</p></header><div class="read text">{vids}
+{_table("", "Day by day, in paper money after costs", [("Day", 0), ("Story", 0), ("Trades", 1), ("Result", 1)], rows)}
+{_table("", "Robot by robot", [("Robot", 0), ("Trades", 1), ("Wins", 1), ("Result", 1)], rr)}</div></article>""", f"posts/{pic['date']}/picture.png")
+
+
+def front(posts: list[dict], weeks: list[date]):
+    new, s = posts[-1], posts[-1]["since_start"]
+    d = lambda p: f'<p class="meta"><b>{day_label(p)}</b> &nbsp; {long(date.fromisoformat(p["date"]))}</p>'
+    items = "".join(f'<a class="item" href="posts/{p["date"]}/">{_img(p, "")}<div>{d(p)}<h3>{esc(p["title"])}</h3><p class="sum">{esc(p["standfirst"])}</p></div></a>'
+                    for p in reversed(posts[:-1]))
+    wk = "".join(f'<li><a href="weeks/{m}/">Week {market.week_number(m)}</a><span>{m.day} {m.strftime("%B")} to {(m + timedelta(days=4)).day} {(m + timedelta(days=4)).strftime("%B")}</span></li>'
+                 for m in reversed(weeks))
+    rr = [f'<tr><th scope="row">{esc(r["robot"])}</th><td class="n">{r["since_start"]["trades"]}</td><td class="n">{r["since_start"]["wins"]}</td><td class="n">{result(_since(new, r))}</td></tr>'
+          for r in new["robots"]]
+    score = f"""<section class="score" aria-label="The score so far"><div class="wrap"><div><h2>The score so far</h2><span class="big">{money(s['pnl']) if s['pnl'] else '$0.00'}</span>
+<p>in paper money, after {s['trades']} trade{'' if s['trades'] == 1 else 's'} and all costs. {s['wins']} of them won.</p>
+{_table("", "Robot by robot", [("Robot", 0), ("Trades", 1), ("Wins", 1), ("Result", 1)], rr)}</div>{chart(posts)}</div></section>"""
+    page("index.html", f"{NAME}: can an AI trade the news?", "Three AI robots trade US stocks on breaking news with paper money. An AI writes an honest diary of every day: wins, losses and bugs.",
+         f"""<div class="wrap"><div class="intro"><h1>Can an AI make money by reading the news?</h1><p>Three robots try it every trading day, with paper money. An AI writes down what happens, including the embarrassing parts.</p></div>
+<a class="lead" href="posts/{new['date']}/">{_img(new, '', False)}<div>{d(new)}<h2>{esc(new['title'])}</h2><p>{esc(new['standfirst'])}</p></div></a></div>{score}
+<div class="wrap"><section class="list" id="posts"><h2>Earlier stories</h2>{items}</section>{f'<section class="weeks"><h2>Week by week</h2><ul>{wk}</ul></section>' if wk else ''}</div>""",
+         f"posts/{new['date']}/picture.png")
+
+
+def about():
+    page("about/index.html", "How it works", "How Project Beta works: three AI robots, paper money, realistic costs, and a blog that an AI writes and publishes by itself.",
+         f"""<article class="wrap"><header class="read"><p class="meta"><b>About</b></p><h1>How it works</h1><p class="stand">One question: can an AI that reads the news trade better than chance? We test it in public, with paper money.</p></header>
+<div class="read text"><h2>The robots</h2><p>An AI reads headlines all day. When one touches a stock on a fixed list of US companies, it judges how much it matters. Fixed rules then decide whether to buy, how much, and when to get out.</p>
+<ul><li><strong>Sniper</strong> is picky and only acts on the strongest signals.</li><li><strong>Drift rider</strong> is patient and can hold a trade for days.</li><li><strong>Hunter</strong> takes the most risk, and may buy when the AI's own verdict is "no trade".</li></ul>
+<h2>The money</h2><p>It is paper money. Nobody buys or sells a real share. Each trade is charged the spread, slippage and commission a real one would pay, so the results here are lower than the broker's own paper account shows.</p>
+<h2>Not financial advice</h2><p>This is a diary of an experiment, not a recommendation. A stock in a story is there because a robot traded it, not because it is a good idea. Results of a few trades in paper money say nothing about the future.</p>
+<h2 id="ai">Who writes this</h2><p>An AI does. After each trading day it turns the robots' log into a story and makes the picture. A program checks the numbers against the trade list, and a second AI check looks for mistakes, private details and anything that sounds like advice. Then the story goes online, without a person approving it. The first stories were written on 26 December 2026 from the logs of those days, and each of them says so.</p>
+<p>The pictures are cut-paper illustrations made by AI. They show no real people and no brands, and are marked as AI-made inside the file. Company names appear only to say which stock a story is about. This project has no connection with those companies or with the news sources it links to.</p>
+<h2 id="privacy">Privacy</h2><p>This blog sets no cookies, has no ads, counts no visitors and has no accounts or forms. The pages are hosted on GitHub Pages, and GitHub records visitors' IP addresses for security, as <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">its privacy statement</a> explains.</p>
+<p>Videos come from Instagram and load only when you tap Play. From then on Meta receives your IP address and may set cookies, under <a href="https://privacycenter.instagram.com/policy" rel="noopener">its own privacy policy</a>.</p>
+<p>If you comment on our Instagram posts, an AI service (Claude, made by Anthropic) reads the comment and may answer it, and we keep a protected record of what was answered. That happens on Instagram, not on this blog.</p>
+<p>Questions about your data, or want something removed? Send a message to <a href="{instagram()}" rel="noopener">@projectbetaaitrading</a> on Instagram.</p>
+<h2>Something wrong?</h2><p>If a story contains a mistake or something that is yours, send a message to <a href="{instagram()}" rel="noopener">@projectbetaaitrading</a> on Instagram and we will correct it or take it down.</p></div></article>""")
+
+
+def feed(posts: list[dict]):
+    when = lambda p: format_datetime(datetime.combine(date.fromisoformat(p["date"]), time(22), timezone.utc))
+    items = "".join(f"<item><title>{esc(p['title'])}</title><link>{base()}/posts/{p['date']}/</link><guid>{base()}/posts/{p['date']}/</guid>"
+                    f"<pubDate>{when(p)}</pubDate><description>{esc(p['standfirst'])}</description></item>" for p in reversed(posts[-30:]))
+    _write("feed.xml", f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{NAME}</title><link>{base()}/</link>'
+                       f"<description>{esc(TAGLINE)} {esc(NOTICE)}</description><language>en</language>{items}</channel></rss>\n")
+
+
+def draw(posts: list[dict], videos: dict, today: date):
+    """Every page. Weeks get a page from their Saturday on."""
+    (SITE / "web").mkdir(parents=True, exist_ok=True)
+    for f in ("site.css", "site.js"):
+        shutil.copyfile(HERE / "web" / f, SITE / "web" / f)
+    for to, f in FONTS.items():
+        shutil.copyfile(HERE / "fonts" / f, SITE / "web" / to)
+    shutil.copyfile(HERE / "fonts" / "OFL-LICENSE.txt", SITE / "web" / "FONT-LICENSE.txt")
+    shutil.copyfile(HERE / "web" / "icon.svg", SITE / "icon.svg")
+    by: dict[date, list[dict]] = {}
+    for p in posts:
+        by.setdefault(_monday(p), []).append(p)
+        out = SITE / "posts" / p["date"] / "picture.png"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(picture.png(picture.Picture(**p["picture"]), p["date"]))
+    weeks = sorted(m for m in by if m >= market.FIRST_DAY - timedelta(days=market.FIRST_DAY.weekday()) and today >= m + timedelta(days=5))
+    for i, p in enumerate(posts):
+        post_page(p, posts[i - 1] if i else None, posts[i + 1] if i + 1 < len(posts) else None, videos, set(weeks))
+    for m in weeks:
+        week_page(m, by[m], videos)
+    front(posts, weeks)
+    about()
+    feed(posts)
+    shutil.copyfile(SITE / "posts" / posts[-1]["date"] / "picture.png", SITE / "og.png")
+    urls = ["", "about/"] + [f"weeks/{m}/" for m in weeks] + [f"posts/{p['date']}/" for p in posts]
+    _write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+           + "".join(f"<url><loc>{base()}/{u}</loc></url>" for u in urls) + "</urlset>\n")

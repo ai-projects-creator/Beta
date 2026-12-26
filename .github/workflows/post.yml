@@ -1,4 +1,4 @@
-name: Post approved videos
+name: Post approved videos and the blog
 on:
   schedule:
     - cron: "7,22,37,52 * * * *"  # posts at most one finished video per run
@@ -10,7 +10,7 @@ jobs:
     # to pause everything, set the repository variable ENABLED to false
     if: vars.ENABLED != 'false' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       SHEET_ID: ${{ secrets.SHEET_ID }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -24,7 +24,17 @@ jobs:
       - uses: actions/setup-python@v7
         with: {python-version: "3.13", cache: pip}
       - run: pip install -q -r requirements.txt
-      - run: .github/load.sh
+      - id: load
+        run: .github/load.sh
       - run: PAGES_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}" python -m paperbot post
+      - name: Blog                    # to pause only the blog, set the repository variable BLOG to false
+        if: always() && steps.load.outcome == 'success' && vars.BLOG != 'false'
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BANNED_WORDS: ${{ secrets.BANNED_WORDS }}
+          INSTAGRAM_INSIGHTS_TOKEN: ${{ secrets.INSTAGRAM_INSIGHTS_TOKEN }}
+        run: PAGES_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}" python -m paperbot.blog
       - if: always()
         run: .github/save.sh
