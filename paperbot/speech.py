@@ -50,7 +50,6 @@ def spoken(text: str, names: dict[str, str] | None = None) -> str:
         text = re.sub(rf"\b{re.escape(ticker)}\b(?! {re.escape(company.split()[-1])})", company, text)
     text = NUMBER.sub(_say, text)
     text = text.replace("&", "and")
-    text = re.sub(r"\bAI\b", "A I", text)
     text = re.sub(r"\bMP\b", "M P", text)
     text = re.sub(r"\bUS\b|\bU\.S\.", "U S", text)
     return text

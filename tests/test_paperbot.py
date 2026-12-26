@@ -7,7 +7,7 @@ import pytest
 
 os.environ.setdefault("SHEET_ID", "x")
 from paperbot import __main__ as app
-from paperbot import board, instagram, sheet, speech, story, telegram
+from paperbot import board, instagram, sheet, speech, story, telegram, voice
 from paperbot.net import ApiError
 from paperbot.state import State
 
@@ -47,9 +47,14 @@ def test_weekly_ignores_pot_reset():
     ("Up $1.55.", "Up one dollar fifty five."), ("Down $2.25", "Down two dollars twenty five"),
     ("about 1,900 headlines", "about nineteen hundred headlines"), ("$994.65", "nine hundred ninety four dollars sixty five"),
     ("54% right", "fifty four percent right"), ("in 0.6 hours", "in zero point six hours"), ("$0.26", "twenty six cents"),
-    ("1,098 stories", "one thousand ninety eight stories"), ("The AI said no", "The A I said no")])
+    ("1,098 stories", "one thousand ninety eight stories"), ("The AI said no", "The AI said no")])
 def test_spoken(text, said):
     assert speech.spoken(text) == said
+
+
+def test_ai_is_said_as_two_letters():
+    tokenizer = NS(phonemize=lambda text, lang: "ðɪ ˌeɪˈaɪ sˈɛd")
+    assert voice.phonemes(NS(tokenizer=tokenizer), "The AI said") == "ðɪ ˈeɪ ˈaɪ sˈɛd"
 
 
 def test_captions_are_short_and_complete():
