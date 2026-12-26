@@ -179,9 +179,15 @@ def monthly_facts(raw: dict, day: str, wait_for_blog: bool = False) -> dict | No
         notes.append(f"This is the first month, so there is no earlier month to compare with. It is a short one: trading began on {market.FIRST_DAY:%B} {market.FIRST_DAY.day}.")
     notes += [f"On {date.fromisoformat(x):%B} {int(x[8:])} each pot was reset to ${pot:,.0f}. Results here are the closed trades only, so the reset is not a profit."
               for x, pot in POTS if x[:7] == key]
+    now = _month(raw, done, first)
+    now["result"] = _snap(now["result"], blogs[-1]["text"])
+    traders = [{"version": v, "trader": NAMES[v], **_totals([t for t in trades if t["version"] == v])} for v in NAMES]
+    for t in traders:
+        if t["trades"] == now["result"]["trades"]:   # one robot made every trade, so its result is the total, to the cent
+            t["pnl"] = now["result"]["pnl"]
     return {"kind": "monthly", "id": f"month-{key}", "date": last.isoformat(), "first": max(first, market.FIRST_DAY).isoformat(),
-            "month_number": market.month_number(d), "robots": ROBOTS, **_month(raw, done, first), "notes": notes,
-            "traders": [{"version": v, "trader": NAMES[v], **_totals([t for t in trades if t["version"] == v])} for v in NAMES],
+            "month_number": market.month_number(d), "robots": ROBOTS, **now, "notes": notes,
+            "traders": traders,
             "best_trade": {k: ranked[-1][k] for k in keep} if ranked and ranked[-1]["pnl"] > 0 else None,
             "worst_trade": {k: ranked[0][k] for k in keep} if ranked and ranked[0]["pnl"] < 0 else None,
             "weeks": [round(x, 2) for _, x in sorted(weeks.items())], "earlier_months": earlier,
