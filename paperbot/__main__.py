@@ -38,18 +38,24 @@ def find_facts(kind: str, day: str | None, raw: dict) -> dict | None:
     return sheet.daily_facts(raw, day)
 
 
-def produce(facts: dict, out: str) -> tuple[story.Script, bool, list[str]]:
+def recent_colors(st: State) -> list[str]:
+    """Opening colours of the videos that were or will be posted, oldest first (the first ones were red)."""
+    vs = [v for v in st.videos.values() if v["status"] in ("approved", "waiting", "posted")]
+    return [v.get("color", "#e5482d") for v in sorted(vs, key=lambda v: v["made"])]
+
+
+def produce(facts: dict, out: str, opener: str) -> tuple[story.Script, bool, list[str], int]:
     import soundfile as sf
 
     from . import render
     script, by_claude = story.write(facts)
-    b = board.build(facts, script)
+    b = board.build(facts, script, opener)
     vo = voice.speak(b, voice=os.environ.get("VOICE") or "am_michael")
     with tempfile.TemporaryDirectory() as d:
         wav = str(Path(d) / "mix.wav")
         sf.write(wav, sound.mix(b, vo, voice.SR), sound.S)
         render.video(b, wav, out)
-    return script, by_claude, story.reasons_to_hold(script, facts) + render.check(out)
+    return script, by_claude, story.reasons_to_hold(script, facts) + render.check(out), board.cover_ms(b)
 
 
 def auto_post() -> bool:
@@ -63,8 +69,9 @@ def make(kind: str, day: str | None, preview: str | None):
     if not facts:
         log.info("nothing new to make")
         return
+    opener = board.next_opener(recent_colors(st))
     if preview:
-        s, by_claude, hold = produce(facts, preview)
+        s, by_claude, hold, _ = produce(facts, preview, opener)
         print(("Script by Claude" if by_claude else "Template script") + "\n" + "\n".join(story.spoken_lines(s)))
         print("Would be held back: " + "; ".join(hold) if hold else "Passes every check")
         return
@@ -77,13 +84,14 @@ def make(kind: str, day: str | None, preview: str | None):
     if st.videos.get(vid, {}).get("status") == "posted" or st.videos.get(vid, {}).get("container"):
         log.info("%s is already on Instagram or on its way", vid)
         return
-    s, by_claude, hold = produce(facts, str(SITE / name))
+    s, by_claude, hold, cover = produce(facts, str(SITE / name), opener)
     old = st.videos.get(vid, {}).get("file")
     if old and old != name:
         (SITE / old).unlink(missing_ok=True)
     auto = auto_post()
     caption = story.full_caption(s)
-    st.videos[vid] = {"status": "held" if hold else "approved" if auto else "waiting", "file": name, "caption": caption, "made": time.time()}
+    st.videos[vid] = {"status": "held" if hold else "approved" if auto else "waiting", "file": name, "caption": caption, "made": time.time(),
+                      "color": opener, "cover": cover}
     st.save()
     note = "" if by_claude else "\u26a0\ufe0f Claude could not write this one, so it uses the plain template.\n\n"
     if hold:
@@ -133,7 +141,7 @@ def _publish(st: State, vid: str, v: dict):
                 return
             if not online(url):
                 raise ApiError("Video address", None, "the video is not online yet (is GitHub Pages switched on?)")
-            v["container"] = instagram.create(tok, uid, url, v["caption"])
+            v["container"] = instagram.create(tok, uid, url, v["caption"], v.get("cover", 0))
             st.save()
         code = instagram.wait_ready(tok, v["container"])
         if code == "PUBLISHED":  # an earlier run posted it but never heard back

@@ -39,10 +39,10 @@ def user_id(token: str) -> str:
     return match[0]
 
 
-def create(token: str, uid: str, video_url: str, caption: str) -> str:
+def create(token: str, uid: str, video_url: str, caption: str, cover_ms: int = 0) -> str:
     return call("Instagram upload", "POST", f"{api(token)}/{uid}/media", data={
         "media_type": "REELS", "video_url": video_url, "caption": caption, "share_to_feed": "true",
-        "is_ai_generated": "true", "access_token": token})["id"]
+        "is_ai_generated": "true", "thumb_offset": cover_ms, "access_token": token})["id"]
 
 
 def status(token: str, container: str) -> str:
