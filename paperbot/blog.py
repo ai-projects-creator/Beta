@@ -383,6 +383,20 @@ def add_posts(raw: dict, notes: dict, client=None):
         log.info("%s is ready (%s)", day, post["made"])
 
 
+def add_months(raw: dict, today: date):
+    """The numbers of each month from its last day on. A month whose costs can't be read right now keeps its stored numbers."""
+    m = market.FIRST_DAY.replace(day=1)
+    while (end := market.month_end(m)) <= today:
+        f, path = sheet.monthly_facts(raw, end.isoformat()), SITE / "data" / f"month-{m:%Y-%m}.json"
+        if f and (raw.get("spend") or not path.exists()):
+            f = {k: v for k, v in f.items() if k not in ("blogs", "notes", "trades", "robots")}   # the log itself is private
+            if unsafe(f):
+                log.warning("the month %s is not published", f["id"])
+            else:
+                path.write_text(json.dumps(f, indent=1, ensure_ascii=False))
+        m = end + timedelta(days=1)
+
+
 def _tell(text: str):
     from . import telegram
     try:
@@ -395,7 +409,7 @@ SHORTCODE = re.compile(r"https://www\.instagram\.com/(?:[\w.]+/)?(?:reel|p)/[\w-
 
 
 def add_videos(notes: dict, listing=None):
-    """Links each posted video to its post, week or guide. Instagram's list is only read when a posted video has no link yet."""
+    """Links each posted video to its post, week, month or guide. Instagram's list is only read when a posted video has no link yet."""
     from . import growth
     links = notes.setdefault("videos", {})
     posted = {vid: v for vid, v in State().videos.items() if v["status"] == "posted" and v.get("caption") and vid not in links}
@@ -440,7 +454,9 @@ def publish(client=None):
     path.write_text(json.dumps(notes, indent=1, ensure_ascii=False))
     posts = stored()
     if posts:
-        site.draw(posts, notes.get("videos", {}), datetime.now(TZ).date(), guides())
+        add_months(raw, datetime.now(TZ).date())
+        months = [json.loads(p.read_text()) for p in sorted((SITE / "data").glob("month-*.json"))]
+        site.draw(posts, notes.get("videos", {}), datetime.now(TZ).date(), guides(), months)
     log.info("%d posts online", len(posts))
 
 

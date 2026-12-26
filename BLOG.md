@@ -2,7 +2,8 @@
 It runs by itself: every 15 minutes the posting job looks for a new daily log in the sheet and publishes it as a story.
 
 - **What it writes**: one story per log, with tables of the trades, the robots and the headlines, an AI-made picture, and one
-  line to share. Weeks get a page of their own from Saturday on.
+  line to share. Weeks get a page of their own from Saturday on, and months from
+  their last day on, with the numbers of the monthly video.
 - **Checks**: numbers must be in the log or the trade list; names in `BANNED_WORDS`, addresses and keys stop a post; a second
   Claude call looks for mistakes, private details, advice, and brands, writing or people in the picture. After 6 failed runs a
   plain post with only the numbers goes online, and Telegram says so.

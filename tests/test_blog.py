@@ -149,6 +149,30 @@ def test_guides_are_pinned_with_their_videos(web, monkeypatch):
     assert "start/what-is-project-beta/" in (web / "posts" / "2026-12-23" / "index.html").read_text()
 
 
+def test_month_page_from_the_last_day_on(web, monkeypatch):
+    monkeypatch.setenv("BANNED_WORDS", "Secretname")
+    monkeypatch.setenv("PAGES_URL", "https://x.example/Beta")
+    from paperbot import __main__ as app
+    monkeypatch.setattr(app, "SITE", web)
+    (web / "data").mkdir()
+    blog.add_months(raw(), date(2026, 12, 30))
+    assert not list((web / "data").glob("month-*"))
+    blog.add_months(raw(), date(2026, 12, 31))
+    stored = web / "data" / "month-2026-12.json"
+    m = json.loads(stored.read_text())
+    assert "blogs" not in m and LOG[:30] not in stored.read_text() and m["ai_spend_usd"] == .83
+    blog.add_months({**raw(), "spend": []}, date(2027, 1, 2))   # the costs can't be read: keep the stored ones
+    assert json.loads(stored.read_text()) == m
+    earlier = {k: m[k] for k in ("month", "result", "ai_spend_usd")}
+    posts = [blog.build(draft().model_dump(), blog.facts(raw(), "2026-12-23", LOG), "daily")]
+    video = {"month-2026-12": {"link": "https://www.instagram.com/reel/AbC_3/", "text": "A month"}}
+    site.draw(posts, video, date(2026, 12, 31), [], [{**m, "earlier_months": [earlier]}])
+    page = (web / "months" / "2026-12" / "index.html").read_text()
+    assert all(x in page for x in ("December 2026: 2 trades", "$0.83", "reel/AbC_3", "Compared with earlier months", "posts/2026-12-23/"))
+    assert 'href="months/2026-12/"' in (web / "index.html").read_text()
+    assert "/Beta/months/2026-12/" in app.with_blog("Hook\n\nRest", "month-2026-12")
+
+
 def test_picture_is_marked_as_ai_and_has_no_text():
     data = picture.png(picture.Picture(**PIC), "x")
     assert data[:8] == b"\x89PNG\r\n\x1a\n" and b"trainedAlgorithmicMedia" in data and data == picture.png(picture.Picture(**PIC), "x")

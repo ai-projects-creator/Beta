@@ -192,10 +192,10 @@ def post():
 
 
 def with_blog(caption: str, vid: str) -> str:
-    """Adds the address of the blog post or week this video belongs to, after the first paragraph. Falls back to the front
+    """Adds the address of the blog post, week or month this video belongs to, after the first paragraph. Falls back to the front
     page if that page isn't online yet. Addresses can't be tapped in a description, so it names the link in the bio too."""
     m = re.fullmatch(r"(week-)?(\d{4}-\d\d-\d\d)(-trade|-changes)?", vid)
-    page = f"{'weeks' if m[1] else 'posts'}/{m[2]}/" if m else ""
+    page = f"{'weeks' if m[1] else 'posts'}/{m[2]}/" if m else f"months/{vid[6:]}/" if re.fullmatch(r"month-\d{4}-\d\d", vid) else ""
     if page and not (SITE / page / "index.html").exists():
         page = ""
     url = f"{os.environ['PAGES_URL'].rstrip('/').removeprefix('https://')}/{page}"
