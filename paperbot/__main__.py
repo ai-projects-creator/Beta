@@ -128,6 +128,9 @@ def _publish(st: State, vid: str, v: dict):
         uid = instagram.user_id(tok)
         if not v.get("container"):
             url = f"{os.environ['PAGES_URL'].rstrip('/')}/{v['file']}"
+            if not online(url) and time.time() - v["made"] < 12 * 3600:
+                log.info("%s is not online yet, trying again later", v["file"])
+                return
             if not online(url):
                 raise ApiError("Video address", None, "the video is not online yet (is GitHub Pages switched on?)")
             v["container"] = instagram.create(tok, uid, url, v["caption"])
