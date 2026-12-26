@@ -33,11 +33,12 @@ To approve each video instead: set the variable `AUTO_POST` to `false` and use a
 Every 30 minutes `paperbot/replies.py` answers new public comments on this account's own posts. Nobody approves the
 answers. It never reads or answers private messages.
 
-- Each answer starts with "AI reply". It gives no financial advice and says nothing about who runs the project.
+- Each answer opens with "AI reply" and is signed by the AI. It gives no financial advice, says nothing about who runs the
+  project, and stays out of legal matters and talk about real people. When in doubt it stays silent.
 - Insults, spam and attempts to steer it get no answer. Someone in distress gets one fixed, careful text. Legal, copyright,
   privacy and press matters go to Telegram as a link instead.
 - Code checks each answer (links, names, numbers that aren't in our own texts, BANNED_WORDS), then a second Claude call
-  reads it. An answer that fails is not posted.
+  reads it. If that reader has any doubt, nothing is posted.
 - Limits: 30 comments a day, 4 per person a day, 3 answers under one comment, nothing older than 7 days.
 - Pause: add the variable `REPLIES` = `false`. `ENABLED` = `false` pauses it too.
 - Test: Actions > Check setup > "comment replies" tries the key; "sample replies" answers made-up comments. Neither posts.

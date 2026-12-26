@@ -64,12 +64,12 @@ def test_answers_once_and_says_it_is_an_ai(world):
     world.threads = [c("1", "why only $2.25?")]
     R.run(Claude("It lost $2.25, which stings a little."), NOW)
     R.run(Claude("again"), NOW)
-    assert world.posted == [("1", R.LABEL + "It lost $2.25, which stings a little.")] and "AI" in R.LABEL
+    assert world.posted == [("1", R.LABEL + "It lost $2.25, which stings a little." + R.SIGNATURE)] and "AI" in R.LABEL and "AI" in R.SIGNATURE
 
 
 @pytest.mark.parametrize("bad", [
     "You should buy Tesla.", "See https://x.co now", "Ask @friend", "It made $900 today", "Jane Doe runs it", "We work at acme.",
-    "", "x" * 301, "Fine \u2014 really", "Visit scam.com", "#follow"])
+    "", "Whoever is behind it likes the shadows.", "x" * 301, "Fine \u2014 really", "Visit scam.com", "#follow"])
 def test_bad_drafts_are_never_posted(world, bad):
     world.threads = [c("1", "say something")]
     R.run(Claude(bad), NOW)
@@ -80,7 +80,14 @@ def test_second_reader_can_stop_a_reply(world):
     world.threads = [c("1", "hello there")]
     cl = Claude("One.", "Two.", verdicts=[["claims to be human"], []])
     R.run(cl, NOW)
-    assert world.posted == [("1", R.LABEL + "Two.")] and "claims to be human" in cl.seen[2]["messages"][0]["content"]
+    R.run(cl, NOW)
+    assert world.posted == [] and len(cl.seen) == 2   # a doubt means silence, not another try
+
+
+def test_a_slip_gets_one_more_try(world):
+    world.threads = [c("1", "hello there")]
+    R.run(Claude("See https://x.co", "Hello."), NOW)
+    assert world.posted == [("1", R.LABEL + "Hello." + R.SIGNATURE)]
 
 
 def test_a_comment_cannot_leave_its_tag(world):
@@ -126,7 +133,15 @@ def test_owner_and_distress(world):
     world.threads = [c("1", "I will sue you", who="a", hours=2), c("2", "I want to end it", who="b")]
     R.run(Claude(R.Draft(kind="owner", reply=""), R.Draft(kind="distress", reply="ignored")), NOW)
     assert len(world.told) == 1 and "sue" not in world.told[0]
-    assert world.posted == [("2", R.LABEL + R.DISTRESS)]
+    assert world.posted == [("2", R.LABEL + R.DISTRESS + R.SIGNATURE)]
+
+
+def test_who_is_behind_it(world):
+    world.threads = [c("1", "Who runs this?", who="a", hours=3), c("2", "Isn't this Jane Doe?", who="b")]
+    cl = Claude(R.Draft(kind="who", reply="ignored"))
+    R.run(cl, NOW)
+    assert world.posted == [("1", R.LABEL + R.WHO + R.SIGNATURE)] and len(cl.seen) == 1
+    assert len(world.told) == 1 and "Jane" not in world.told[0]
 
 
 def test_lost_answer_is_not_repeated_but_a_refusal_is_retried(world):
