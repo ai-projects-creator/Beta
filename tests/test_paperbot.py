@@ -72,6 +72,22 @@ def test_template_passes_its_own_checks(facts):
     assert b["scenes"][0]["type"] == "hook" and b["scenes"][-1]["type"] == "out"
 
 
+@pytest.mark.parametrize("facts", [sheet.daily_facts(RAW, "2026-12-23"), sheet.daily_facts(RAW, "2026-12-24"),
+                                   sheet.weekly_facts(RAW, "2026-12-26")])
+def test_neighbouring_scenes_never_share_a_color(facts):
+    for opener in board.OPENERS:
+        colors = [x["color"] for x in board.build(facts, story.template(facts), opener)["scenes"]]
+        assert colors[0] == opener and opener not in colors[1:]
+        assert all(a != b for a, b in zip(colors, colors[1:]))
+
+
+def test_opening_color_rotates():
+    seen = ["#e5482d", "#e5482d"]
+    for _ in range(14):
+        seen.append(board.next_opener(seen))
+    assert all(len(set(seen[i:i + 7])) == 7 for i in range(2, 10))
+
+
 def test_bad_scripts_are_caught(monkeypatch):
     f = sheet.daily_facts(RAW, "2026-12-23")
     good = story.template(f)
@@ -141,7 +157,7 @@ class World:
         mp.setattr(telegram, "taps", lambda o: (self.tap, o + len(self.tap)))
         mp.setattr(instagram, "refresh", lambda t: "fresh")
         mp.setattr(instagram, "user_id", lambda t: "u")
-        mp.setattr(instagram, "create", lambda t, u, url, c: self.published.append(("create", t, url)) or "c1")
+        mp.setattr(instagram, "create", lambda t, u, url, c, cover=0: self.published.append(("create", t, url)) or "c1")
         mp.setattr(instagram, "wait_ready", lambda t, c: self.codes.pop(0) if self.codes else "FINISHED")
         mp.setattr(app, "online", lambda url: self.up)
         mp.setattr(instagram, "labelled", lambda t, m: self.label)
@@ -252,7 +268,7 @@ def test_errors_hide_tokens(monkeypatch):
 def setup_make(monkeypatch, hold=()):
     seen = []
     monkeypatch.setattr(sheet, "load", lambda: RAW)
-    monkeypatch.setattr(app, "produce", lambda f, out: (open(out, "w").close(), (story.template(f), True, list(hold)))[1])
+    monkeypatch.setattr(app, "produce", lambda f, out, opener: (open(out, "w").close(), (story.template(f), True, list(hold), 2000))[1])
     monkeypatch.setattr(telegram, "send_video", lambda p, v, c, buttons: seen.append((v, buttons, c)))
     return seen
 
