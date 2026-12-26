@@ -19,7 +19,7 @@ NAMES = {"A": "Sniper", "B": "Drift rider", "C": "Hunter"}
 ROBOTS = {"Sniper": "version A, the picky one: trades only on the strongest signals",
           "Drift rider": "version B, the patient one: can hold a trade for days",
           "Hunter": "version C, the high risk one: can buy even when the AI itself advises no trade"}
-START_POT = 1000.0
+POTS = [("", 1000.0), ("2026-12-25", 10000.0)]  # the pots were reset to $10,000 on 25 Dec
 
 
 def fetch(tab: str) -> list[dict]:
@@ -67,16 +67,11 @@ def closed_trades(raw: dict) -> list[dict]:
     return sorted(out, key=lambda t: (t["exited"], t["entered"]))
 
 
-def equity_at(raw: dict, day: str) -> dict:
-    """Last recorded equity of each version on or before that day."""
-    last = {}
-    for r in raw["equity"]:
-        if r["Time (Brussels)"][:10] <= day:
-            for v in NAMES:
-                x = num(r.get(v, ""))
-                if x is not None:
-                    last[v] = x
-    return {v: last.get(v, START_POT) for v in NAMES}
+def pots_at(done: list[dict], day: str) -> dict:
+    """What each version's paper pot holds after the closed trades up to that day, costs included.
+    The broker's own balance leaves out simulated costs, so it would not match the results in the videos."""
+    since, start = next((d, x) for d, x in reversed(POTS) if d <= day)
+    return {v: round(start + sum(t["pnl"] for t in done if t["version"] == v and since <= t["exited"][:10] <= day), 2) for v in NAMES}
 
 
 def pick(trades: list[dict], n: int = 3) -> list[dict]:
@@ -113,7 +108,7 @@ def daily_facts(raw: dict, day: str) -> dict | None:
     return {"kind": "daily", "id": day, "date": day, "day_number": market.day_number(d), "robots": ROBOTS, "weekday": d.strftime("%A"),
             "next_session": "the next session", "blog": blog,
             "today": _snap(_totals(today), blog), "trades": today, "show": pick(today),
-            "since_start": _snap(_totals([t for t in done if t["exited"][:10] <= day]), blog), "equity": equity_at(raw, day)}
+            "since_start": _snap(_totals([t for t in done if t["exited"][:10] <= day]), blog), "equity": pots_at(done, day)}
 
 
 def trade_facts(raw: dict, day: str) -> dict | None:
