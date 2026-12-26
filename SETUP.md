@@ -16,10 +16,10 @@ Everything here works in a browser, including on an iPad. Keys go only into GitH
 7. **Check**: Actions > Check setup > Run workflow. It tries every key and says what works. It posts nothing.
 8. **Web address**: Settings > Pages > Deploy from a branch > `gh-pages` (the branch appears after the first video).
 9. **Pause**: the schedule runs by itself. To pause everything, add `ENABLED` = `false` on the Variables tab.
-
-10. **Growth tracker**: create a second Instagram key in the same Meta app, this time with the permission
-    `instagram_manage_insights`, and save it as the secret `INSTAGRAM_INSIGHTS_TOKEN`. The key that posts stays as it is.
-    Then run Actions > Track growth > "check access". Without this key only followers are tracked.
+10. **Growth tracker**: at developers.facebook.com open the app's Instagram setup page, then Configure your app >
+    configuration preview > Edit permissions, and add `instagram_manage_insights`. Then Generate access tokens >
+    Generate token, and save it as a new secret, `INSTAGRAM_INSIGHTS_TOKEN`. Leave `INSTAGRAM_TOKEN` as it is: that key
+    posts the videos. Then run Actions > Track growth > "check access". Without this key only followers are tracked.
 
 ## Automatic posting and its safety checks
 Videos post without approval. A video is held back, with the reason sent to Telegram, if a number is not in the sheet,
