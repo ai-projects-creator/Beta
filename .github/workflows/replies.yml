@@ -1,0 +1,31 @@
+name: Reply to comments
+on:
+  schedule:
+    - cron: "14,44 * * * *"
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: replies, cancel-in-progress: false}   # its own group, so it never displaces a video run
+jobs:
+  replies:
+    # to pause only the replies, set the repository variable REPLIES to false; ENABLED = false pauses everything
+    if: (vars.ENABLED != 'false' && vars.REPLIES != 'false') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+      INSTAGRAM_INSIGHTS_TOKEN: ${{ secrets.INSTAGRAM_INSIGHTS_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      BANNED_WORDS: ${{ secrets.BANNED_WORDS }}
+      GH_TOKEN: ${{ github.token }}
+      HANDLE: ${{ vars.HANDLE || '@projectbetaaitrading' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.13"}
+      - run: pip install -q anthropic==2.25.0 cryptography==51.0.1 "pydantic>=2.7" "requests>=2.31" tzdata
+      - run: .github/replies.sh load
+      - run: python -m paperbot.replies
+      - if: always()
+        run: .github/replies.sh save

@@ -1,3 +1,5 @@
+/replies/
+/replies.before/
 __pycache__/
 .pytest_cache/
 models/
