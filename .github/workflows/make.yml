@@ -10,7 +10,7 @@ on:
     inputs:
       kind: {type: choice, options: [daily, trade, weekly, changes], default: daily}
       date: {description: "YYYY-MM-DD (empty = newest)", required: false}
-permissions: {contents: write}
+permissions: {contents: write, actions: write}
 concurrency: {group: paperbot, cancel-in-progress: false}
 jobs:
   make:
@@ -54,3 +54,5 @@ jobs:
           exit $failed
       - if: always()
         run: .github/save.sh
+      - if: always() && vars.ENABLED != 'false'  # post it soon; the schedule alone can be an hour late
+        run: sleep 90 && gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/post.yml/dispatches" -f ref=main

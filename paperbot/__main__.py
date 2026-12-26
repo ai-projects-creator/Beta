@@ -22,6 +22,7 @@ from .state import SITE, State
 
 log = logging.getLogger("paperbot")
 TZ = ZoneInfo("CET")
+GAP_MINUTES = 14  # between two videos, however often the job runs
 KEEP_DAYS = 3  # an unanswered or finished video is removed after this
 
 
@@ -177,7 +178,8 @@ def post():
                     telegram.say(f"Skipped the video for {vid}.")
         # one per run, oldest first, so that several finished videos reach followers spaced out
         ready = sorted((v["made"], vid) for vid, v in st.videos.items() if v["status"] == "approved")
-        if ready:
+        last = max((v.get("posted_at", 0) for v in st.videos.values()), default=0)
+        if ready and time.time() - last >= GAP_MINUTES * 60:
             _publish(st, ready[0][1], st.videos[ready[0][1]])
         _tidy(st)
     finally:
@@ -213,7 +215,7 @@ def _publish(st: State, vid: str, v: dict):
             st.save()
         code = instagram.wait_ready(tok, v["container"])
         if code == "PUBLISHED":  # an earlier run posted it but never heard back
-            v["status"] = "posted"
+            v.update(status="posted", posted_at=time.time())
             telegram.say(f"Posted the video for {vid}.")
             return
         if code in ("ERROR", "EXPIRED"):
@@ -222,7 +224,7 @@ def _publish(st: State, vid: str, v: dict):
         if code != "FINISHED":
             return  # still processing: the next run picks it up
         media = instagram.publish(tok, uid, v["container"])
-        v["status"] = "posted"
+        v.update(status="posted", posted_at=time.time())
         st.save()
         warn = "" if instagram.labelled(tok, media) else "\n\u26a0\ufe0f I could not confirm the AI label. Please check the post."
         telegram.say(f"Posted the video for {vid}. {instagram.link(tok, media)}".strip() + warn)

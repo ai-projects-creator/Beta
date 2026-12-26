@@ -424,3 +424,22 @@ def test_openings_take_turns_per_series():
         st.videos[str(i)] = {"status": "posted", "made": i, "traits": {"kind": "daily", "opening": seen[-1]}}
     assert sorted(seen) == sorted(list(story.OPENINGS) * 2)
     assert app.next_opening(st, "weekly") == ""
+
+
+def test_videos_keep_a_gap_however_often_the_job_runs(tmp_path, monkeypatch):
+    monkeypatch.setattr(app, "SITE", tmp_path)
+    monkeypatch.setattr("paperbot.state.SITE", tmp_path)
+    monkeypatch.setenv("INSTAGRAM_TOKEN", "t")
+    monkeypatch.setattr(instagram, "refreshable", lambda t: False)
+    sent = []
+    monkeypatch.setattr(app, "_publish", lambda st, vid, v: sent.append(vid))
+    st = app.State()
+    now = app.time.time()
+    st.videos.update(a={"status": "posted", "made": now - 99, "posted_at": now - 300}, b={"status": "approved", "made": now})
+    st.save()
+    app.post()
+    assert sent == []
+    st.videos["a"]["posted_at"] = now - 3600
+    st.save()
+    app.post()
+    assert sent == ["b"]
