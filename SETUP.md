@@ -15,7 +15,7 @@ Everything here works in a browser, including on an iPad. Keys go only into GitH
    `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `INSTAGRAM_TOKEN`.
 7. **Check**: Actions > Check setup > Run workflow. It tries every key and says what works. It posts nothing.
 8. **Web address**: Settings > Pages > Deploy from a branch > `gh-pages` (the branch appears after the first video).
-9. **Switch on**: on the Variables tab add `ENABLED` = `true`. Until then nothing runs on schedule.
+9. **Pause**: the schedule runs by itself. To pause everything, add `ENABLED` = `false` on the Variables tab.
 
 10. **Growth tracker**: create a second Instagram key in the same Meta app, this time with the permission
     `instagram_manage_insights`, and save it as the secret `INSTAGRAM_INSIGHTS_TOKEN`. The key that posts stays as it is.
