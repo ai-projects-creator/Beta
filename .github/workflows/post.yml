@@ -1,7 +1,8 @@
 name: Post approved videos
 on:
-  schedule:
-    - cron: "*/15 5-22 * * *"     # UTC
+  # PAUSED on 26 Dec 2026 until the video format is agreed. Uncomment to resume.
+  # schedule:
+  #   - cron: "*/15 5-22 * * *"     # UTC
   workflow_dispatch:
 permissions: {contents: write}
 concurrency: {group: paperbot, cancel-in-progress: false}
