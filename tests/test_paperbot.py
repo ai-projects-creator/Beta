@@ -114,7 +114,7 @@ def changes_script(n):
                      what="Every stop now fits how much its own stock normally moves.", why="That should leave a good trade some room.")
     return story.Changes(hook_lines=["Why did our robots keep getting thrown out of good trades?"], hook_sign=["THROWN OUT"],
                          hook_mood="sad", changes=[c] * n, test_line="The next weeks will show whether it helped.",
-                         test_sign=["WAIT", "AND SEE"], paper_line="It is all paper money.", out_lines=["Follow along to find out."],
+                         test_sign=["WAIT", "AND SEE"], paper_line="It is all paper money.",
                          caption="c", hashtags=["AI"])
 
 
