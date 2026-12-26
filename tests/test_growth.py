@@ -133,3 +133,10 @@ def test_caption_fits_telegram(world):
         "weeks": {m: {"to": "2026-12-27", "followers": 123456, "before": 99999, "reach": 1234567, "new_people": 1000000, "shares": 12345,
                       "posts": 12} for m in ("2026-12-14", "2026-12-21")}}
     assert len(growth.text(d, date(2026, 12, 21), True)) <= 1024
+
+
+def test_results_for_the_video_maker(world):
+    assert growth.results() == {}
+    growth.run(False, NOW)
+    r = growth.results()
+    assert set(r) == {"2026-12-25", "2026-12-25-trade"} and r["2026-12-25-trade"]["early"]["reach"] == 300

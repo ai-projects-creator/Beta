@@ -65,6 +65,14 @@ def save(d: dict):
     STORE.write_bytes(_box().encrypt(json.dumps(d).encode()))
 
 
+def results() -> dict:
+    """For the video maker: {video id as in state.json: {kind, at, link, early, total}}. Learn from "early", the first three
+    days, because it compares like with like; it is absent or empty until a video has a usable reading.
+    Run `.github/growth.sh load` first. Never print these numbers: the logs are public."""
+    return {v["id"]: {"kind": v["kind"], "at": v["at"], "link": v["link"], "early": v.get("early", {}), "total": v.get("total", {})}
+            for v in load()["videos"].values() if v["id"]}
+
+
 # --- reading Instagram
 
 def _token() -> str:
