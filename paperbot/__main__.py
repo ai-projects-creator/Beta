@@ -103,7 +103,7 @@ def script(kind: str, day: str | None):
     for facts in filter(None, todo):
         s, by_claude = story.write(facts, earlier=earlier[-10:])
         earlier.append(story.hook(s))
-        print(f"SCRIPT {facts['id']} {facts['kind']} {'claude' if by_claude else 'template'} {s.model_dump_json()}", flush=True)
+        print(story.hide(f"SCRIPT {facts['id']} {facts['kind']} {'claude' if by_claude else 'template'} {s.model_dump_json()}"), flush=True)
 
 
 def make(kind: str, day: str | None, preview: str | None):
@@ -115,8 +115,8 @@ def make(kind: str, day: str | None, preview: str | None):
     opener = board.next_opener(recent_colors(st))
     if preview:
         s, by_claude, hold, _ = produce(facts, preview, opener, recent_hooks(st))
-        print(("Script by Claude" if by_claude else "Template script") + "\n" + "\n".join(story.spoken_lines(s)))
-        print("Would be held back: " + "; ".join(hold) if hold else "Passes every check")
+        print(("Script by Claude" if by_claude else "Template script") + "\n" + story.hide("\n".join(story.spoken_lines(s))))
+        print("Would be held back: " + story.hide("; ".join(hold)) if hold else "Passes every check")
         return
     vid = facts["id"]
     if vid in st.videos and not day:
@@ -304,7 +304,7 @@ def main():
     try:
         make(a.kind, a.date or None, a.preview) if a.cmd == "make" else post()
     except Exception as ex:
-        log.error("%s: %s", type(ex).__name__, ex)
+        log.error("%s: %s", type(ex).__name__, story.hide(ex))
         if os.environ.get("TELEGRAM_BOT_TOKEN") and a.cmd == "make" and not a.preview:
             try:
                 telegram.say(f"The {a.kind} video failed ({type(ex).__name__}). It will be tried again at the next run.")

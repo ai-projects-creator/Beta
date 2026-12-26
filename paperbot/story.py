@@ -105,6 +105,18 @@ OPENINGS = {
 }
 
 
+def blocked_words() -> list[str]:
+    return [w.strip().lower() for w in os.environ.get("BANNED_WORDS", "").split(",") if w.strip()]
+
+
+def hide(text) -> str:
+    """For anything printed or logged: the logs are public, so blocked names must not show up in them."""
+    text = str(text)
+    for w in sorted(blocked_words(), key=len, reverse=True):
+        text = re.sub(re.escape(w), "[blocked]", text, flags=re.I)
+    return text
+
+
 class Line(BaseModel):
     say: str
     # what the stage shows during a lesson line; ignored elsewhere
@@ -255,9 +267,8 @@ def _wording(lines: list[str], painted: list[str], signs: list[str], other: list
     if len(other[0]) > 1200:
         out.append("caption too long")
     everything = " ".join(lines + painted + other + hashtags).lower()
-    for w in filter(None, (w.strip().lower() for w in os.environ.get("BANNED_WORDS", "").split(","))):
-        if re.search(rf"\b{re.escape(w)}\b", everything):
-            out.append(f"Remove this word everywhere: {w}")
+    if any(re.search(rf"\b{re.escape(w)}\b", everything) for w in blocked_words()):
+        out.append("A blocked name is in the text: name no people, no employer and nobody behind the project")
     return out
 
 
@@ -419,7 +430,7 @@ def ask_claude(facts: dict, client=None, earlier: list[str] | None = None, openi
         bad = problems(s, facts) or review(s, facts, client)
         if not bad:
             return s
-        log.warning("attempt %d rejected: %s", attempt + 1, "; ".join(bad))
+        log.warning("attempt %d rejected: %s", attempt + 1, hide("; ".join(bad)))
         note = (f"\n\nYour previous draft was rejected.\n<draft>{s.model_dump_json()}</draft>\nFix these problems and "
                 "keep what works:\n- " + "\n- ".join(bad))
     return None
@@ -521,7 +532,7 @@ def write(facts: dict, client=None, earlier: list[str] | None = None, opening: s
     try:
         s = ask_claude(facts, client, earlier, opening)
     except Exception as ex:  # an outage must never stop the series
-        log.warning("Claude unavailable: %s", ex)
+        log.warning("Claude unavailable: %s", hide(ex))
     if not s and facts["kind"] == "changes":  # what changed is only in free text, so there is no plain version
         raise RuntimeError("the script about the changes could not be written")
     return (s, True) if s else (template(facts), False)

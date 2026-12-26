@@ -151,7 +151,9 @@ def test_bad_scripts_are_caught(monkeypatch):
     t = good.trades[0].model_copy(update={"lines": ["Bought it.", "Up $2.25."]})
     assert "other way" in broken(trades=[t] + good.trades[1:])
     monkeypatch.setenv("BANNED_WORDS", "Acme, Zed")
-    assert "Remove this word" in broken(caption="Built at acme.")
+    blocked = broken(caption="Built at acme.")
+    assert "blocked name" in blocked and "acme" not in blocked.lower()
+    assert story.hide("Built at ACME, by Zed.") == "Built at [blocked], by [blocked]."
 
 
 def client(*scripts, reviews=()):
