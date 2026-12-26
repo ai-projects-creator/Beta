@@ -54,11 +54,20 @@ def recent_hooks(st: State) -> list[str]:
     return [v["hook"] for v in vs if v.get("hook")][-10:]
 
 
-def produce(facts: dict, out: str, opener: str, earlier: list[str]) -> tuple[story.Script, bool, list[str], int]:
+def next_opening(st: State, kind: str) -> str:
+    """The style of opening that this kind of video has used least. The weekly and the changes have an opening of their own."""
+    if kind not in ("daily", "trade"):
+        return ""
+    used = [v["traits"].get("opening") for vid, v in st.videos.items()
+            if v.get("traits") and v["status"] in ("approved", "posted") and v["traits"].get("kind") == kind]
+    return min(story.OPENINGS, key=used.count)
+
+
+def produce(facts: dict, out: str, opener: str, earlier: list[str], opening: str = "") -> tuple[story.Script, bool, list[str], int]:
     import soundfile as sf
 
     from . import render
-    script, by_claude = story.write(facts, earlier=earlier)
+    script, by_claude = story.write(facts, earlier=earlier, opening=opening)
     if isinstance(script, story.Changes) and not script.changes:
         raise NothingChanged
     b = board.build(facts, script, opener)
@@ -118,8 +127,9 @@ def make(kind: str, day: str | None, preview: str | None):
     if st.videos.get(vid, {}).get("status") == "posted" or st.videos.get(vid, {}).get("container"):
         log.info("%s is already on Instagram or on its way", vid)
         return
+    opening = next_opening(st, facts["kind"])
     try:
-        s, by_claude, hold, cover = produce(facts, str(SITE / name), opener, recent_hooks(st))
+        s, by_claude, hold, cover = produce(facts, str(SITE / name), opener, recent_hooks(st), opening)
     except NothingChanged:
         log.info("nothing changed this week, so no video")
         st.videos[vid] = {"status": "skipped", "made": time.time()}
@@ -131,7 +141,9 @@ def make(kind: str, day: str | None, preview: str | None):
     auto = auto_post()
     caption = story.full_caption(s)
     st.videos[vid] = {"status": "held" if hold else "approved" if auto else "waiting", "file": name, "caption": caption, "made": time.time(),
-                      "color": opener, "cover": cover, "hook": story.hook(s)}
+                      "color": opener, "cover": cover, "hook": story.hook(s),
+                      "traits": {"kind": facts["kind"], "opening": opening if by_claude else "template",
+                                 "words": sum(len(x.split()) for x in story.spoken_lines(s))}}
     st.save()
     note = "" if by_claude else "\u26a0\ufe0f Claude could not write this one, so it uses the plain template.\n\n"
     if hold:

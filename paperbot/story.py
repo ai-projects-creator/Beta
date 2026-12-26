@@ -97,6 +97,14 @@ lesson_lines: 2 or 3 lines on what this says about AI or automated systems. One 
 that it does. lesson_sign: 1 or 2 painted rows. result_line: the whole day's result in one line, saying it is paper money."""
 
 
+# Openings that take turns, so that results on Instagram can show which one makes people stay.
+OPENINGS = {
+    "question": "Open with a question a stranger wants answered, raised by what happened.",
+    "contradiction": "Open with a surprising contradiction: two true things that do not seem to fit together.",
+    "mistake": "Open with the most telling mistake, bad call or missed chance, told by the owner of the robot with a straight face.",
+}
+
+
 class Line(BaseModel):
     say: str
     # what the stage shows during a lesson line; ignored elsewhere
@@ -378,7 +386,7 @@ def hook(s: AnyScript) -> str:
     return " ".join(s.hook_lines)
 
 
-def ask_claude(facts: dict, client=None, earlier: list[str] | None = None) -> AnyScript | None:
+def ask_claude(facts: dict, client=None, earlier: list[str] | None = None, opening: str = "") -> AnyScript | None:
     if client is None:
         if not os.environ.get("ANTHROPIC_API_KEY"):
             log.warning("no ANTHROPIC_API_KEY: using the template script")
@@ -391,6 +399,8 @@ def ask_claude(facts: dict, client=None, earlier: list[str] | None = None) -> An
     if earlier:
         base += ("\n\nOpenings of the latest videos. Viewers have seen these, so find another angle, joke, sentence shape and "
                  "lesson; do not repeat their point:\n- " + "\n- ".join(earlier))
+    if opening:
+        base += f"\n\nThe opening of this video: {OPENINGS[opening]} Only if the facts give no material for that, choose another one."
     note = ""
     for attempt in range(5):
         try:
@@ -505,11 +515,11 @@ def template(facts: dict) -> AnyScript:
         caption=" ".join(hook), hashtags=["buildinpublic", "papertrading", "AIagent", "algotrading"])
 
 
-def write(facts: dict, client=None, earlier: list[str] | None = None) -> tuple[AnyScript, bool]:
+def write(facts: dict, client=None, earlier: list[str] | None = None, opening: str = "") -> tuple[AnyScript, bool]:
     """Returns the script and whether Claude wrote it."""
     s = None
     try:
-        s = ask_claude(facts, client, earlier)
+        s = ask_claude(facts, client, earlier, opening)
     except Exception as ex:  # an outage must never stop the series
         log.warning("Claude unavailable: %s", ex)
     if not s and facts["kind"] == "changes":  # what changed is only in free text, so there is no plain version
