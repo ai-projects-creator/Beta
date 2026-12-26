@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       kind: {type: choice, options: [daily, trade, weekly, changes, all], default: trade}
-      date: {description: "YYYY-MM-DD (empty = newest; for "all": the last day to include)", required: false}
+      date: {description: "YYYY-MM-DD (empty = newest, or the last day to include for all)", required: false}
 permissions: {contents: read}
 jobs:
   script:
