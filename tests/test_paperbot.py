@@ -394,3 +394,9 @@ def test_openings_show_day_and_week():
     assert when(d, story.template(d)) == "DAY 8 (23.12.26)" and when(w, story.template(w)) == "WEEK 2 (21.12.26-25.12.26)"
     raw = {**RAW, "blog": RAW["blog"] + [{"Date": "2026-12-25", "Daily Blog": "x"}, {"Date": "2026-12-13", "Daily Blog": "x"}]}
     assert sheet.daily_facts(raw, "2026-12-25") is None and sheet.daily_facts(raw, "2026-12-13") is None
+
+
+def test_pots_match_the_results_and_the_reset():
+    done = [{"version": "C", "pnl": -7.5, "exited": "2026-12-16 17:00"}, {"version": "C", "pnl": 20.0, "exited": "2026-12-28 17:00"}]
+    assert sheet.pots_at(done, "2026-12-24") == {"A": 1000.0, "B": 1000.0, "C": 992.5}
+    assert sheet.pots_at(done, "2026-12-28") == {"A": 10000.0, "B": 10000.0, "C": 10020.0}
