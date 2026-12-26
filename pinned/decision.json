@@ -1,0 +1,22 @@
+{
+ "id": "decision",
+ "label": "FROM HEADLINE TO DECISION",
+ "names": {},
+ "caption": "What happens between a breaking headline and a trade?\n\nA quick AI throws most headlines away. A more careful AI studies the rest. Then fixed rules check how often calls like this were right before. Most of the time, the answer is: do nothing.\n\nAn experiment with paper money.",
+ "hashtags": [
+  "AI",
+  "AIagents",
+  "automation",
+  "buildinpublic",
+  "papertrading"
+ ],
+ "scenes": [
+  {"type": "d_land", "color": "#2b50d8", "hits": [[0, 0.6, 0.7], [1, 0.2, 0.5]], "lines": ["A headline just landed.", "Here's what happens next."]},
+  {"type": "d_sift", "color": "#efae1f", "hits": [[1, 0.2, 0.7]], "lines": ["First, a quick AI asks: does this matter at all?", "Most headlines end right here."]},
+  {"type": "d_deep", "color": "#6a3fb5", "hits": [[1, 0.15, 0.5], [2, 0.15, 0.5], [3, 0.15, 0.5]], "lines": ["The few that survive go to a slower, more careful AI.", "Is it new?", "Is it good or bad?", "How far could the price move?"]},
+  {"type": "d_record", "color": "#0f7c86", "hits": [[0, 0.35, 0.7]], "lines": ["But the AI doesn't get to decide.", "Fixed rules check its track record.", "How often were calls like this one right before?"]},
+  {"type": "d_gate", "color": "#e5482d", "hits": [[0, 0.7, 0.6], [1, 0.1, 0.7]], "lines": ["If the odds are too low, nothing happens.", "And most of the time, that's how it ends."]},
+  {"type": "d_go", "color": "#1c7f56", "hits": [[0, 1.05, 0.7]], "lines": ["If they're good enough, it buys,", "with an exit planned before it starts."]},
+  {"type": "d_check", "color": "#f09bb8", "hits": [[1, 0.6, 0.6]], "lines": ["Then we check what really happened.", "That's how we learn where the AI goes wrong."]},
+  {"type": "out", "color": "#14284f", "hits": [], "lines": ["It's all paper money.", "Follow along, and learn with us."], "sign": "@projectbetaaitrading", "snow": false, "hat": false}
+ ]}
