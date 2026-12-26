@@ -1,0 +1,24 @@
+{
+ "id": "vision",
+ "label": "THE VISION AND TECH STACK",
+ "names": {},
+ "caption": "Can an AI make a trade for a human, with nobody stepping in? That question started this project.\n\nThe tech stack: a small cloud server, 20 news feeds, Claude Haiku and Claude Sonnet, a rule book in Python, Alpaca paper trading, a SQLite database, Telegram and Google Sheets.\n\nThe long-term idea: if it ever builds a proven track record, it might manage real money. It has to earn that first.\n\nFollow to stay up to date with the project's progress.",
+ "hashtags": [
+  "AI",
+  "AIagents",
+  "techstack",
+  "buildinpublic",
+  "papertrading"
+ ],
+ "scenes": [
+  {"type": "v_ask", "color": "#e5482d", "hits": [[0, 0.4, 0.6], [1, 0.25, 0.6], [1, 1.25, 0.6]], "lines": ["It started with one question.", "Can an AI make a trade for a human, with nobody stepping in?"]},
+  {"type": "v_yes", "color": "#1c7f56", "hits": [[0, 0.95, 0.6]], "lines": ["I asked Claude, and it said yes.", "So I set out to build it, with Claude writing the code."]},
+  {"type": "v_stack", "color": "#2b50d8", "hits": [[0, 1.6, 0.7], [1, 0.6, 0.7]], "lines": ["Here's what's inside. At the bottom, a small cloud server that never sleeps.", "Twenty news feeds bring in the headlines."], "from": 0, "drops": [[0, 1.3], [1, 0.3]]},
+  {"type": "v_stack", "color": "#6a3fb5", "hits": [[0, 1.8, 0.7], [1, 0.4, 0.7]], "lines": ["Then, two AI models. Claude Haiku skims the headlines.", "Claude Sonnet studies the ones that matter."], "from": 2, "drops": [[0, 1.5], [1, 0.1]]},
+  {"type": "v_stack", "color": "#0f7c86", "hits": [[0, 0.4, 0.7], [1, 0.4, 0.7]], "lines": ["A rule book, written in Python, makes the final call.", "Alpaca, an online broker, places the trades with paper money."], "from": 4, "drops": [[0, 0.1], [1, 0.1]]},
+  {"type": "v_stack", "color": "#e58a2d", "hits": [[0, 0.4, 0.7], [1, 0.7, 0.7]], "lines": ["A database remembers everything,", "and I follow along on Telegram and in a Google Sheet."], "from": 6, "drops": [[0, 0.1], [1, 0.4]]},
+  {"type": "v_video", "color": "#f09bb8", "hits": [[0, 0.85, 0.5], [0, 1.5, 0.5], [0, 2.05, 0.5], [0, 2.65, 0.7]], "lines": ["Even this video is written, voiced and animated by AI."]},
+  {"type": "v_money", "color": "#14284f", "hits": [[0, 0.45, 0.6], [1, 0.85, 0.6]], "lines": ["So, what's the vision?", "If it builds a proven track record,", "one day it might get real money to manage."]},
+  {"type": "v_earn", "color": "#3a3631", "hits": [[0, 0.3, 0.8], [0, 1.45, 0.6]], "lines": ["But not yet. It has to earn that first."]},
+  {"type": "out", "color": "#1c7f56", "hits": [], "lines": ["Follow to stay up to date", "with the project's progress."], "sign": "@projectbetaaitrading", "snow": false, "hat": false}
+ ]}
