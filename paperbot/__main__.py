@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import logging
 import os
+import re
 import secrets
 import sys
 import tempfile
@@ -183,6 +184,19 @@ def post():
         st.save()
 
 
+def with_blog(caption: str, vid: str) -> str:
+    """Adds the address of the blog post or week this video belongs to, after the first paragraph. Falls back to the front
+    page if that page isn't online yet. Addresses can't be tapped in a description, so it names the link in the bio too."""
+    m = re.fullmatch(r"(week-)?(\d{4}-\d\d-\d\d)(-trade|-changes)?", vid)
+    page = f"{'weeks' if m[1] else 'posts'}/{m[2]}/" if m else ""
+    if page and not (SITE / page / "index.html").exists():
+        page = ""
+    url = f"{os.environ['PAGES_URL'].rstrip('/').removeprefix('https://')}/{page}"
+    first, _, rest = caption.partition("\n\n")
+    out = f"{first}\n\n{'Read the full story' if page else 'Read the stories'} on our blog: link in bio, or {url}\n\n{rest}".strip()
+    return caption if "on our blog: " in caption or len(out) > 2200 else out
+
+
 def _publish(st: State, vid: str, v: dict):
     tok = st.token()
     try:
@@ -194,6 +208,7 @@ def _publish(st: State, vid: str, v: dict):
                 return
             if not online(url):
                 raise ApiError("Video address", None, "the video is not online yet (is GitHub Pages switched on?)")
+            v["caption"] = with_blog(v["caption"], vid)
             v["container"] = instagram.create(tok, uid, url, v["caption"], v.get("cover", 0))
             st.save()
         code = instagram.wait_ready(tok, v["container"])
