@@ -95,9 +95,9 @@ and result from facts.traders).
 total_line: the month's result for all 3 robots together, saying it is paper money.
 compare_lines: 1 or 2 lines comparing this month with facts.earlier_months: result, trades or cost, and a likely reason only
 if the facts give one. If there is no earlier month, say this month is the baseline and what makes it special.
-evolution: 3 to 5 entries, the heart of the video: how the project itself grew this month, told as a story of problem and answer.
-Use facts.evolution. Take one entry per area, and cover every area that has something: models (which AI does what), news
-(sources and stocks), budget, rules, social (Instagram, blog, comments). Order them by date. line: 1 line, what changed
+evolution: 3 to 6 entries, the heart of the video: how the project itself grew this month, told as a story of problem and answer.
+Use facts.evolution. Take one entry per area, and cover every area that has something: models (which AI model does which job,
+and which one was added, dropped or replaced and why; bugs come second; this area may get 2 entries), news (sources and stocks), budget, rules, social (Instagram, blog, comments). Order them by date. line: 1 line, what changed
 and why. sign: 1 or 2 painted rows. If fewer than 3 areas changed, take the 1 or 2 that did; if none did, return no entries.
 discoveries: 2 interesting or odd things we found out this month about AI, news or markets, from the blogs and trades.
 Pick the ones a stranger would retell to a friend. line: one line each. sign: 1 or 2 painted rows naming it.
@@ -397,7 +397,7 @@ def _monthly_problems(s: Monthly, facts: dict) -> list[str]:
     if cost and not set().union(*map(numbers, s.spend_lines)) & {cost, round(cost, 1), float(round(cost))}:
         out.append(f"spend_lines must give the AI cost, ${cost:.2f}")
     out += _sizes(("hook_lines", s.hook_lines, 1, 2), ("hook_sign", s.hook_sign, 1, 2), ("spend_lines", s.spend_lines, 1, 2),
-                  ("compare_lines", s.compare_lines, 1, 2), ("discoveries", s.discoveries, 1, 2), ("evolution", s.evolution, min(3, len({e["area"] for e in facts["evolution"]})), 5), ("learning_lines", s.learning_lines, 1, 2),
+                  ("compare_lines", s.compare_lines, 1, 2), ("discoveries", s.discoveries, 1, 2), ("evolution", s.evolution, min(3, len({e["area"] for e in facts["evolution"]})), 6), ("learning_lines", s.learning_lines, 1, 2),
                   ("learning_sign", s.learning_sign, 1, 2), ("next_sign", s.next_sign, 1, 2),
                   *((f"the sign of evolution {i + 1}", e.sign, 1, 2) for i, e in enumerate(s.evolution)),
                   *((f"the sign of discovery {i + 1}", d.sign, 1, 2) for i, d in enumerate(s.discoveries)))

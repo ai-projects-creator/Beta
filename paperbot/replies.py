@@ -51,7 +51,7 @@ patient, Hunter takes chances. A quick AI (Claude Haiku) throws most headlines a
 studies the rest, and fixed rules written in Python decide. Most of the time the answer is to do nothing.
 Running three side by side helps to tell a good idea from a lucky one. Results so far are a small sample and prove nothing.
 The videos are paper cut-outs: script, voice and animation are made with AI. An AI also writes these replies.
-Videos: a recap of every trading day, a trade of the day, a weekly video, and "What we changed" when something changed.
+Videos: a recap of every trading day, a trade of the day, a weekly video, a monthly overview on the last day of the month, and "What we changed" when something changed.
 Nothing is for sale: no signals, course, bot, copy trading or group. The code of the trading robots is not public.
 The person or people behind the project prefer to stay in the background."""
 
