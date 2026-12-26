@@ -12,3 +12,7 @@ Instagram's AI label.**
 - Tests: `python -m pytest -q tests`
 - Setup: see SETUP.md
 - Fonts: Bowlby One, Old Standard TT, Archivo (SIL Open Font License). Voice: Kokoro (Apache 2.0).
+
+`growth.py` tracks followers, reach and shares: read every morning, reported to Telegram on Tuesdays with a spreadsheet of
+the whole history. The numbers are stored encrypted on the branch `growth` and are never printed in the logs. The key
+comes from `TELEGRAM_BOT_TOKEN`, so changing that secret makes the stored history unreadable.
