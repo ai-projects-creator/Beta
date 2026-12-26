@@ -1,0 +1,137 @@
+import json
+from datetime import date
+from types import SimpleNamespace as NS
+
+import pytest
+
+from paperbot import blog, picture, sheet, site
+from paperbot import state as st
+
+from .test_paperbot import row
+
+LOG = "Title\nAbout 1,900 headlines came through, 1,448 while the market was closed. Down $0.70 today. AI spend $9.99."
+PIC = {"background": "blue", "mood": "happy", "arms": "up", "robot_x": 330, "robot_size": 1, "hat": False, "extra_shapes": [],
+       "props": [{"name": "clock", "x": 800, "y": 300, "size": 1, "tilt": 0}], "alt": "A robot and a clock."}
+WORDS = "Hunter read the news and then it did a thing that nobody had asked for. " * 8
+
+
+def draft(**k):
+    d = {"title": "A robot walks into a market and buys", "standfirst": "It did not go as planned, again.", "short": ["One.", "Two.", "Three."],
+         "opening": WORDS, "sections": [{"heading": "What happened", "text": f"{WORDS}\n\n[[trades]]\n\n• **1,448** of them came late\n• The rest"},
+                                        {"heading": "And now", "text": WORDS}],
+         "takeaway": "A robot is only as wise as its rules.", "summary": "Our AI trading bot made two paper trades and lost a little money on them.",
+         "funnel": [{"label": "Came late", "count": 1448}], "picture": PIC}
+    return blog.Draft(**{**d, **k})
+
+
+def raw():
+    t = [row("C-1", "AAA", "2026-12-23", "$1.55"), row("C-2", "BBB", "2026-12-23", "-$2.25"),
+         {**row("B-1", "CCC", "2026-12-23", ""), "Version": "B", "Status": "open", "Exited": "", "Exit": "", "Exit reason": ""}]
+    return {"blog": [{"Date": "2026-12-23", "Daily Blog": LOG}], "trades": [{**x, "Link": "https://news.example/a?b=1&c=2"} for x in t], "equity": [],
+            "spend": [{"Day (UTC)": "2026-12-23", "Total $": "$0.830"}]}
+
+
+class Claude:
+    """Answers with the given drafts and reviews, one after the other."""
+    def __init__(self, *answers):
+        self.answers, self.asked = list(answers), []
+        self.beta = NS(messages=NS(parse=self.parse))
+
+    def parse(self, **k):
+        self.asked.append(k["messages"][0]["content"])
+        a = self.answers.pop(0)
+        if isinstance(a, Exception):
+            raise a
+        return NS(parsed_output=a, stop_reason="end_turn", usage=NS(input_tokens=1, output_tokens=1))
+
+
+@pytest.fixture
+def web(tmp_path, monkeypatch):
+    for m in (blog, site, st):
+        monkeypatch.setattr(m, "SITE", tmp_path)
+    monkeypatch.setenv("BANNED_WORDS", "Secretname, Acme")
+    monkeypatch.setattr(sheet, "load", raw)
+    monkeypatch.setattr(sheet, "fetch", lambda tab: raw()["spend"])
+    monkeypatch.setattr(blog, "_tell", lambda text: None)
+    monkeypatch.setattr(blog, "first_posts", dict)
+    (tmp_path / "state.json").write_text('{"videos": {}}')
+    return tmp_path
+
+
+def test_facts_use_market_time_and_the_right_spend():
+    f = blog.facts(raw(), "2026-12-23", LOG)
+    assert [t["entered"] for t in f["trades"]] == ["12:00"] * 3 and f["ai_spend_usd"] == .83
+    assert f["today"]["pnl"] == -.7 and "pnl" not in f["trades"][-1]   # one is still open
+
+
+def test_draft_checks():
+    f = blog.facts(raw(), "2026-12-23", LOG)
+    assert blog.problems(draft(), LOG, f) == []
+    assert any("777" in x for x in blog.problems(draft(takeaway="It lost $777 on a single trade."), LOG, f))
+    assert any("tables" in x for x in blog.problems(draft(opening=WORDS + "[[trades]]"), LOG, f))
+    assert any("funnel" in x for x in blog.problems(draft(funnel=[{"label": "x", "count": 5}]), LOG, f))
+    assert any("em dash" in x for x in blog.problems(draft(standfirst="It went wrong \u2014 as always, really."), LOG, f))
+
+
+def test_private_things_stop_a_post(web, capsys):
+    ok = blog.build(draft().model_dump(), blog.facts(raw(), "2026-12-23", LOG), "daily")
+    assert blog.unsafe(ok) == []
+    for bad in ("Ask secretname about it", "Mail me at a.b@c.com", "The server is 10.1.2.3"):
+        why = blog.unsafe({**ok, "standfirst": bad})
+        assert why and "secretname" not in " ".join(why).lower()
+
+
+def test_publishes_reviewed_story(web):
+    c = Claude(draft(), blog.Review(problems=["It sounds like advice"]), draft(), blog.Review(problems=[]))
+    blog.publish(c)
+    html = (web / "posts/2026-12-23/index.html").read_text()
+    assert "sounds like advice" in c.asked[2] and "Day 8" in html and "[[" not in html and "Still open" in html
+    assert "<strong>1,448</strong>" in html and "a?b=1&amp;c=2" in html
+    assert "instagram.com/embed" not in html and "<iframe" not in html
+    before = {p: p.read_bytes() for p in web.rglob("*") if p.is_file()}
+    blog.publish(Claude())      # nothing new: no call to Claude, and not a byte changes, so nothing is pushed
+    assert before == {p: p.read_bytes() for p in web.rglob("*") if p.is_file()}
+
+
+def test_outage_waits_then_only_numbers(web):
+    for i in range(blog.MAX_RUNS):
+        assert not (web / "data/2026-12-23.json").exists()
+        blog.publish(Claude(RuntimeError("down")))
+    p = json.loads((web / "data/2026-12-23.json").read_text())
+    assert p["made"] == "numbers only" and "down $0.70" in p["summary"]
+
+
+def test_never_runs_on_an_unloaded_site(web):
+    (web / "state.json").unlink()
+    with pytest.raises(RuntimeError):
+        blog.publish(Claude())
+    assert not list(web.iterdir())
+
+
+def test_videos_load_only_on_tap(web):
+    (web / "state.json").write_text(json.dumps({"videos": {"2026-12-23": {"status": "posted", "caption": "Hook  one\n\nmore", "made": 1},
+                                                           "2026-12-23-trade": {"status": "approved", "caption": "Other", "made": 2}}}))
+    notes = {}
+    blog.add_videos(notes, [{"caption": "Hook one\nmore", "permalink": "https://www.instagram.com/reel/AbC_1/"}, {"caption": "Other", "permalink": "https://evil.example/"}])
+    assert notes["videos"] == {"2026-12-23": {"link": "https://www.instagram.com/reel/AbC_1/", "text": "Hook  one"}}
+    f = blog.facts(raw(), "2026-12-23", LOG)
+    site.draw([blog.build(draft().model_dump(), f, "daily")], notes["videos"], date(2026, 12, 26))
+    html = (web / "posts/2026-12-23/index.html").read_text()
+    assert 'data-video="https://www.instagram.com/reel/AbC_1/"' in html and "<iframe" not in html
+    assert (web / "weeks/2026-12-21/index.html").exists()
+
+
+def test_first_posts_are_complete(monkeypatch):
+    monkeypatch.setenv("BANNED_WORDS", "Secretname")
+    posts = blog.first_posts()
+    assert len(posts) == 12
+    for day, s in posts.items():
+        p = blog.build(s, {**blog.facts({"trades": []}, day, ""), "trades": []}, "first")
+        assert blog.unsafe(p) == [] and len(p["short"]) == 3 and len(p["takeaway"]) <= 125 and len(p["summary"]) <= 165
+        assert picture.problems(picture.Picture(**p["picture"])) == []
+
+
+def test_picture_is_marked_as_ai_and_has_no_text():
+    data = picture.png(picture.Picture(**PIC), "x")
+    assert data[:8] == b"\x89PNG\r\n\x1a\n" and b"trainedAlgorithmicMedia" in data and data == picture.png(picture.Picture(**PIC), "x")
+    assert "<text" not in picture.svg(picture.Picture(**PIC), "x")

@@ -3,7 +3,7 @@ name: Try a script
 on:
   workflow_dispatch:
     inputs:
-      kind: {type: choice, options: [daily, trade, weekly, changes, all], default: trade}
+      kind: {type: choice, options: [daily, trade, weekly, changes, all, blog], default: trade}
       date: {description: "YYYY-MM-DD (empty = newest, or the last day to include for all)", required: false}
 permissions: {contents: read}
 jobs:
@@ -21,4 +21,7 @@ jobs:
       - uses: actions/setup-python@v7
         with: {python-version: "3.13", cache: pip}
       - run: pip install -q -r requirements.txt
-      - run: python -m paperbot script "$KIND" --date "$DAY"
+      - if: inputs.kind != 'blog'
+        run: python -m paperbot script "$KIND" --date "$DAY"
+      - if: inputs.kind == 'blog'       # prints the story of that date; needs a date
+        run: python -m paperbot.blog --try "$DAY"
