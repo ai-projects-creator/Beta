@@ -69,7 +69,7 @@ def test_answers_once_and_says_it_is_an_ai(world):
 
 @pytest.mark.parametrize("bad", [
     "You should buy Tesla.", "See https://x.co now", "Ask @friend", "It made $900 today", "Jane Doe runs it", "We work at acme.",
-    "", "x" * 301, "Fine \u2014 really", "Visit scam.com", "#follow"])
+    "", "Whoever is behind it likes the shadows.", "x" * 301, "Fine \u2014 really", "Visit scam.com", "#follow"])
 def test_bad_drafts_are_never_posted(world, bad):
     world.threads = [c("1", "say something")]
     R.run(Claude(bad), NOW)
@@ -134,6 +134,14 @@ def test_owner_and_distress(world):
     R.run(Claude(R.Draft(kind="owner", reply=""), R.Draft(kind="distress", reply="ignored")), NOW)
     assert len(world.told) == 1 and "sue" not in world.told[0]
     assert world.posted == [("2", R.LABEL + R.DISTRESS + R.SIGNATURE)]
+
+
+def test_who_is_behind_it(world):
+    world.threads = [c("1", "Who runs this?", who="a", hours=3), c("2", "Isn't this Jane Doe?", who="b")]
+    cl = Claude(R.Draft(kind="who", reply="ignored"))
+    R.run(cl, NOW)
+    assert world.posted == [("1", R.LABEL + R.WHO + R.SIGNATURE)] and len(cl.seen) == 1
+    assert len(world.told) == 1 and "Jane" not in world.told[0]
 
 
 def test_lost_answer_is_not_repeated_but_a_refusal_is_retried(world):
