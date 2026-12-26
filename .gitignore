@@ -1,3 +1,5 @@
+/replies/
+/replies.before/
 __pycache__/
 .pytest_cache/
 models/
@@ -5,5 +7,3 @@ site/
 *.mp4
 *.wav
 .env
-replies/
-replies.before/

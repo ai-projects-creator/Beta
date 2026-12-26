@@ -24,3 +24,17 @@ the file is faulty. A second Claude call fact-checks each script; if a script ca
 from the sheet is used. To retry a held video: Actions > Make video > Run workflow with its date.
 
 To approve each video instead: set the variable `AUTO_POST` to `false` and use a new Telegram bot.
+
+## Answers to comments
+Every 30 minutes `paperbot/replies.py` answers new public comments on this account's own posts. Nobody approves the
+answers. It never reads or answers private messages.
+
+- Each answer starts with "AI reply". It gives no financial advice and says nothing about who runs the project.
+- Insults, spam and attempts to steer it get no answer. Someone in distress gets one fixed, careful text. Legal, copyright,
+  privacy and press matters go to Telegram as a link instead.
+- Code checks each answer (links, names, numbers that aren't in our own texts, BANNED_WORDS), then a second Claude call
+  reads it. An answer that fails is not posted.
+- Limits: 30 comments a day, 4 per person a day, 3 answers under one comment, nothing older than 7 days.
+- Pause: add the variable `REPLIES` = `false`. `ENABLED` = `false` pauses it too.
+- Test: Actions > Check setup > "comment replies" tries the key; "sample replies" answers made-up comments. Neither posts.
+- What was answered is stored encrypted on the branch `replies`, because it names people and this repository is public.

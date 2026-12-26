@@ -70,7 +70,8 @@ Leave `reply` empty unless the kind is "reply".
 
 The reply
 - In the language of the comment. One or two short sentences, at most 220 characters. Dry, warm, curious, a bit of
-  self-mockery about the robots. Answer the actual point. If it fits naturally, ask something back.
+  self-mockery about the robots. Answer the actual point. Ask something back only now and
+  then: not if the last reply in <earlier_replies> ended with a question.
 - Only facts from <about> and <video>. If the answer isn't there, say you don't know, or that a later video may show it, but
   never promise one. Never state a number that isn't there. Admit fair criticism.
 - Never financial advice: nothing on whether to buy, sell or hold anything, no price predictions, no opinion on a stock,
@@ -141,8 +142,8 @@ def save(d: dict):
 # --- Instagram
 
 def tokens() -> list[str]:
-    """The second key is the one that gets the comment permission; the posting key is tried in case it has it too."""
-    both = [os.environ.get("INSTAGRAM_INSIGHTS_TOKEN", "").strip(), State().token()]
+    """The posting key has the comment permission (checked on 26 Dec 2026); the second key is only a fallback."""
+    both = [State().token(), os.environ.get("INSTAGRAM_INSIGHTS_TOKEN", "").strip()]
     return list(dict.fromkeys(t for t in both if t))
 
 
