@@ -86,8 +86,10 @@ SC.lesson=(t,q)=>{const s=q.marks;let k=0;s.forEach((m,i)=>{if(t>=m-.05)k=i});le
   tag(q.since.trades+' TRADES SO FAR',540,505,44,BIG,INK,'#fff',.02,bounce(t,mk+.6));
   if(t>mk+1.15){const m=money(q.since.pnl);tag(m,540,690,fit(m,150,BIG,900),BIG,q.since.pnl>0?'#ffd23f':'#d8321f',q.since.pnl>0?INK:'#fff',-.05,slam(t,mk+1.15))}}};
 SC.out=(t,q)=>{const s=q.marks,r=rng(9),f=t>(s[1]??s[0]+1.5);if(q.snow)for(let i=0;i<46;i++){const x=r()*W,sp=70+r()*130,y=(r()*2100+(t-s[0])*sp)%2100-90,z=7+r()*13;disc(x+Math.sin(t*1.5+i)*18,y,z,'#fff',{sh:0,seed:i+500})}
- robot(540,1010,1.05,{hat:q.hat,look:f?[0,0]:[Math.sin(t*3)*.8,-.1],mouth:f?1:.5,aL:.4,aR:f?-2.5+Math.sin(t*14)*.25:-.4,blink:t%2.2<.12,tilt:Math.sin(t*2)*.04});
- if(f)tag(q.sign,540,440,fit(q.sign,74,BIG,940),BIG,'#ffd23f',INK,-.04,bounce(t,s[1]??s[0]+1.5));
+ robot(540,1075,.95,{hat:q.hat,look:f?[0,0]:[Math.sin(t*3)*.8,-.1],mouth:f?1:.5,aL:.4,aR:f?-2.5+Math.sin(t*14)*.25:-.4,blink:t%2.2<.12,tilt:Math.sin(t*2)*.04});
+ const m=s[1]??s[0]+1.5;if(!f)sign2(q.ask,360,t,s[0]+.45);
+ else{tag('FOLLOW',540,350,112,BIG,'#ffd23f',INK,-.04,slam(t,m));tag('PROJECT BETA',540,482,fit('PROJECT BETA',80,BIG,820),BIG,PAPER,INK,.02,slam(t,m+.15));
+  tag(q.sign,540,580,fit(q.sign,42,BIG,800),BIG,INK,'#fff',-.01,slam(t,m+.35))}
  };
 // ---- scenes for the pinned explainer videos ----
 const ease=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2;

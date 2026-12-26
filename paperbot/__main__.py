@@ -221,14 +221,12 @@ def _tidy(st: State):
     for vid, v in list(st.videos.items()):
         if v["status"] == "posted" and v.get("file"):  # Instagram has its own copy by now
             (SITE / v.pop("file")).unlink(missing_ok=True)
-            v.pop("caption", None)
         if time.time() - v["made"] > KEEP_DAYS * 86400:
             if v["status"] == "waiting":
                 v["status"] = "expired"
             if v["status"] != "approved" and v.get("file"):
                 (SITE / v.pop("file")).unlink(missing_ok=True)
-                v.pop("caption", None)
-    for vid in sorted(st.videos, key=lambda k: st.videos[k]["made"])[:-60]:
+        for vid in sorted(st.videos, key=lambda k: st.videos[k]["made"])[:-60]:
         del st.videos[vid]
 
 

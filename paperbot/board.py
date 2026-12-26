@@ -6,7 +6,7 @@ from datetime import date
 
 from . import market
 from .sheet import NAMES
-from .story import AnyScript, Changes, Script, TradeOfDay, TradeStory, Weekly
+from .story import CALL_TO_ACTION, AnyScript, Changes, Script, TradeOfDay, TradeStory, Weekly
 
 
 # Background of the opening scene, which is also the cover in the profile grid. Red is last: the first two posts are red.
@@ -105,10 +105,16 @@ def _paint(scenes: list[dict], opener: str):
             x["color"] = next(c for c in OPENERS if c not in near)
 
 
+# the question of the ending, painted for people who watch without sound
+ASK_SIGN = {"daily": ["CAN AI", "LEARN THIS?"], "trade": ["WOULD YOU", "HAVE BOUGHT?"], "weekly": ["PICK YOUR", "ROBOT"],
+            "changes": ["WILL IT", "WORK?"]}
+
+
 def build(facts: dict, s: AnyScript, opener: str = OPENERS[0]) -> dict:
     d = date.fromisoformat(facts["date"])
     sc = {"trade": _trade_of_day, "weekly": _week, "changes": _changes, "daily": _recap}[facts["kind"]](facts, s)
-    sc.append({"type": "out", "lines": s.out_lines, "sign": os.environ.get("HANDLE") or "SEE YOU SOON", "snow": d.month == 12 or (d.month == 1 and d.day < 7),
+    sc.append({"type": "out", "lines": CALL_TO_ACTION[facts["kind"]], "ask": ASK_SIGN[facts["kind"]],
+               "sign": os.environ.get("HANDLE") or "SEE YOU SOON", "snow": d.month == 12 or (d.month == 1 and d.day < 7),
                "hat": d.month == 12 and 10 <= d.day <= 26})
     _paint(sc, opener)
     if "monday" in facts:
