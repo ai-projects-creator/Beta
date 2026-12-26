@@ -219,6 +219,9 @@ def online(url: str) -> bool:
 
 def _tidy(st: State):
     for vid, v in list(st.videos.items()):
+        if v["status"] == "posted" and v.get("file"):  # Instagram has its own copy by now
+            (SITE / v.pop("file")).unlink(missing_ok=True)
+            v.pop("caption", None)
         if time.time() - v["made"] > KEEP_DAYS * 86400:
             if v["status"] == "waiting":
                 v["status"] = "expired"

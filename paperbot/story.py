@@ -520,6 +520,11 @@ def full_caption(s: AnyScript) -> str:
     return f"{s.caption.strip()}\n\n{DISCLAIMER}\n\n{tags}"[:2200]
 
 
+def late_note(when: str, made: str) -> str:
+    """Goes at the very end of the description of a video that was not made on the day it is about."""
+    return f"\n\nThis video was published later, not at the time. It covers {when} and was made on {made}."
+
+
 def reasons_to_hold(s: AnyScript, facts: dict) -> list[str]:
     """Last gate before automatic posting. Anything listed here keeps the video off Instagram."""
     out = problems(s, facts)

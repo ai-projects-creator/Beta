@@ -15,7 +15,7 @@ Everything here works in a browser, including on an iPad. Keys go only into GitH
    `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `INSTAGRAM_TOKEN`.
 7. **Check**: Actions > Check setup > Run workflow. It tries every key and says what works. It posts nothing.
 8. **Web address**: Settings > Pages > Deploy from a branch > `gh-pages` (the branch appears after the first video).
-9. **Switch on**: on the Variables tab add `ENABLED` = `true`. Until then nothing runs on schedule.
+9. **Pause**: the schedule runs by itself. To pause everything, add `ENABLED` = `false` on the Variables tab.
 
 ## Automatic posting and its safety checks
 Videos post without approval. A video is held back, with the reason sent to Telegram, if a number is not in the sheet,
