@@ -67,6 +67,11 @@ def save(d: dict):
 
 # --- reading Instagram
 
+def _token() -> str:
+    """A key of its own that can only read, so that the key that posts is left alone. Without one, the posting key."""
+    return os.environ.get("INSTAGRAM_INSIGHTS_TOKEN", "").strip() or State().token()
+
+
 def _get(token: str, path: str, **params) -> dict:
     return call("Instagram numbers", "GET", f"{api(token)}/{path}", params={**params, "access_token": token})
 
@@ -210,8 +215,8 @@ def text(d: dict, monday: date, allowed: bool) -> str:
     gain = f" ({w['followers'] - w['before']:+,} this week)" if None not in (w["followers"], w["before"]) else " (first reading)"
     lines.append(f"Followers: {w['followers']:,}{gain}" if w["followers"] is not None else "Followers: no reading")
     if not allowed:
-        lines += ["", "\u26a0\ufe0f The Instagram token may not read reach and shares. It needs the permission instagram_manage_insights: "
-                  "create a new token with it and update the INSTAGRAM_TOKEN secret."]
+        lines += ["", "\u26a0\ufe0f Reach and shares are missing. The tracker needs an Instagram key with the permission instagram_manage_insights, "
+                  "saved as the secret INSTAGRAM_INSIGHTS_TOKEN."]
     else:
         old = {} if partial else prev
         if "reach" in w:
@@ -317,7 +322,7 @@ def run(now_too: bool, now: datetime | None = None):
     now = now or datetime.now(timezone.utc)
     today = now.astimezone(TZ).date()
     d = load()
-    token = State().token()
+    token = _token()
     uid = user_id(token)
     allowed = collect(d, token, uid, now)
     save(d)
@@ -335,7 +340,7 @@ def run(now_too: bool, now: datetime | None = None):
 
 def check() -> bool:
     """Which numbers can the token read? Says yes or no, never the numbers."""
-    token = State().token()
+    token = _token()
     uid = user_id(token)
     today = datetime.now(TZ).date()
     newest = media(token, uid)

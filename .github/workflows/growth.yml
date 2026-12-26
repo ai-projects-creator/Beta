@@ -3,7 +3,6 @@ name: Track growth
 on:
   schedule:
     - cron: "20 6 * * *"            # UTC
-  push: {branches: [claude/project-thread-4zzhba]}   # TEMPORARY: access test
   workflow_dispatch:
     inputs:
       what: {type: choice, options: [report now, collect only, check access], default: report now}
@@ -17,6 +16,7 @@ jobs:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
+      INSTAGRAM_INSIGHTS_TOKEN: ${{ secrets.INSTAGRAM_INSIGHTS_TOKEN }}
       GH_TOKEN: ${{ github.token }}
       HANDLE: ${{ vars.HANDLE || '@projectbetaaitrading' }}
     steps:
@@ -26,6 +26,6 @@ jobs:
       - run: pip install -q requests cryptography openpyxl tzdata
       - run: .github/load.sh
       - run: .github/growth.sh load
-      - run: python -m paperbot.growth ${{ inputs.what == 'report now' && '--now' || (inputs.what == 'check access' || github.event_name == 'push') && '--check' || '' }}
+      - run: python -m paperbot.growth ${{ inputs.what == 'report now' && '--now' || inputs.what == 'check access' && '--check' || '' }}
       - if: always()
         run: .github/growth.sh save

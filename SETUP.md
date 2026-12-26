@@ -17,6 +17,10 @@ Everything here works in a browser, including on an iPad. Keys go only into GitH
 8. **Web address**: Settings > Pages > Deploy from a branch > `gh-pages` (the branch appears after the first video).
 9. **Switch on**: on the Variables tab add `ENABLED` = `true`. Until then nothing runs on schedule.
 
+10. **Growth tracker**: create a second Instagram key in the same Meta app, this time with the permission
+    `instagram_manage_insights`, and save it as the secret `INSTAGRAM_INSIGHTS_TOKEN`. The key that posts stays as it is.
+    Then run Actions > Track growth > "check access". Without this key only followers are tracked.
+
 ## Automatic posting and its safety checks
 Videos post without approval. A video is held back, with the reason sent to Telegram, if a number is not in the sheet,
 a result reads the wrong way round, a banned word appears, BANNED_WORDS is empty, the paper-money notice is missing or
