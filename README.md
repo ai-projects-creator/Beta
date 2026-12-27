@@ -6,6 +6,7 @@ to Instagram as a Reel. There are four series:
 - **Trade of the day**: one trade and what it teaches, on days when a trade closed.
 - **The week in review**: every Saturday.
 - **What we changed**: Sundays, only when the system changed that week.
+- **The big story**: when a stock moved at least 5% within an hour of a headline the AI had read. At most 2 a week.
 - **The month in review**: on the last day of the month, after the close: spend, results, comparison, discoveries and lessons.
 
 Nothing is made for days when the US stock market is closed (`paperbot/market.py`).

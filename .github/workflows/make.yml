@@ -10,7 +10,7 @@ on:
     - cron: "25 0,6 1 * *"        # again, if the last trading day was not complete yet
   workflow_dispatch:
     inputs:
-      kind: {type: choice, options: [daily, trade, weekly, changes, monthly], default: daily}
+      kind: {description: "daily, trade, weekly, changes, monthly or story; several with a space between", default: daily}
       date: {description: "YYYY-MM-DD (empty = newest)", required: false}
 permissions: {contents: write, actions: write}
 concurrency: {group: paperbot, cancel-in-progress: false}

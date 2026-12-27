@@ -123,6 +123,45 @@ def trade_facts(raw: dict, day: str) -> dict | None:
     return {**f, "kind": "trade", "id": f"{day}-trade"}
 
 
+BIG_MOVE = 5.0  # per cent within an hour of the headline
+
+
+def news_log() -> list[dict]:
+    return fetch("News log")
+
+
+def story_facts(rows: list[dict], day: str) -> dict | None:
+    """The day's biggest story: a headline the AI analysed after which the stock moved at least BIG_MOVE % within the hour.
+    Only headlines whose whole hour fell in market hours count, because prices after the close are thin and unreliable."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    d = date.fromisoformat(day)
+    if d < market.FIRST_DAY or not market.is_open(d) or not rows:
+        return None
+    seen_at = next(k for k in rows[0] if k.startswith("Seen"))
+    best = None
+    for r in rows:
+        move = num(r["Move after 1h % (AI direction)"])
+        if r[seen_at][:10] != day or move is None or not num(r["Price at news"]) or not r["AI rationale"]:
+            continue
+        move = -move if r["AI direction"] == "short" else move
+        at = datetime.strptime(r[seen_at], "%Y-%m-%d %H:%M").replace(tzinfo=ZoneInfo("CET")).astimezone(ZoneInfo("America/New_York"))
+        if at.date() != d or not 570 <= at.hour * 60 + at.minute <= 900:
+            continue
+        if abs(move) >= BIG_MOVE and (best is None or abs(move) > abs(best["move_1h_pct"])):
+            traded = sorted({x.strip()[0] for x in r["Trades"].split(",") if x.strip()[:1] in NAMES})
+            best = {"move_1h_pct": move, "ticker": r["Ticker"], "headline": r["Headline"], "news_category": r["Category"],
+                    "price_at_news": num(r["Price at news"]), "ai_direction": r["AI direction"], "ai_confidence": num(r["AI confidence"]),
+                    "ai_expected_move_pct": num(r["Expected move %"]), "ai_rationale": r["AI rationale"],
+                    "ai_first_impression": r["Screen reason"], "robots_that_bought": [NAMES[v] for v in traded],
+                    "robots_that_passed": [n for v, n in NAMES.items() if v not in traded]}
+    if not best:
+        return None
+    return {"kind": "story", "id": f"{day}-story", "date": day, "day_number": market.day_number(d), "robots": ROBOTS, "number_of_robots": 3, "hours_after_the_headline": 1, "minutes_after_the_headline": 60,
+            "story": best, "trades": [],
+            "note": "The move is what the price did in the hour after the headline. Nobody knows whether the headline caused it."}
+
+
 def changes_facts(raw: dict, day: str) -> dict | None:
     """The same week as the weekly video, for the video about changes to the system."""
     f = weekly_facts(raw, day)

@@ -481,3 +481,47 @@ def test_january_is_compared_with_december():
     assert [m["month"] for m in f["earlier_months"]] == ["December 2026"] and f["ai_spend_usd"] is None
     assert f["result"]["trades"] == 0 and story.problems(story.template(f), f) == []
     assert board.build(f, story.template(f))
+
+
+def log_row(**kw):
+    return {**{"Seen (local)": "2026-12-23 16:12", "Ticker": "AAA", "Headline": "Alpha wins", "Category": "Product", "Price at news": "10.00",
+               "AI direction": "none", "AI confidence": "35", "Expected move %": "+0.30", "AI rationale": "Priced in.", "Screen reason": "Minor.",
+               "Trades": "", "Move after 1h % (AI direction)": "+5.56"}, **kw}
+
+
+def big_story():
+    return story.BigStory(
+        company="Alpha", hook_lines=["Can an AI read the news and miss the point?"], hook_sign=["MISSED", "IT?"], hook_mood="worried",
+        clipping_top="ALPHA WINS", clipping_bottom="A CONTRACT", news_lines=["Alpha won a contract."], thought_lines=["The AI was 35% sure.", "It called the news priced in."],
+        thought_sign=["PRICED IN"], action_line="All 3 robots passed, so no paper money moved.", move_line="1 hour later, the stock was up 5.56%.",
+        lesson_lines=["Reading a headline is not the same as knowing what people do with it."], lesson_sign=["READING", "ISN'T KNOWING"],
+        caption="An AI trading bot passed on this one.", hashtags=["AItrading"])
+
+
+def test_big_story_needs_a_big_move_in_market_hours():
+    f = sheet.story_facts([log_row(), log_row(**{"Move after 1h % (AI direction)": "+6.00", "AI direction": "short", "Trades": "C-9"})], "2026-12-23")
+    assert f["story"]["move_1h_pct"] == -6.0 and f["story"]["robots_that_bought"] == ["Hunter"]
+    assert not sheet.story_facts([log_row(**{"Move after 1h % (AI direction)": "+4.90"})], "2026-12-23")
+    assert not sheet.story_facts([log_row(**{"Seen (local)": "2026-12-23 21:30"})], "2026-12-23")  # the hour ends after the close
+    assert not sheet.story_facts([log_row()], "2026-12-25") and not sheet.story_facts([], "2026-12-23")
+
+
+def test_big_story_checks_and_scenes():
+    f, s = sheet.story_facts([log_row()], "2026-12-23"), big_story()
+    assert story.problems(s, f) == []
+    assert "other way" in " ".join(story.problems(s.model_copy(update={"move_line": "It went down 5.56%."}), f))
+    assert [x["type"] for x in board.build(f, s)["scenes"]] == ["hook", "t_news", "t_thought", "s_action", "s_move", "lesson", "out"]
+
+
+def test_missing_videos_are_noticed_but_not_forever(monkeypatch):
+    st = app.State()
+    monkeypatch.setattr(app, "find_facts", lambda kind, day, raw: {"id": kind} if kind in ("daily", "story") else None)
+    st.videos["daily"] = {"status": "posted", "made": 1}
+    assert app.due(st, {}) == ["story"] and app.due(st, {}) == []
+    for _ in range(9):
+        st.d["asked"]["story"]["at"] = 0
+        app.due(st, {})
+    assert st.d["asked"]["story"]["n"] == 5
+    st.d["asked"].clear()
+    st.videos.update({f"{i}-story": {"status": "posted", "made": time.time()} for i in range(2)})
+    assert app.due(st, {}) == []

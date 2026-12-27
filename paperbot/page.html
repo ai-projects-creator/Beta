@@ -281,6 +281,14 @@ SC.w_change=(t,q)=>{const a=q.start,b=mark(q,1),c=mark(q,2),n=q.sign.length;
 SC.w_next=(t,q)=>{const a=q.start;tag(q.title,540,390,80,BIG,INK,'#fff',-.03,bounce(t,a));if(t>a+.6)sign2(q.sign,560,t,a+.6);
  robot(450,1120,.78,{look:[.9,-.6],mouth:.7,aL:.35,aR:-2.0+Math.sin(t*1.6)*.05,blink:false});
  at(585,1010,-.42+Math.sin(t*1.6)*.05,1,()=>{rect(-60,-34,200,68,'#4a453d');rect(130,-46,170,92,INK);rect(290,-54,34,108,'#ffd23f')})};
+// ---- big story ----
+SC.s_action=(t,q)=>{const a=q.start,m=a+.6;trio(t,a,1130,.6,i=>{const y=q.bought[i],on=t>m+i*.15;return on?(y?{mouth:.9,aR:-2.4,aL:.35}:{mouth:-.1,look:[.6,0],aL:.35,aR:-.35}):{look:[0,-1],mouth:.2}});names(t,a,520);
+ q.bought.forEach((y,i)=>tag(y?'BOUGHT':'PASSED',[205,540,875][i],[670,690,665][i],54,BIG,y?'#1e8a5b':INK,'#fff',[.04,-.03,.04][i],slam(t,m+i*.15)))};
+SC.s_move=(t,q)=>{const a=q.start,up=q.move>0,c=up?'#1e8a5b':'#d8321f',k=P(t,a+.3,1),L=[[0,0],[110,18],[210,-14],[330,40],[450,150],[560,190],[680,330],[800,400]].map(([x,y])=>[140+x,up?1000-y:600+y]);
+ rect(80,510,920,580,PAPER);g.fillStyle='rgba(28,26,23,.14)';for(let i=0;i<4;i++)g.fillRect(120,610+i*120,840,5);txt('1 HOUR LATER',780,1050,40,CAP,INK);txt('HEADLINE',215,1050,40,CAP,INK);
+ poly(upto(L,k),c,26);disc(140,up?1000:600,22,INK);tag(q.ticker,540,390,100,BIG,INK,'#fff',-.03,bounce(t,a));
+ if(t>a+1.3){const s=(up?'+':'\u2212')+Math.abs(q.move)+'%';tag(s,440,up?690:920,150,BIG,'#ffd23f',INK,-.04,slam(t,a+1.3))}
+ robot(540,1290,.44,{look:[.4,-1],mouth:up?.8:-.6,aL:up?2.3:.4,aR:up?-2.3:-.4,blink:t%2.3<.1})};
 // ---- monthly ----
 SC.m_spend=(t,q)=>{const a=q.start,R=q.rows,h=430+R.length*92,p=out3(P(t,a+.05,.6)),y0=330;
  at(540,y0,-.015,1,()=>{g.save();g.beginPath();g.rect(-420,0,840,h*p+30);g.clip();rect(-360,0,720,h,PAPER);txt('AI BILL',0,78,84,BIG,INK);g.fillStyle=INK;g.fillRect(-300,140,600,6);

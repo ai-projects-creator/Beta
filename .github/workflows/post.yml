@@ -7,7 +7,7 @@ permissions: {contents: write}
 jobs:
   post:
     concurrency: {group: paperbot, cancel-in-progress: false}
-    outputs: {left: "${{ steps.left.outputs.n }}"}
+    outputs: {left: "${{ steps.left.outputs.n }}", due: "${{ steps.due.outputs.kinds }}"}
     # to pause everything, set the repository variable ENABLED to false
     if: vars.ENABLED != 'false' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
@@ -37,10 +37,22 @@ jobs:
           BANNED_WORDS: ${{ secrets.BANNED_WORDS }}
           INSTAGRAM_INSIGHTS_TOKEN: ${{ secrets.INSTAGRAM_INSIGHTS_TOKEN }}
         run: PAGES_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}" python -m paperbot.blog
+      - id: due                       # videos that could be made now but are not there yet
+        if: always() && steps.load.outcome == 'success' && vars.ENABLED != 'false'
+        continue-on-error: true
+        run: echo "kinds=$(python -m paperbot due)" >> "$GITHUB_OUTPUT"
       - if: always()
         run: .github/save.sh
       - id: left
         run: echo "n=$(jq '[.videos[] | select(.status == "approved")] | length' site/state.json)" >> "$GITHUB_OUTPUT"
+  make:
+    needs: post
+    if: always() && vars.ENABLED != 'false' && needs.post.outputs.due != ''
+    permissions: {actions: write}
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/make.yml/dispatches" -f ref=main -f "inputs[kind]=$DUE"
+        env: {GH_TOKEN: "${{ github.token }}", DUE: "${{ needs.post.outputs.due }}"}
   next:  # GitHub often skips scheduled runs, so while videos are waiting each run starts the next one itself
     needs: post
     if: vars.ENABLED != 'false' && needs.post.outputs.left != '0'

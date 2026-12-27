@@ -23,6 +23,7 @@ from .state import SITE, State
 log = logging.getLogger("paperbot")
 TZ = ZoneInfo("CET")
 GAP_MINUTES = 14  # between two videos, however often the job runs
+STORIES_PER_WEEK = 2
 KEEP_DAYS = 3  # an unanswered or finished video is removed after this
 
 
@@ -36,6 +37,8 @@ def find_facts(kind: str, day: str | None, raw: dict) -> dict | None:
         if not day and today().day > 3 and today() != market.month_end(today()):
             return None
         return sheet.monthly_facts(raw, d.isoformat(), wait_for_blog=not day and d == today())
+    if kind == "story":
+        return sheet.story_facts(sheet.news_log(), day or datetime.now(ZoneInfo("America/New_York")).date().isoformat())
     if kind in ("weekly", "changes"):
         return (sheet.weekly_facts if kind == "weekly" else sheet.changes_facts)(raw, day or today().isoformat())
     if not day:  # the newest post, if it is fresh
@@ -163,6 +166,31 @@ def make(kind: str, day: str | None, preview: str | None):
         log.warning("%s", ex)
 
 
+def due(st: State, raw: dict) -> list[str]:
+    """Which videos could be made now but are not there yet. GitHub skips scheduled runs, so every posting run looks."""
+    now, out = datetime.now(ZoneInfo("UTC")), []
+    asked = st.d.setdefault("asked", {})
+    kinds = ["daily", "trade", "monthly"] + ["weekly"] * (now.weekday() == 6 or now.weekday() == 5 and now.hour >= 8) + ["changes"] * (now.weekday() == 6 and now.hour >= 8)
+    stories = [v["made"] for vid, v in st.videos.items() if vid.endswith("-story") and v["status"] in ("approved", "posted")]
+    if sum(now.timestamp() - m < 7 * 86400 for m in stories) < STORIES_PER_WEEK:
+        kinds.append("story")
+    for kind in kinds:
+        try:
+            f = find_facts(kind, None, raw)
+        except Exception as ex:  # one unreadable tab must not hide the others
+            log.warning("%s: %s", kind, type(ex).__name__)
+            continue
+        if not f or f["id"] in st.videos:
+            continue
+        a = asked.setdefault(f["id"], {"n": 0, "at": 0})
+        if a["n"] < 5 and now.timestamp() - a["at"] > 50 * 60:
+            asked[f["id"]] = {"n": a["n"] + 1, "at": now.timestamp()}
+            out.append(kind)
+    for k in sorted(asked, key=lambda k: asked[k]["at"])[:-20]:
+        del asked[k]
+    return out
+
+
 def post():
     st = State()
     had = st.token()  # also drops a stored token that belongs to an older secret
@@ -194,7 +222,7 @@ def post():
 def with_blog(caption: str, vid: str) -> str:
     """Adds the address of the blog post, week or month this video belongs to, after the first paragraph. Falls back to the front
     page if that page isn't online yet. Addresses can't be tapped in a description, so it names the link in the bio too."""
-    m = re.fullmatch(r"(week-)?(\d{4}-\d\d-\d\d)(-trade|-changes)?", vid)
+    m = re.fullmatch(r"(week-)?(\d{4}-\d\d-\d\d)(-trade|-changes|-story)?", vid)
     page = f"{'weeks' if m[1] else 'posts'}/{m[2]}/" if m else f"months/{vid[6:]}/" if re.fullmatch(r"month-\d{4}-\d\d", vid) else ""
     if page and not (SITE / page / "index.html").exists():
         page = ""
@@ -311,15 +339,21 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     for name in ("make", "script"):
         m = sub.add_parser(name)
-        m.add_argument("kind", choices=["daily", "trade", "weekly", "changes", "monthly"] + ["all"] * (name == "script"))
+        m.add_argument("kind", choices=["daily", "trade", "weekly", "changes", "monthly", "story"] + ["all"] * (name == "script"))
         m.add_argument("--date")
         if name == "make":
             m.add_argument("--preview", help="only write this file; no Telegram, no state")
     sub.add_parser("post")
     sub.add_parser("check")
+    sub.add_parser("due")
     a = p.parse_args()
     if a.cmd == "check":
         sys.exit(0 if check() else 1)
+    if a.cmd == "due":
+        st = State()
+        print(" ".join(due(st, sheet.load())))
+        st.save()
+        return
     if a.cmd == "script":
         script(a.kind, a.date or None)
         return

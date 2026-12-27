@@ -38,7 +38,7 @@ FOLLOW_DAYS = 30                 # keep updating a video's totals for this long
 ENOUGH = 3                       # videos of a kind needed before comparing it
 CORE = ["reach", "views", "shares", "saved", "likes", "comments"]
 EXTRA = ["ig_reels_avg_watch_time", "reels_skip_rate"]   # fetched one by one: Instagram may not offer them
-KINDS = {"daily": "Daily recap", "trade": "Trade of the day", "weekly": "Weekly", "changes": "What we changed", "monthly": "Monthly",
+KINDS = {"daily": "Daily recap", "trade": "Trade of the day", "weekly": "Weekly", "changes": "What we changed", "monthly": "Monthly", "story": "Big story",
          "special": "Hand-made", "unknown": "Not identified"}
 
 
@@ -142,7 +142,7 @@ def kind_of(vid: str) -> str:
     if vid.startswith("month-"):
         return "monthly"
     if re.match(r"\d{4}-\d\d-\d\d", vid):
-        return "trade" if vid.endswith("-trade") else "daily"
+        return "trade" if vid.endswith("-trade") else "story" if vid.endswith("-story") else "daily"
     return "special"
 
 
