@@ -28,5 +28,8 @@
   {"area": "social", "text": "The project went public on Instagram as Project Beta: an AI writes, checks, voices, draws and posts the videos by itself."},
   {"area": "social", "text": "A public blog went live, written by the AI, and the AI now also answers public comments."},
   {"area": "budget", "text": "The monthly ceiling for all AI use went up to $60, to make room for the videos, the blog and the comments. It is a ceiling, not what was spent."}
+ ],
+ "2026-12-27": [
+  {"area": "social", "text": "A new kind of video covers big stories: when a stock moves at least 5% within an hour of a headline the AI read, it shows what the AI thought and did."}
  ]
 }

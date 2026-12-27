@@ -241,7 +241,8 @@ def guide_page(g: dict, after: dict | None, videos: dict):
 
 def post_page(p: dict, before: dict | None, after: dict | None, videos: dict, weeks: set[date], start: str = ""):
     d = date.fromisoformat(p["date"])
-    vids = "".join(video(videos[k], t) for k, t in ((p["date"], "The day in a short video"), (f'{p["date"]}-trade', "Trade of the day, in a short video")) if k in videos)
+    vids = "".join(video(videos[k], t) for k, t in ((p["date"], "The day in a short video"), (f'{p["date"]}-trade', "Trade of the day, in a short video"),
+                                                         (f'{p["date"]}-story', "The big story, in a short video")) if k in videos)
     made = date.fromisoformat(p["published"])
     late = (f"This story was published later, not at the time. It covers {long(d)} and was written on {long(date.fromisoformat(p.get("written", p["published"])))} from the AI's own log of that day. "
             if made > d + timedelta(days=1) else "")
