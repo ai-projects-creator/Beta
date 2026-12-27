@@ -150,11 +150,13 @@ def story_facts(rows: list[dict], day: str) -> dict | None:
             continue
         if abs(move) >= BIG_MOVE and (best is None or abs(move) > abs(best["move_1h_pct"])):
             traded = sorted({x.strip()[0] for x in r["Trades"].split(",") if x.strip()[:1] in NAMES})
+            tried = {v for v in NAMES if v not in traded and re.search(rf"\b{v}: trade\b", r.get("Decision per version", ""))}
             best = {"move_1h_pct": move, "ticker": r["Ticker"], "headline": r["Headline"], "news_category": r["Category"],
                     "price_at_news": num(r["Price at news"]), "ai_direction": r["AI direction"], "ai_confidence": num(r["AI confidence"]),
                     "ai_expected_move_pct": num(r["Expected move %"]), "ai_rationale": r["AI rationale"],
                     "ai_first_impression": r["Screen reason"], "robots_that_bought": [NAMES[v] for v in traded],
-                    "robots_that_passed": [n for v, n in NAMES.items() if v not in traded]}
+                    "robots_that_passed": [n for v, n in NAMES.items() if v not in traded and v not in tried],
+                    "robots_that_wanted_to_buy_but_whose_order_did_not_go_through": [NAMES[v] for v in sorted(tried)]}
     if not best:
         return None
     return {"kind": "story", "id": f"{day}-story", "date": day, "day_number": market.day_number(d), "robots": ROBOTS, "number_of_robots": 3, "hours_after_the_headline": 1, "minutes_after_the_headline": 60,

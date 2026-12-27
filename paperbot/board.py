@@ -75,7 +75,7 @@ def _story(facts: dict, s: BigStory) -> list[dict]:
         {"type": "t_thought", "lines": s.thought_lines, "sign": s.thought_sign, "confidence": f["ai_confidence"],
          "expected": abs(f["ai_expected_move_pct"]) if f["ai_expected_move_pct"] is not None else None,
          "side": "short" if (f["ai_expected_move_pct"] or 0) < 0 else "long", "hits": [[len(s.thought_lines) - 1, 1.05, .6]]},
-        {"type": "s_action", "lines": [s.action_line], "bought": [n in f["robots_that_bought"] for n in NAMES.values()], "hits": [[0, .6, .6]]},
+        {"type": "s_action", "lines": [s.action_line], "did": ["BOUGHT" if n in f["robots_that_bought"] else "PASSED" if n in f["robots_that_passed"] else "NO LUCK" for n in NAMES.values()], "hits": [[0, .6, .6]]},
         {"type": "s_move", "lines": [s.move_line], "ticker": f["ticker"], "move": f["move_1h_pct"], "hits": [[0, 1.3, .7]]},
         {"type": "lesson", "lines": s.lesson_lines, "visuals": ["none"] * (len(s.lesson_lines) - 1) + ["sign"], "sign": s.lesson_sign,
          "cards": [], "since": {}}]

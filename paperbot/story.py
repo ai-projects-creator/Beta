@@ -110,7 +110,7 @@ robots did and what the price did. facts.story holds everything. This replaces t
 company: the company's usual name. hook_lines: 1 or 2 lines, a question or contradiction that makes people want to know how it
 ended; do not give away the move. news_lines: 1 or 2 lines on what the headline said. thought_lines: 1 or 2 lines on what the
 AI thought at that moment, from its own notes. thought_sign: 1 or 2 painted rows that sum up its opinion.
-action_line: which robots bought and which passed, saying it is paper money. move_line: what the price did within the hour,
+action_line: which robots bought, which passed, and which wanted to buy but whose order did not go through, saying it is paper money. move_line: what the price did within the hour,
 with the per cent figure from facts.story.move_1h_pct, as "up 6.29%" or "down 6.29%". Never say that the headline caused the
 move. lesson_lines: 1 or 2 lines on what this says about AI reading the news; missing a move proves nothing by itself.
 lesson_sign: 1 or 2 painted rows. Say nothing about what the stock will do next."""
