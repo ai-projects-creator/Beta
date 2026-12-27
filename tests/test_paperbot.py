@@ -525,3 +525,8 @@ def test_missing_videos_are_noticed_but_not_forever(monkeypatch):
     st.d["asked"].clear()
     st.videos.update({f"{i}-story": {"status": "posted", "made": time.time()} for i in range(2)})
     assert app.due(st, {}) == []
+
+
+def test_signs_get_their_apostrophe_back():
+    f, s = sheet.story_facts([log_row()], "2026-12-23"), big_story().model_copy(update={"lesson_sign": ["ROUTINE ISNT", "IMPORTANT"]})
+    assert board.build(f, s)["scenes"][5]["sign"] == ["ROUTINE ISN'T", "IMPORTANT"]

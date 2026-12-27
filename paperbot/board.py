@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 from datetime import date
 
 from . import market
@@ -153,6 +154,9 @@ def build(facts: dict, s: AnyScript, opener: str = OPENERS[0]) -> dict:
     sc.append({"type": "out", "lines": CALL_TO_ACTION[facts["kind"]], "ask": ASK_SIGN[facts["kind"]],
                "sign": os.environ.get("HANDLE") or "SEE YOU SOON", "snow": d.month == 12 or (d.month == 1 and d.day < 7),
                "hat": d.month == 12 and 10 <= d.day <= 26})
+    for x in sc:  # signs are typed in capitals, and the writer sometimes drops the apostrophe
+        if isinstance(x.get("sign"), list):
+            x["sign"] = [re.sub(r"\b(IS|ARE|DOES|DID|DO|WAS|HAS|CA|WO|COULD|WOULD|SHOULD)NT\b", r"\1N'T", t, flags=re.I) for t in x["sign"]]
     _paint(sc, opener)
     if "month_number" in facts:
         span = f"MONTH {facts['month_number']}"
