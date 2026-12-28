@@ -193,6 +193,11 @@ def changes_facts(raw: dict, day: str) -> dict | None:
             "project_changes": [{"date": d, **x} for d, xs in sorted(EVOLUTION.items()) if d in week for x in xs]}
 
 
+# How the project itself changed: models, news sources, budgets, rules, socials. Add a line here with every such change.
+EVOLUTION = json.loads((Path(__file__).parent / "evolution.json").read_text())
+SPEND = {"screening": "Haiku $", "analysis": "Sonnet $", "second opinion": "Opus $", "other": "Other $"}
+
+
 def _month(raw: dict, done: list[dict], first: date) -> dict:
     """Results and recorded AI spend of one calendar month, for the overview and for comparing months."""
     key = first.isoformat()[:7]
