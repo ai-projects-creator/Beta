@@ -314,6 +314,29 @@ SC.m_found=(t,q)=>{const a=q.start;tag(q.title,540,380,64,BIG,INK,'#fff',-.03,bo
  at(x,y,.6,1,()=>{rect(-17,80,34,190,'#8a5a12')});disc(x,y,104,INK);disc(x,y,80,'#cfe6ee',{sh:0});txt('!',x,y+4,120,BIG,'#d8321f')};
 let grain;function mk(){grain=document.createElement('canvas');grain.width=W;grain.height=H;const q=grain.getContext('2d'),d=q.createImageData(W,H),r=rng(3);for(let i=0;i<d.data.length;i+=4){const v=r();d.data[i]=d.data[i+1]=d.data[i+2]=v>.5?255:0;d.data[i+3]=v>.5?(v-.5)*26:(.5-v)*40}q.putImageData(d,0,0);q.strokeStyle='rgba(0,0,0,.05)';q.lineWidth=2;for(let i=0;i<260;i++){const x=r()*W,y=r()*H,a=r()*6.3,l=15+r()*40;q.beginPath();q.moveTo(x,y);q.quadraticCurveTo(x+Math.cos(a)*l*.5+6,y+Math.sin(a)*l*.5,x+Math.cos(a)*l,y+Math.sin(a)*l);q.stroke()}}
 async function loadFonts(fs){for(const[k,b]of fs){const f=new FontFace(k,`url(data:font/woff2;base64,${b})`);await f.load();document.fonts.add(f)}}
+// scenes of the special video about short selling (28 December)
+function idea(x,y,rot,s,w,sub){at(x,y,rot,s,()=>{rect(-130,-150,260,300,PAPER);txt(w,0,-88,fit(w,62,BIG,240,0),BIG,INK);cut([[-26,-40],[26,-40],[26,30],[66,30],[0,112],[-66,30],[-26,30]],'#d8321f');if(sub)txt(sub,0,-20,40,BIG,INK)})}
+SC.x_calls=(t,q)=>{const a=q.start,b=mark(q,1),c=b+1.9,X=[[215,470],[540,450],[865,475],[375,790],[705,795]];
+ q.ideas.forEach((w,i)=>{const z=bounce(t,a+.15+i*.16);if(z>0)idea(...X[i],[-.05,.03,.05,.04,-.04][i],z,w)});
+ robot(540,1200,.5,{look:t>b?[0,.8]:[Math.sin(t*3)*.6,-1],mouth:t>b?-.9:.7,brow:t>b?.25:0,aL:t>b?.35:2.3,aR:t>b?-.35:-2.3,blink:t%2.3<.1});
+ if(t>b+.5&&t<c+.2)tag('BUY ONLY',540,640,150,BIG,'#d8321f','#fff',-.08,slam(t,b+.5));if(t>c+.2)tag('0 TRADES',540,640,160,BIG,'#ffd23f',INK,-.05,slam(t,c+.2))};
+SC.x_coin=(t,q)=>{const a=q.start,b=q.marks[0]+1.7,c=mark(q,1),bot=1120,h=700;tag('HOW OFTEN IS IT RIGHT?',540,335,56,BIG,PAPER,INK,-.02,bounce(t,a+.2));
+ rect(110,bot,860,10,INK);
+ [[310,57,'"UP" CALLS','39 OF 69',b,'#1e8a5b'],[770,48,'"DOWN" CALLS','29 OF 61',c,'#d8321f']].forEach(([x,v,l,n,m,col])=>{const k=out3(P(t,m+.1,.8));txt(l,x,bot+58,46,CAP,'#fff');
+  if(k>0){rect(x-120,bot-v/100*h*k,240,v/100*h*k,col);if(k>=1)txt(n,x,bot-50,40,CAP,'#fff')}if(t>m+.75)tag(v+'%',x,bot-v/100*h-78,104,BIG,PAPER,INK,.03,slam(t,m+.75))});
+ const L=P(t,a+.7,.6);if(L>0){g.save();g.setLineDash([26,18]);poly([[110,bot-h/2],[110+860*L,bot-h/2]],'#ffd23f',10);g.restore();tag('COIN FLIP',540,bot-h/2,44,BIG,'#ffd23f',INK,-.03,bounce(t,a+1.1))}
+ robot(540,1330,.36,{look:t>c?[.7,-.9]:[-.6,-.9],mouth:t>c+.7?-.9:.2,brow:t>c+.7?.3:0,blink:t%2.2<.1})};
+SC.x_rule=(t,q)=>{const a=q.start,b=mark(q,1);trio(t,a,1130,.6,i=>t>b?{look:[0,-1],mouth:0}:{mouth:.9,aR:-2.4,aL:.35});
+ if(t<b)[205,540,875].forEach((x,i)=>{const z=bounce(t,a+1.2+i*.15);if(z>0)at(x,690,[.05,-.04,.05][i],z,()=>cut([[-45,-120],[45,-120],[45,10],[115,10],[0,140],[-115,10],[-45,10]],'#d8321f'))});
+ tag('SHORT SELLING',540,430,104,BIG,PAPER,INK,-.03,slam(t,a+.9));
+ if(t>b)tag('60% CHANCE',540,640,112,BIG,'#ffd23f',INK,.02,slam(t,b+.5));if(t>b+1)tag('OR NO TRADE',540,800,84,BIG,INK,'#fff',-.03,slam(t,b+1))};
+SC.x_gate=(t,q)=>{const a=q.start,b=mark(q,1),hit=a+1.9,k=ease(P(t,a+.5,1.2)),shut=t>hit,x=170+k*310;
+ rect(810,480,80,840,INK);tag('60% OR MORE',720,350,70,BIG,'#ffd23f',INK,.02,bounce(t,a+.1));
+ at(850,760,shut?0:.9*(1-P(t,hit-.25,.2)),1,()=>{for(let i=0;i<6;i++)rect(-90-i*90,-32,90,64,i%2?'#fff':'#d8321f',{sh:4})});
+ if(t<b)at(x,760-Math.abs(Math.sin(t*9))*18*(1-k),0,1,()=>idea(0,-160,shut?-.12:0,1.15,'59%'));
+ else q.ideas.forEach((w,i)=>idea([170,330,490,250,410][i],[560,530,570,710,715][i],[-.2,.12,-.08,.1,-.14][i],.62,w));
+ robot(300,1190,.62,{look:shut?[.6,-1]:[.9,-.3],mouth:shut?-.9:.7,brow:shut?.3:0,aR:shut?-.35:-1.9,blink:t%2.2<.1});
+ if(t>b+.5)tag('ALL 5 BLOCKED',540,960,96,BIG,'#d8321f','#fff',-.05,slam(t,b+.5))};
 function start(b){T=b;mk()}
 function frame(i,fps){const t=i/fps,A=T.scenes;boil=Math.floor(i/3);sid=0;let k=0;A.forEach((q,j)=>{if(j&&t>=q.start-.3)k=j});
  const dr=q=>{g.fillStyle=q.color;g.fillRect(0,0,W,H);SC[q.type](t,q)};

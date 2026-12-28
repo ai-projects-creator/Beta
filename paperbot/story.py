@@ -80,7 +80,8 @@ next_line: what is being tested or watched next, from the facts, without promise
 CHANGES = """Write "What we changed", a video about changes to the system itself. First decide whether there is anything to
 tell: look in facts.changes and in the "what changed" parts of the blogs. Count only real changes to how the robots read
 news or trade (rules, sources, models, fixes), or ones the facts say were decided for next week. Advice and ideas nobody
-decided on, dashboards, reports and housekeeping do not count. If nothing is left, return an empty `changes` list and empty text
+decided on, dashboards, reports and housekeeping do not count, and neither does anything in
+facts.already_told_in_another_video. If nothing is left, return an empty `changes` list and empty text
 everywhere else: no video is made then. Otherwise this replaces the usual length: 75 to 110 spoken words.
 hook_lines: 1 or 2 lines raising the problem that led to the biggest change. hook_sign: painted.
 changes: the 1 to 3 most important ones, biggest first. status: "changed", or "planned" if it still has to happen.

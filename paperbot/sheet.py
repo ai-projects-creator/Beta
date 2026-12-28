@@ -15,6 +15,8 @@ from . import market
 
 # Changes made on days without a blog post, by date. The blogs cover the rest.
 CHANGES = json.loads((Path(__file__).parent / "changes.json").read_text())
+# Changes that had a video of their own: day, and what it was about. "What we changed" then leaves them out.
+ALREADY_TOLD = {"2026-12-28": "the robots may now sell short, with a bar of 60%, and the weak record of the calls that led to it"}
 NAMES = {"A": "Sniper", "B": "Drift rider", "C": "Hunter"}
 ROBOTS = {"Sniper": "version A, the picky one: trades only on the strongest signals",
           "Drift rider": "version B, the patient one: can hold a trade for days",
@@ -183,7 +185,11 @@ def story_facts(rows: list[dict], day: str) -> dict | None:
 def changes_facts(raw: dict, day: str) -> dict | None:
     """The same week as the weekly video, for the video about changes to the system."""
     f = weekly_facts(raw, day)
-    return {**f, "kind": "changes", "id": f"{f['id']}-changes"} if f else None
+    if not f:
+        return None
+    told = {d: x for d, x in ALREADY_TOLD.items() if f["monday"] <= d <= f["date"]}
+    return {**f, "kind": "changes", "id": f"{f['id']}-changes", "changes": [c for c in f["changes"] if c["date"] not in told],
+            "already_told_in_another_video": list(told.values())}
 
 
 # How the project itself changed: models, news sources, budgets, rules, socials. Add a line here with every such change.

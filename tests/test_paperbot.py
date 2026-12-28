@@ -550,3 +550,11 @@ def test_a_short_trade_looks_like_one():
     assert f["story"]["robots_that_sold_short"] == ["Hunter"] and not f["story"]["robots_that_bought"]
     assert board.build(f, big_story())["scenes"][3]["did"] == ["PASSED", "PASSED", "SHORTED"]
     assert sheet.can_short({"date": "2026-12-23", "trades": [{"side": "short"}]})
+
+
+def test_a_change_with_its_own_video_is_not_told_again(monkeypatch):
+    week = {"id": "week-2026-12-28", "monday": "2026-12-28", "date": "2027-01-01",
+            "changes": [{"date": "2026-12-28", "changes": ["shorts"]}, {"date": "2026-12-30", "changes": ["new feed"]}]}
+    monkeypatch.setattr(sheet, "weekly_facts", lambda raw, day: week)
+    f = sheet.changes_facts({}, "2027-01-03")
+    assert [c["date"] for c in f["changes"]] == ["2026-12-30"] and len(f["already_told_in_another_video"]) == 1
