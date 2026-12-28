@@ -124,7 +124,7 @@ def daily_facts(raw: dict, day: str) -> dict | None:
         return None
     done = closed_trades(raw)
     today = [t for t in done if t["exited"][:10] == day]
-    return {"kind": "daily", "id": day, "date": day, "day_number": market.day_number(d), "robots": ROBOTS, "weekday": d.strftime("%A"),
+    return {"kind": "daily", "id": day, "date": day, "day_number": market.day_number(d), "robots": ROBOTS, "number_of_robots": 3, "weekday": d.strftime("%A"),
             "next_session": "the next session", "blog": blog,
             "today": _snap(_totals(today), blog), "trades": today, "show": pick(today),
             "since_start": _snap(_totals([t for t in done if t["exited"][:10] <= day]), blog), "equity": pots_at(done, day)}
