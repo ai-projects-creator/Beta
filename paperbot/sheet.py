@@ -20,7 +20,7 @@ ROBOTS = {"Sniper": "version A, the picky one: trades only on the strongest sign
           "Drift rider": "version B, the patient one: can hold a trade for days",
           "Hunter": "version C, the high risk one: can buy even when the AI itself advises no trade"}
 # The first trading day on which the robots may sell short, as "YYYY-MM-DD". None: not live yet, and no video may say it is.
-SHORTS_SINCE: str | None = None
+SHORTS_SINCE: str | None = "2026-12-29"
 POTS = [("", 1000.0), ("2026-12-25", 10000.0)]  # the pots were reset to $10,000 on 25 Dec
 
 

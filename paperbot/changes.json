@@ -4,5 +4,9 @@
   "Profit targets and stops are now sized to how much each stock normally moves, because the old ones sat inside a stock's normal hourly wobble and the outcome was mostly chance.",
   "Sniper and Drift rider got new rules, because neither had made a single trade.",
   "Each paper account was reset to $10,000 (it was $1,000), so that fixed costs no longer swamp the result of a trade."
+ ],
+ "2026-12-28": [
+  "All 3 robots may now sell a stock short, which is a bet that its price falls. Until now they could only buy, so they could do nothing with bad news. It starts on the trading day of 29 December.",
+  "Short selling comes with a strict bar: the measured chance of being right must be at least 60%. No call cleared that bar on the day it was installed, so the first short trade may take a while. There is no limit on the number of short trades, and no borrowed money to make bets bigger."
  ]
 }

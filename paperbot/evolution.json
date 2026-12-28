@@ -31,5 +31,8 @@
  ],
  "2026-12-27": [
   {"area": "social", "text": "A new kind of video covers big stories: when a stock moves at least 5% within an hour of a headline the AI read, it shows what the AI thought and did."}
+ ],
+ "2026-12-28": [
+  {"area": "rules", "text": "All 3 robots may now also bet on falling prices (short selling), because until now they could do nothing with bad news. Each such trade needs a measured chance of at least 60%, and no borrowed money makes bets bigger."}
  ]
 }
