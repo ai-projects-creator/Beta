@@ -552,9 +552,11 @@ def test_a_short_trade_looks_like_one():
     assert sheet.can_short({"date": "2026-12-23", "trades": [{"side": "short"}]})
 
 
-def test_a_change_with_its_own_video_is_not_told_again(monkeypatch):
-    week = {"id": "week-2026-12-28", "monday": "2026-12-28", "date": "2027-01-01",
-            "changes": [{"date": "2026-12-28", "changes": ["shorts"]}, {"date": "2026-12-30", "changes": ["new feed"]}]}
-    monkeypatch.setattr(sheet, "weekly_facts", lambda raw, day: week)
+def test_sunday_video_gets_every_change_of_its_week(monkeypatch):
+    week = {"id": "week-2026-12-28", "monday": "2026-12-28", "date": "2026-12-31", "changes": []}
+    monkeypatch.setattr(sheet, "weekly_facts", lambda raw, day: dict(week))
+    monkeypatch.setattr(sheet, "CHANGES", {"2026-12-26": ["old"], "2026-12-28": ["shorts"], "2027-01-02": ["new feed"], "2027-01-03": ["next"]})
+    monkeypatch.setattr(sheet, "EVOLUTION", {"2026-12-27": [{"area": "social", "text": "Big story."}]})
     f = sheet.changes_facts({}, "2027-01-03")
-    assert [c["date"] for c in f["changes"]] == ["2026-12-30"] and len(f["already_told_in_another_video"]) == 1
+    assert [c["date"] for c in f["changes"]] == ["2026-12-28", "2027-01-02"]
+    assert f["project_changes"] == [{"date": "2026-12-27", "area": "social", "text": "Big story."}]

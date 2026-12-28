@@ -77,14 +77,15 @@ answer_lines: 1 or 2 lines that answer the question of the week honestly, also w
 answer_sign: 1 or 2 painted rows. total_line: the week's result for all 3 robots, saying it is paper money.
 next_line: what is being tested or watched next, from the facts, without promises. next_sign: 1 or 2 painted rows."""
 
-CHANGES = """Write "What we changed", a video about changes to the system itself. First decide whether there is anything to
-tell: look in facts.changes and in the "what changed" parts of the blogs. Count only real changes to how the robots read
-news or trade (rules, sources, models, fixes), or ones the facts say were decided for next week. Advice and ideas nobody
-decided on, dashboards, reports and housekeeping do not count, and neither does anything in
-facts.already_told_in_another_video. If nothing is left, return an empty `changes` list and empty text
-everywhere else: no video is made then. Otherwise this replaces the usual length: 75 to 110 spoken words.
+CHANGES = """Write "What we changed", the Sunday video with all important changes of the week and why they were made. First
+decide whether there is anything to tell: look in facts.changes, facts.project_changes and the "what changed" parts of the blogs.
+Count real changes to how the robots read news or trade (rules, sources, models, budgets, important fixes), and to what the
+project does in public if people would notice. Also count changes the facts say were decided for next week. Leave out advice and
+ideas nobody decided on, dashboards, reports and housekeeping. Include every important change, also when an earlier video already
+told it: this is the overview of the week. If nothing is left, return an empty `changes` list and empty text everywhere else: no
+video is made then. Otherwise this replaces the usual length: 75 to 110 spoken words for 1 to 3 changes, up to 160 for 4 or 5.
 hook_lines: 1 or 2 lines raising the problem that led to the biggest change. hook_sign: painted.
-changes: the 1 to 3 most important ones, biggest first. status: "changed", or "planned" if it still has to happen.
+changes: 1 to 5, biggest first; put changes that belong together in one entry. status: "changed", or "planned" if it still has to happen.
 problem: what went wrong or was missing. what: what was changed, in plain words. why: what this should improve, without
 promising it will. sign: 1 or 2 painted rows naming the change.
 test_line: how we will know whether it worked, only from the facts, or simply that the next weeks will show it.
@@ -473,12 +474,12 @@ def _changes_problems(s: Changes, facts: dict) -> list[str]:
     out = _wording(lines, signs, signs, [s.caption], s.hashtags, facts)
     if "paper" not in s.paper_line.lower():
         out.append("paper_line must say it is paper money")
-    out += _sizes(("hook_lines", s.hook_lines, 1, 2), ("hook_sign", s.hook_sign, 1, 2), ("changes", s.changes, 1, 3),
+    out += _sizes(("hook_lines", s.hook_lines, 1, 2), ("hook_sign", s.hook_sign, 1, 2), ("changes", s.changes, 1, 5),
                   ("test_sign", s.test_sign, 1, 2),
                   *((f"the sign of change {i + 1}", c.sign, 1, 2) for i, c in enumerate(s.changes)))
     n = sum(len(x.split()) for x in lines)
-    if not 40 <= n <= 130:
-        out.append(f"the script has {n} words; aim for 75 to 110")
+    if not 40 <= n <= (130 if len(s.changes) < 4 else 185):
+        out.append(f"the script has {n} words; aim for 75 to 110, or up to 160 with 4 or 5 changes")
     return out
 
 
@@ -552,6 +553,8 @@ def ask_claude(facts: dict, client=None, earlier: list[str] | None = None, openi
     if earlier:
         base += ("\n\nOpenings of the latest videos. Viewers have seen these, so find another angle, joke, sentence shape and "
                  "lesson; do not repeat their point:\n- " + "\n- ".join(earlier))
+        if facts["kind"] == "changes":
+            base += "\nThis is only about the opening: every important change of the week still belongs in the video."
     if opening:
         base += f"\n\nThe opening of this video: {OPENINGS[opening]} Only if the facts give no material for that, choose another one."
     note = ""

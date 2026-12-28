@@ -15,8 +15,6 @@ from . import market
 
 # Changes made on days without a blog post, by date. The blogs cover the rest.
 CHANGES = json.loads((Path(__file__).parent / "changes.json").read_text())
-# Changes that had a video of their own: day, and what it was about. "What we changed" then leaves them out.
-ALREADY_TOLD = {"2026-12-28": "the robots may now sell short, with a bar of 60%, and the weak record of the calls that led to it"}
 NAMES = {"A": "Sniper", "B": "Drift rider", "C": "Hunter"}
 ROBOTS = {"Sniper": "version A, the picky one: trades only on the strongest signals",
           "Drift rider": "version B, the patient one: can hold a trade for days",
@@ -187,14 +185,12 @@ def changes_facts(raw: dict, day: str) -> dict | None:
     f = weekly_facts(raw, day)
     if not f:
         return None
-    told = {d: x for d, x in ALREADY_TOLD.items() if f["monday"] <= d <= f["date"]}
-    return {**f, "kind": "changes", "id": f"{f['id']}-changes", "changes": [c for c in f["changes"] if c["date"] not in told],
-            "already_told_in_another_video": list(told.values())}
-
-
-# How the project itself changed: models, news sources, budgets, rules, socials. Add a line here with every such change.
-EVOLUTION = json.loads((Path(__file__).parent / "evolution.json").read_text())
-SPEND = {"screening": "Haiku $", "analysis": "Sonnet $", "second opinion": "Opus $", "other": "Other $"}
+    # the video comes out on Sunday, so its week runs from the Sunday before to Saturday
+    first = date.fromisoformat(f["monday"]) - timedelta(1)
+    week = {(first + timedelta(i)).isoformat() for i in range(7)}
+    return {**f, "kind": "changes", "id": f"{f['id']}-changes",
+            "changes": [{"date": d, "changes": x} for d, x in sorted(CHANGES.items()) if d in week],
+            "project_changes": [{"date": d, **x} for d, xs in sorted(EVOLUTION.items()) if d in week for x in xs]}
 
 
 def _month(raw: dict, done: list[dict], first: date) -> dict:
