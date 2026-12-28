@@ -22,7 +22,7 @@ Here the AI loses its vote. Plain code, without any AI, looks up how often calls
 If the odds are too low, nothing happens. If the price has already made most of its move, nothing happens. Nothing happens a lot.
 
 ## Step 4: the way out, first
-Before a robot buys, it has already decided when to leave: at which profit, at which loss and at what time. Each limit fits the stock, because a jumpy one needs more room than a calm one.
+Before a robot trades, it has already decided when to leave: at which profit, at which loss and at what time. Each limit fits the stock, because a jumpy one needs more room than a calm one.
 
 ## Step 5: the report card
 One hour and 4 hours later we look at what the price really did, also for the trades that were **not** made. By 24 December the AI had the direction right 69 out of 142 times. That is 49%, so for now a coin is a serious rival.

@@ -221,7 +221,7 @@ def monthly_facts(raw: dict, day: str, wait_for_blog: bool = False) -> dict | No
     done = closed_trades(raw)
     trades = [t for t in done if t["exited"][:7] == key]
     ranked = sorted(trades, key=lambda t: t["pnl"])
-    keep = ("trader", "company", "headline", "minutes", "pnl", "ai_confidence", "exit_reason", "ai_rationale")
+    keep = ("trader", "company", "side", "headline", "minutes", "pnl", "ai_confidence", "exit_reason", "ai_rationale")
     earlier, m = [], market.FIRST_DAY.replace(day=1)
     while m < first:
         earlier.append(_month(raw, done, m))

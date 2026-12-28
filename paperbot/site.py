@@ -81,7 +81,7 @@ def trades(p: dict) -> str:
         end = (f'<td data-l="Held">{held(t["minutes"])}</td><td data-l="Ended by">{esc(t["why"])}</td><td class="n" data-l="Result">{result(t["pnl"])}</td>'
                if t.get("pnl") is not None else '<td data-l="Held">Still open</td><td></td><td class="n"></td>')
         sure = f' The AI was {t["confidence"]:g}% sure.' if t["confidence"] is not None else ""
-        rows.append(f'<tr><td><strong>{esc(t["company"])}</strong><small>{esc(t["robot"])}, {t["entered"]} New York time</small></td>'
+        rows.append(f'<tr><td><strong>{esc(t["company"])}</strong><small>{esc(t["robot"])}{", bet on a fall" if t.get("side") == "short" else ""}, {t["entered"]} New York time</small></td>'
                     f'<td>{head}<small>{esc(sources(t["source"]))}.{sure}</small></td>{end}</tr>')
     return _table("trades", "The trades of the day, in paper money after costs",
                   [("Stock", 0), ("The headline", 0), ("Held", 0), ("Ended by", 0), ("Result", 1)], rows) if rows else ""
@@ -298,7 +298,7 @@ def month_page(m: dict, posts: list[dict], videos: dict):
     out = [(f"<p>{esc(vid['text'])}</p>" if vid.get("text") else "") + video(vid, "The month in a short video")] if vid else []
     out.append(_table("", "Robot by robot, in paper money after costs", [("Robot", 0), ("Trades", 1), ("Wins", 1), ("Result", 1)],
                       [f'<tr><th scope="row">{esc(t["trader"])}</th><td class="n">{t["trades"]}</td><td class="n">{t["wins"]}</td><td class="n">{result(t["pnl"])}</td></tr>' for t in m["traders"]]))
-    ends = "".join(f"<li><strong>{w}:</strong> {esc(t['company'])}, bought by {esc(t['trader'])} on the headline \u201c{esc(t['headline'])}\u201d. {result(t['pnl'])} in {held(t['minutes'])}.</li>"
+    ends = "".join(f"<li><strong>{w}:</strong> {esc(t['company'])}, {'shorted' if t.get('side') == 'short' else 'bought'} by {esc(t['trader'])} on the headline \u201c{esc(t['headline'])}\u201d. {result(t['pnl'])} in {held(t['minutes'])}.</li>"
                    for w, t in (("Best", m["best_trade"]), ("Worst", m["worst_trade"])) if t)
     if ends:
         out.append(f"<h2>The best and the worst trade</h2><ul>{ends}</ul>")
@@ -346,8 +346,8 @@ def front(posts: list[dict], weeks: list[date], guides: list[dict] = (), months:
 def about():
     page("about/index.html", "How it works", "How Project Beta works: three AI robots, paper money, realistic costs, and a blog that an AI writes and publishes by itself.",
          f"""<article class="wrap"><header class="read"><p class="meta"><b>About</b></p><h1>How it works</h1><p class="stand">One question: can an AI that reads the news trade better than chance? We test it in public, with paper money.</p></header>
-<div class="read text"><h2>The robots</h2><p>An AI reads headlines all day. When one touches a stock on a fixed list of US companies, it judges how much it matters. Fixed rules then decide whether to buy, how much, and when to get out.</p>
-<ul><li><strong>Sniper</strong> is picky and only acts on the strongest signals.</li><li><strong>Drift rider</strong> is patient and can hold a trade for days.</li><li><strong>Hunter</strong> takes the most risk, and may buy when the AI's own verdict is "no trade".</li></ul>
+<div class="read text"><h2>The robots</h2><p>An AI reads headlines all day. When one touches a stock on a fixed list of US companies, it judges how much it matters. Fixed rules then decide whether to bet on a rise or a fall, how much, and when to get out.</p>
+<ul><li><strong>Sniper</strong> is picky and only acts on the strongest signals.</li><li><strong>Drift rider</strong> is patient and can hold a trade for days.</li><li><strong>Hunter</strong> takes the most risk, and may trade when the AI's own verdict is "no trade".</li></ul>
 <h2>The money</h2><p>It is paper money. Nobody buys or sells a real share. Each trade is charged the spread, slippage and commission a real one would pay, so the results here are lower than the broker's own paper account shows.</p>
 <h2>Not financial advice</h2><p>This is a diary of an experiment, not a recommendation. A stock in a story is there because a robot traded it, not because it is a good idea. Results of a few trades in paper money say nothing about the future.</p>
 <h2 id="ai">Who writes this</h2><p>An AI does. After each trading day it turns the robots' log into a story and makes the picture. A program checks the numbers against the trade list, and a second AI check looks for mistakes, private details and anything that sounds like advice. Then the story goes online, without a person approving it. The first stories were written on 26 December 2026 from the logs of those days, and each of them says so.</p>
