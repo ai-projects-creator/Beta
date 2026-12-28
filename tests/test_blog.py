@@ -124,7 +124,7 @@ def test_videos_load_only_on_tap(web):
 def test_first_posts_are_complete(monkeypatch):
     monkeypatch.setenv("BANNED_WORDS", "Secretname")
     posts = blog.first_posts()
-    assert len(posts) == 12
+    assert len(posts) == 13
     for day, s in posts.items():
         p = blog.build(s, {**blog.facts({"trades": []}, day, ""), "trades": []}, "first")
         assert blog.unsafe(p) == [] and len(p["short"]) == 3 and len(p["takeaway"]) <= 125 and len(p["summary"]) <= 165
@@ -171,6 +171,26 @@ def test_month_page_from_the_last_day_on(web, monkeypatch):
     assert all(x in page for x in ("December 2026: 2 trades", "$0.83", "reel/AbC_3", "Compared with earlier months", "posts/2026-12-23/"))
     assert 'href="months/2026-12/"' in (web / "index.html").read_text()
     assert "/Beta/months/2026-12/" in app.with_blog("Hook\n\nRest", "month-2026-12")
+
+
+def test_a_story_kept_as_a_file_replaces_the_automatic_one_once(web, monkeypatch):
+    d = draft(title="Written by hand, and better for it").model_dump()
+    blog.add_posts(raw(), {}, Claude(draft(), blog.Review(problems=[])))
+    assert blog.stored()[0]["made"] == "daily"
+    monkeypatch.setattr(blog, "first_posts", lambda: {"2026-12-23": {**d, "written": "2026-12-24"}})
+    blog.add_posts(raw(), {}, Claude())
+    p = blog.stored()[0]
+    assert p["title"] == d["title"] and p["written"] == "2026-12-24"
+    blog.add_posts({**raw(), "trades": []}, {}, Claude())   # stays as it is from then on
+    assert blog.stored()[0] == p
+
+
+def test_a_short_is_shown_as_a_bet_on_a_fall(web):
+    r = raw()
+    r["trades"][0]["Side"], r["trades"][1]["Side"] = "short", "long"
+    f = blog.facts(r, "2026-12-23", LOG)
+    table = site.trades(f)
+    assert [t["side"] for t in f["trades"]][:2] == ["short", "long"] and table.count("bet on a fall") == 1
 
 
 def test_picture_is_marked_as_ai_and_has_no_text():

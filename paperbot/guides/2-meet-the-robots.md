@@ -18,9 +18,18 @@ When the AI says "no trade", it often still has a hunch. Hunter was built to fol
 Since Christmas all three look at the measured odds instead of the AI's verdict. Hunter still accepts the thinnest ones.
 
 ## And the monkey
-Each time Hunter buys, an imaginary monkey buys a **random** stock from the same list, with the same exit rules. If Hunter can't beat it, then reading the news is worth nothing and we have built a very expensive dice cup.
+Each time Hunter trades, an imaginary monkey makes the same bet on a **random** stock from the same list, with the same exit rules. If Hunter can't beat it, then reading the news is worth nothing and we have built a very expensive dice cup.
+
+## Betting on bad news
+At first the robots could only buy, so bad news was useless to them. On 28 December the AI pointed in a clear direction 5 times, and all 5 times it pointed **down**. The robots could only watch.
+
+Now all three can also go short. That means borrowing shares, selling them, and buying them back later. If the price has dropped by then, the difference is the profit. If it has risen, the difference is the loss, and a price can keep rising. So a short gets the same kind of safety net as every other trade.
+
+The bar is higher, too. When the AI expected a rise, it was right 39 out of 69 times. When it expected a fall, only 28 out of 60. That is why every robot, even Hunter, only shorts when at least 60% of calls like this were right.
 
 ## The rules they all share
 • Each robot started its current account with $10,000 of paper money.
-• They can only buy stocks from a fixed list of 111 US companies. They never borrow, and never bet on a fall.
+• They only trade stocks from a fixed list of 111 US companies.
+• No borrowed money: all bets of a robot together, up and down, never exceed what its account is worth.
+• They only short stocks that are easy to borrow, and the borrowing fee counts in the result.
 • A robot that is down 3% on the day opens no new trades until the next one.
