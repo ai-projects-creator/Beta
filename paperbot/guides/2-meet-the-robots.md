@@ -25,7 +25,7 @@ At first the robots could only buy, so bad news was useless to them. On 28 Decem
 
 Now all three can also go short. That means borrowing shares, selling them, and buying them back later. If the price has dropped by then, the difference is the profit. If it has risen, the difference is the loss, and a price can keep rising. So a short gets the same kind of safety net as every other trade.
 
-The bar is higher, too. When the AI expected a rise, it was right 39 out of 69 times. When it expected a fall, only 28 out of 60. That is why every robot, even Hunter, only shorts when at least 60% of calls like this were right.
+The bar is higher, too. When the AI expected a rise, it was right 39 out of 69 times in its first two weeks. When it expected a fall, only 29 out of 61. That is why every robot, even Hunter, only shorts when at least 60% of calls like this were right.
 
 ## The rules they all share
 • Each robot started its current account with $10,000 of paper money.

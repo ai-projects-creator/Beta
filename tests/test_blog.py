@@ -124,9 +124,9 @@ def test_videos_load_only_on_tap(web):
 def test_first_posts_are_complete(monkeypatch):
     monkeypatch.setenv("BANNED_WORDS", "Secretname")
     posts = blog.first_posts()
-    assert len(posts) == 13
+    assert len(posts) == 14
     for day, s in posts.items():
-        p = blog.build(s, {**blog.facts({"trades": []}, day, ""), "trades": []}, "first")
+        p = blog.build(s, {**blog.facts({"trades": []}, day[:10], ""), "trades": []}, "first")
         assert blog.unsafe(p) == [] and len(p["short"]) == 3 and len(p["takeaway"]) <= 125 and len(p["summary"]) <= 165
         assert picture.problems(picture.Picture(**p["picture"])) == []
 
@@ -183,6 +183,22 @@ def test_a_story_kept_as_a_file_replaces_the_automatic_one_once(web, monkeypatch
     assert p["title"] == d["title"] and p["written"] == "2026-12-24"
     blog.add_posts({**raw(), "trades": []}, {}, Claude())   # stays as it is from then on
     assert blog.stored()[0] == p
+
+
+def test_an_extra_story_stands_next_to_the_one_of_the_day(web, monkeypatch):
+    monkeypatch.setenv("PAGES_URL", "https://x.example/Beta")
+    from paperbot import __main__ as app
+    monkeypatch.setattr(app, "SITE", web)
+    extra = {**draft(title="Why we changed the robots at last").model_dump(), "label": "What we changed", "video": "update-2026-12-23"}
+    monkeypatch.setattr(blog, "first_posts", lambda: {"2026-12-23-why": extra})
+    blog.add_posts(raw(), {}, Claude(draft(), blog.Review(problems=[])))
+    posts = blog.stored()
+    assert [site.address(p) for p in posts] == ["2026-12-23", "2026-12-23-why"]
+    site.draw(posts, {"update-2026-12-23": {"link": "https://www.instagram.com/reel/AbC_4/"}}, date(2026, 12, 26))
+    day, page, week = ((web / x / "index.html").read_text() for x in ("posts/2026-12-23", "posts/2026-12-23-why", "weeks/2026-12-21"))
+    assert "AbC_4" in page and "What we changed" in page and "AbC_4" not in day and "Week 2: 2 trades" in week
+    assert 'class="lead" href="posts/2026-12-23-why/"' in (web / "index.html").read_text()
+    assert "/Beta/posts/2026-12-23-why/" in app.with_blog("Hook\n\nRest", "update-2026-12-23")
 
 
 def test_a_short_is_shown_as_a_bet_on_a_fall(web):
