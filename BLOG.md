@@ -19,3 +19,4 @@ It runs by itself: every 15 minutes the posting job looks for a new daily log in
   Instagram. Change them when the robots' rules, the costs or the parts of the system change.
 - The stories up to 25 December 2026 are in `paperbot/posts`; they were written before the blog existed. A file there also replaces
   the automatic story of its day, for example when the log is rewritten later.
+  `<date>-<words>.md` is an extra story next to the one of that day.

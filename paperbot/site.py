@@ -54,7 +54,14 @@ def held(m: int) -> str:
     return f"{m} min" if m < 120 else f"{m / 60:.1f} hours" if m < 2880 else f"{round(m / 1440)} days"
 
 
+def address(p: dict) -> str:
+    """The address of a post: its date, and more for a story next to that day's own one."""
+    return p.get("key", p["date"])
+
+
 def day_label(p: dict) -> str:
+    if p.get("label"):
+        return esc(p["label"])
     d = date.fromisoformat(p["date"])
     return f"Day {market.day_number(d)}" if p["open"] else "Before the start" if d < market.FIRST_DAY else "Market closed"
 
@@ -155,7 +162,7 @@ def _write(path: str, text: str):
 
 
 def _img(p: dict, up: str, lazy: bool = True) -> str:
-    return (f'<div class="cutout"><img src="{up}posts/{p["date"]}/picture.png" alt="{esc(p["picture"]["alt"])}" width="1200" height="630"'
+    return (f'<div class="cutout"><img src="{up}posts/{address(p)}/picture.png" alt="{esc(p["picture"]["alt"])}" width="1200" height="630"'
             f'{" loading=lazy" if lazy else ""}></div>')
 
 
@@ -165,7 +172,7 @@ def _monday(p: dict) -> date:
 
 
 def chart(posts: list[dict]) -> str:
-    pts = [(date.fromisoformat(p["date"]), p["since_start"]["pnl"]) for p in posts if p["open"]]
+    pts = [(date.fromisoformat(p["date"]), p["since_start"]["pnl"]) for p in posts if p["open"] and "key" not in p]
     if len(pts) < 3:
         return ""
     w, h, left, right, top, bottom = 640, 260, 60, 92, 18, 40
@@ -242,12 +249,14 @@ def guide_page(g: dict, after: dict | None, videos: dict):
 def post_page(p: dict, before: dict | None, after: dict | None, videos: dict, weeks: set[date], start: str = ""):
     d = date.fromisoformat(p["date"])
     vids = "".join(video(videos[k], t) for k, t in ((p["date"], "The day in a short video"), (f'{p["date"]}-trade', "Trade of the day, in a short video"),
-                                                         (f'{p["date"]}-story', "The big story, in a short video")) if k in videos)
+                                                         (f'{p["date"]}-story', "The big story, in a short video")) if k in videos and "key" not in p)
+    if p.get("video") in videos:
+        vids += video(videos[p["video"]], "The same in a short video")
     made = date.fromisoformat(p["published"])
     late = (f"This story was published later, not at the time. It covers {long(d)} and was written on {long(date.fromisoformat(p.get("written", p["published"])))} from the AI's own log of that day. "
             if made > d + timedelta(days=1) else "")
     week = f' This day is part of <a href="../../weeks/{_monday(p)}/">week {market.week_number(_monday(p))}</a>.' if _monday(p) in weeks else ""
-    more = "".join(f'<a href="../{q["date"]}/"><span>{t}</span>{esc(q["title"])}</a>' for q, t in ((before, "The day before"), (after, "What happened next")) if q)
+    more = "".join(f'<a href="../{address(q)}/"><span>{t}</span>{esc(q["title"])}</a>' for q, t in ((before, "The same day" if before and before["date"] == p["date"] else "The day before"), (after, "What happened next")) if q)
     body = f"""<article class="wrap"><header class="read"><p class="meta"><b>{day_label(p)}</b> &nbsp; <time datetime="{p['date']}">{long(d)}</time></p>
 <h1>{esc(p['title'])}</h1><p class="stand">{esc(p['standfirst'])}</p><p class="by">Written by AI. {NOTICE}</p></header>
 <figure class="wide">{_img(p, '../../', False)}<figcaption>Picture made by AI.</figcaption></figure>
@@ -258,15 +267,16 @@ def post_page(p: dict, before: dict | None, after: dict | None, videos: dict, we
 <nav class="read more" aria-label="More posts">{more}</nav></article>"""
     if not late and not week:
         body = body.replace('<p class="note"></p>', "")
-    page(f"posts/{p['date']}/index.html", p["title"], p["summary"], body, f"posts/{p['date']}/picture.png", "article",
-         _ld(p, f"posts/{p['date']}/", datePublished=p["published"], about=f"Paper trading on {p['date']}"))
+    page(f"posts/{address(p)}/index.html", p["title"], p["summary"], body, f"posts/{address(p)}/picture.png", "article",
+         _ld(p, f"posts/{address(p)}/", datePublished=p["published"], about=f"Paper trading on {p['date']}"))
 
 
 def week_page(monday: date, posts: list[dict], videos: dict):
+    posts = [p for p in posts if "key" not in p]
     n, days = market.week_number(monday), [p for p in posts if p["open"]]
     total, count = round(sum(p["today"]["pnl"] for p in days), 2), sum(p["today"]["trades"] for p in days)
     span = f"{monday.day} {monday.strftime('%B')} to {(monday + timedelta(days=4)).day} {(monday + timedelta(days=4)).strftime('%B %Y')}"
-    rows = [f'<tr><th scope="row">{date.fromisoformat(p["date"]).strftime("%A")}</th><td><a href="../../posts/{p["date"]}/">{esc(p["title"])}</a></td>'
+    rows = [f'<tr><th scope="row">{date.fromisoformat(p["date"]).strftime("%A")}</th><td><a href="../../posts/{address(p)}/">{esc(p["title"])}</a></td>'
             + (f'<td class="n">{p["today"]["trades"]}</td><td class="n">{result(p["today"]["pnl"])}</td></tr>' if p["open"] else '<td class="n" colspan="2">Market closed</td></tr>')
             for p in posts]
     names = [r["robot"] for r in posts[-1]["robots"]]
@@ -282,7 +292,7 @@ def week_page(monday: date, posts: list[dict], videos: dict):
     page(f"weeks/{monday}/index.html", title, about, f"""<article class="wrap"><header class="read"><p class="meta"><b>Week in review</b> &nbsp; {span}</p><h1>{esc(title)}</h1>
 <p class="by">Put together by AI. {NOTICE}</p></header><div class="read text">{vids}
 {_table("", "Day by day, in paper money after costs", [("Day", 0), ("Story", 0), ("Trades", 1), ("Result", 1)], rows)}
-{_table("", "Robot by robot", [("Robot", 0), ("Trades", 1), ("Wins", 1), ("Result", 1)], rr)}</div></article>""", f"posts/{pic['date']}/picture.png")
+{_table("", "Robot by robot", [("Robot", 0), ("Trades", 1), ("Wins", 1), ("Result", 1)], rr)}</div></article>""", f"posts/{address(pic)}/picture.png")
 
 
 AREAS = {"models": "AI models", "news": "News", "budget": "Money", "rules": "Trading rules", "social": "Going public"}
@@ -314,9 +324,9 @@ def month_page(m: dict, posts: list[dict], videos: dict):
         out.append(f"<h2>How the project changed</h2><ul>{''.join(rows)}</ul>")
     days = [p for p in posts if p["date"][:7] == m["date"][:7]]
     if days:
-        out.append("<h2>The stories of the month</h2><ul>" + "".join(f'<li>{(d := date.fromisoformat(p["date"])).day} {d.strftime("%B")}: <a href="../../posts/{p["date"]}/">{esc(p["title"])}</a></li>' for p in days) + "</ul>")
+        out.append("<h2>The stories of the month</h2><ul>" + "".join(f'<li>{(d := date.fromisoformat(p["date"])).day} {d.strftime("%B")}: <a href="../../posts/{address(p)}/">{esc(p["title"])}</a></li>' for p in days) + "</ul>")
     span = f"{first.day} to {last.day} {last.strftime('%B %Y')}"
-    pic = f"posts/{days[-1]['date']}/picture.png" if days else "og.png"
+    pic = f"posts/{address(days[-1])}/picture.png" if days else "og.png"
     page(f"months/{m['date'][:7]}/index.html", title, about, f"""<article class="wrap"><header class="read"><p class="meta"><b>Month in review</b> &nbsp; {span}</p><h1>{esc(title)}</h1>
 <p class="by">Put together by AI. {NOTICE}</p></header><div class="read text">{''.join(out)}</div></article>""", pic)
 
@@ -324,7 +334,7 @@ def month_page(m: dict, posts: list[dict], videos: dict):
 def front(posts: list[dict], weeks: list[date], guides: list[dict] = (), months: list[dict] = ()):
     new, s = posts[-1], posts[-1]["since_start"]
     d = lambda p: f'<p class="meta"><b>{day_label(p)}</b> &nbsp; {long(date.fromisoformat(p["date"]))}</p>'
-    items = "".join(f'<a class="item" href="posts/{p["date"]}/">{_img(p, "")}<div>{d(p)}<h3>{esc(p["title"])}</h3><p class="sum">{esc(p["standfirst"])}</p></div></a>'
+    items = "".join(f'<a class="item" href="posts/{address(p)}/">{_img(p, "")}<div>{d(p)}<h3>{esc(p["title"])}</h3><p class="sum">{esc(p["standfirst"])}</p></div></a>'
                     for p in reversed(posts[:-1]))
     wk = "".join(f'<li><a href="weeks/{m}/">Week {market.week_number(m)}</a><span>{m.day} {m.strftime("%B")} to {(m + timedelta(days=4)).day} {(m + timedelta(days=4)).strftime("%B")}</span></li>'
                  for m in reversed(weeks))
@@ -338,9 +348,9 @@ def front(posts: list[dict], weeks: list[date], guides: list[dict] = (), months:
 {_table("", "Robot by robot", [("Robot", 0), ("Trades", 1), ("Wins", 1), ("Result", 1)], rr)}</div>{chart(posts)}</div></section>"""
     page("index.html", f"{NAME}: can an AI trade the news?", "Three AI robots trade US stocks on breaking news with paper money. An AI writes an honest diary of every day: wins, losses and bugs.",
          f"""<div class="wrap"><div class="intro"><h1>Can an AI make money by reading the news?</h1><p>Three robots try it every trading day, with paper money. An AI writes down what happens, including the embarrassing parts.</p></div>{start}
-<a class="lead" href="posts/{new['date']}/">{_img(new, '', False)}<div>{d(new)}<h2>{esc(new['title'])}</h2><p>{esc(new['standfirst'])}</p></div></a></div>{score}
+<a class="lead" href="posts/{address(new)}/">{_img(new, '', False)}<div>{d(new)}<h2>{esc(new['title'])}</h2><p>{esc(new['standfirst'])}</p></div></a></div>{score}
 <div class="wrap"><section class="list" id="posts"><h2>Earlier stories</h2>{items}</section>{f'<section class="weeks"><h2>{"Months and weeks" if months else "Week by week"}</h2><ul>{wk}</ul></section>' if wk else ''}</div>""",
-         f"posts/{new['date']}/picture.png")
+         f"posts/{address(new)}/picture.png")
 
 
 def about():
@@ -361,7 +371,7 @@ def about():
 
 def feed(posts: list[dict]):
     when = lambda p: format_datetime(datetime.combine(date.fromisoformat(p["date"]), time(22), timezone.utc))
-    items = "".join(f"<item><title>{esc(p['title'])}</title><link>{base()}/posts/{p['date']}/</link><guid>{base()}/posts/{p['date']}/</guid>"
+    items = "".join(f"<item><title>{esc(p['title'])}</title><link>{base()}/posts/{address(p)}/</link><guid>{base()}/posts/{address(p)}/</guid>"
                     f"<pubDate>{when(p)}</pubDate><description>{esc(p['standfirst'])}</description></item>" for p in reversed(posts[-30:]))
     _write("feed.xml", f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{NAME}</title><link>{base()}/</link>'
                        f"<description>{esc(TAGLINE)} {esc(NOTICE)}</description><language>en</language>{items}</channel></rss>\n")
@@ -385,7 +395,7 @@ def draw(posts: list[dict], videos: dict, today: date, guides: list[dict] = (), 
     by: dict[date, list[dict]] = {}
     for p in posts:
         by.setdefault(_monday(p), []).append(p)
-        _draw_picture(p, f"posts/{p['date']}", p["date"])
+        _draw_picture(p, f"posts/{address(p)}", address(p))
     weeks = sorted(m for m in by if m >= market.FIRST_DAY - timedelta(days=market.FIRST_DAY.weekday()) and today >= m + timedelta(days=5))
     for g, after in zip(guides, [*guides[1:], None]):
         _draw_picture(g, f"start/{g['slug']}", g["slug"])
@@ -400,7 +410,7 @@ def draw(posts: list[dict], videos: dict, today: date, guides: list[dict] = (), 
     front(posts, weeks, guides, months)
     about()
     feed(posts)
-    shutil.copyfile(SITE / "posts" / posts[-1]["date"] / "picture.png", SITE / "og.png")
-    urls = ["", "about/"] + [f"start/{g['slug']}/" for g in guides] + [f"months/{m['date'][:7]}/" for m in months] + [f"weeks/{m}/" for m in weeks] + [f"posts/{p['date']}/" for p in posts]
+    shutil.copyfile(SITE / "posts" / address(posts[-1]) / "picture.png", SITE / "og.png")
+    urls = ["", "about/"] + [f"start/{g['slug']}/" for g in guides] + [f"months/{m['date'][:7]}/" for m in months] + [f"weeks/{m}/" for m in weeks] + [f"posts/{address(p)}/" for p in posts]
     _write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
            + "".join(f"<url><loc>{base()}/{u}</loc></url>" for u in urls) + "</urlset>\n")

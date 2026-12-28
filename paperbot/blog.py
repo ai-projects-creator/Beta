@@ -315,7 +315,7 @@ def prepare(text: str, f: dict, latest: list[dict], client=None) -> dict | None:
 # --- publishing
 
 def stored() -> list[dict]:
-    return [json.loads(p.read_text()) for p in sorted((SITE / "data").glob("2*.json"))]
+    return sorted((json.loads(p.read_text()) for p in (SITE / "data").glob("2*.json")), key=site.address)
 
 
 def guides() -> list[dict]:
@@ -344,12 +344,21 @@ def first_posts() -> dict[str, dict]:
 
 def _keep(post: dict):
     (SITE / "data").mkdir(parents=True, exist_ok=True)
-    (SITE / "data" / f"{post['date']}.json").write_text(json.dumps(post, indent=1, ensure_ascii=False))
+    (SITE / "data" / f"{site.address(post)}.json").write_text(json.dumps(post, indent=1, ensure_ascii=False))
 
 
 def add_posts(raw: dict, notes: dict, client=None):
     first, written = first_posts(), 0
-    have = {p["date"] for p in stored() if p["date"] not in first or p["made"] == "first"}   # a story kept as a file replaces an automatic one
+    have = {site.address(p) for p in stored() if site.address(p) not in first or p["title"] == first[site.address(p)]["title"]}   # a file replaces the stored story
+    logs = {r["Date"]: r["Daily Blog"] for r in raw["blog"]}
+    for k, s in first.items():   # stories next to the one of the day: the file name goes on after the date
+        if len(k) > 10 and k not in have and logs.get(k[:10]):
+            post = {**build(s, facts(raw, k[:10], logs[k[:10]]), "first"), "key": k, **{x: s[x] for x in ("label", "video", "written") if x in s}}
+            post["sections"] = [x for x in post["sections"] if x["heading"] != "The numbers"]   # they are in the story of the day
+            if unsafe(post):
+                log.warning("%s is not published", k)
+            else:
+                _keep(post)
     for r in sorted(raw["blog"], key=lambda r: r["Date"]):
         day, text = r["Date"], r["Daily Blog"]
         if not re.fullmatch(r"\d{4}-\d\d-\d\d", day or "") or day in have or not text.strip():
