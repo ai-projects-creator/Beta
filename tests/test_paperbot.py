@@ -500,7 +500,7 @@ def big_story():
 
 def test_big_story_needs_a_big_move_in_market_hours():
     f = sheet.story_facts([log_row(), log_row(**{"Move after 1h % (AI direction)": "+6.00", "AI direction": "short", "Trades": "C-9"})], "2026-12-23")
-    assert f["story"]["move_1h_pct"] == -6.0 and f["story"]["robots_that_bought"] == ["Hunter"]
+    assert f["story"]["move_1h_pct"] == -6.0 and f["story"]["robots_that_sold_short"] == ["Hunter"]
     assert not sheet.story_facts([log_row(**{"Move after 1h % (AI direction)": "+4.90"})], "2026-12-23")
     assert not sheet.story_facts([log_row(**{"Seen (local)": "2026-12-23 21:30"})], "2026-12-23")  # the hour ends after the close
     assert not sheet.story_facts([log_row()], "2026-12-25") and not sheet.story_facts([], "2026-12-23")
@@ -530,3 +530,23 @@ def test_missing_videos_are_noticed_but_not_forever(monkeypatch):
 def test_signs_get_their_apostrophe_back():
     f, s = sheet.story_facts([log_row()], "2026-12-23"), big_story().model_copy(update={"lesson_sign": ["ROUTINE ISNT", "IMPORTANT"]})
     assert board.build(f, s)["scenes"][5]["sign"] == ["ROUTINE ISN'T", "IMPORTANT"]
+
+
+def test_no_short_selling_before_it_is_live(monkeypatch):
+    f, s = sheet.story_facts([log_row()], "2026-12-23"), big_story()
+    for x in ("Soon the robots can sell short.", "They will bet on falling prices, so shorting it is.", "It bet against Alpha."):
+        assert "leave out short selling" in " ".join(story.problems(s.model_copy(update={"caption": x}), f))
+    for x in ("A short video about a short trading week.", "In short, nobody bought."):
+        assert story.problems(s.model_copy(update={"caption": x}), f) == []
+    assert "could only buy" in sheet.short_selling(f)
+    monkeypatch.setattr(sheet, "SHORTS_SINCE", "2026-12-23")
+    assert story.problems(s.model_copy(update={"caption": "Now they can sell short."}), f) == []
+    assert "Do not mention" in sheet.short_selling({**f, "date": "2026-12-22"})
+    assert "bet that the price falls" in sheet.short_selling(f)
+
+
+def test_a_short_trade_looks_like_one():
+    f = sheet.story_facts([log_row(**{"Move after 1h % (AI direction)": "+6.00", "AI direction": "short", "Trades": "C-9"})], "2026-12-23")
+    assert f["story"]["robots_that_sold_short"] == ["Hunter"] and not f["story"]["robots_that_bought"]
+    assert board.build(f, big_story())["scenes"][3]["did"] == ["PASSED", "PASSED", "SHORTED"]
+    assert sheet.can_short({"date": "2026-12-23", "trades": [{"side": "short"}]})

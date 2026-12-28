@@ -47,7 +47,7 @@ def _recap(facts: dict, s: Script) -> list[dict]:
                    "chips": [t["pnl"] for t in facts["trades"]][-10:]})
     since = facts["since_start"]
     sc.append({"type": "lesson", "lines": [x.say for x in s.lesson_lines], "visuals": [x.visual for x in s.lesson_lines],
-               "sign": s.lesson_sign, "cards": [{"ticker": t["ticker"], "confidence": t["ai_confidence"],
+               "sign": s.lesson_sign, "cards": [{"ticker": t["ticker"], "stamp": "BUY" if t["side"] == "long" else "SHORT", "confidence": t["ai_confidence"],
                                                  "verdict": "NO TRADE" if t["version"] == "C" and (t["ai_confidence"] or 0) < 50 else "TRADE"}
                                                 for t in facts["show"]],
                "since": {"trades": since["trades"], "pnl": since["pnl"]}})
@@ -76,7 +76,7 @@ def _story(facts: dict, s: BigStory) -> list[dict]:
         {"type": "t_thought", "lines": s.thought_lines, "sign": s.thought_sign, "confidence": f["ai_confidence"],
          "expected": abs(f["ai_expected_move_pct"]) if f["ai_expected_move_pct"] is not None else None,
          "side": "short" if (f["ai_expected_move_pct"] or 0) < 0 else "long", "hits": [[len(s.thought_lines) - 1, 1.05, .6]]},
-        {"type": "s_action", "lines": [s.action_line], "did": ["BOUGHT" if n in f["robots_that_bought"] else "PASSED" if n in f["robots_that_passed"] else "NO LUCK" for n in NAMES.values()], "hits": [[0, .6, .6]]},
+        {"type": "s_action", "lines": [s.action_line], "did": ["BOUGHT" if n in f["robots_that_bought"] else "SHORTED" if n in f["robots_that_sold_short"] else "PASSED" if n in f["robots_that_passed"] else "NO LUCK" for n in NAMES.values()], "hits": [[0, .6, .6]]},
         {"type": "s_move", "lines": [s.move_line], "ticker": f["ticker"], "move": f["move_1h_pct"], "hits": [[0, 1.3, .7]]},
         {"type": "lesson", "lines": s.lesson_lines, "visuals": ["none"] * (len(s.lesson_lines) - 1) + ["sign"], "sign": s.lesson_sign,
          "cards": [], "since": {}}]
@@ -151,7 +151,7 @@ ASK_SIGN = {"daily": ["CAN AI", "LEARN THIS?"], "trade": ["WOULD YOU", "HAVE BOU
 def build(facts: dict, s: AnyScript, opener: str = OPENERS[0]) -> dict:
     d = date.fromisoformat(facts["date"])
     sc = {"trade": _trade_of_day, "weekly": _week, "changes": _changes, "daily": _recap, "monthly": _month, "story": _story}[facts["kind"]](facts, s)
-    sc.append({"type": "out", "lines": CALL_TO_ACTION[facts["kind"]], "ask": ASK_SIGN[facts["kind"]],
+    sc.append({"type": "out", "lines": CALL_TO_ACTION[facts["kind"]], "ask": ["WOULD YOU", "HAVE DONE IT?"] if any(x.get("side") == "short" for x in sc) and facts["kind"] == "trade" else ASK_SIGN[facts["kind"]],
                "sign": os.environ.get("HANDLE") or "SEE YOU SOON", "snow": d.month == 12 or (d.month == 1 and d.day < 7),
                "hat": d.month == 12 and 10 <= d.day <= 26})
     for x in sc:  # signs are typed in capitals, and the writer sometimes drops the apostrophe

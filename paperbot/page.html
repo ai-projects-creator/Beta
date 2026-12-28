@@ -80,7 +80,7 @@ SC.lesson=(t,q)=>{const s=q.marks;let k=0;s.forEach((m,i)=>{if(t>=m-.05)k=i});le
  const pose={none:{look:[Math.sin(t*2)*.5,0],mouth:0},confidence_cards:{look:[-.7,-.8]},buy_stamps:{mouth:.9,brow:-.3,aL:2.4,aR:-2.4},running_total:{mouth:q.since.pnl>0?.9:-.8},sign:{look:[0,-.9],mouth:.3}}[v];
  robot(540,1060,.86,{...pose,blink:t%2.4<.1});const X=q.cards.length==1?[540]:q.cards.length==2?[370,710]:[215,540,865];
  if(v=='confidence_cards')q.cards.forEach((c,i)=>{const z=bounce(t,mk+i*.18);if(z>0)at(X[i],470,[-.06,.03,.07][i],z,()=>{rect(-140,-150,280,300,PAPER);txt(c.ticker,0,-92,54,BIG,INK);txt(Math.round(c.confidence)+'%',0,-5,96,BIG,INK);txt('AI CONFIDENCE',0,70,29,CAP,INK);txt(c.verdict,0,112,36,CAP,c.verdict=='TRADE'?'#1e8a5b':'#d8321f')})});
- if(v=='buy_stamps')q.cards.forEach((c,i)=>{const a=mk+.1+i*.22;if(t>a)tag('BUY',X[i],[500,450,510][i],100,BIG,'#1e8a5b','#fff',[-.12,.05,.1][i],slam(t,a))});
+ if(v=='buy_stamps')q.cards.forEach((c,i)=>{const a=mk+.1+i*.22;if(t>a)tag(c.stamp,X[i],[500,450,510][i],c.stamp=='BUY'?100:80,BIG,c.stamp=='BUY'?'#1e8a5b':'#d8321f','#fff',[-.12,.05,.1][i],slam(t,a))});
  if(v=='sign'){const z=bounce(t,mk+.1);if(z>0)at(540,480,0,z,()=>{g.translate(-540,-480);sign(q.sign,q.sign.length>1?400:470,110,PAPER,INK,900)})}
  if(v=='running_total'){const T=Math.min(q.since.trades,60),per=T>30?20:10,w=T>30?43:87,n=Math.round(T*P(t,mk,.9));for(let i=0;i<n;i++)at(540+((i%per)-(per-1)/2)*w,340+Math.floor(i/per)*w*1.05,((i*37)%7-3)*.03,w/87,()=>rect(-34,-38,68,76,i%3?PAPER:'#f3c9b0',{sh:5}));
   tag(q.since.trades+' TRADES SO FAR',540,505,44,BIG,INK,'#fff',.02,bounce(t,mk+.6));
@@ -282,8 +282,8 @@ SC.w_next=(t,q)=>{const a=q.start;tag(q.title,540,390,80,BIG,INK,'#fff',-.03,bou
  robot(450,1120,.78,{look:[.9,-.6],mouth:.7,aL:.35,aR:-2.0+Math.sin(t*1.6)*.05,blink:false});
  at(585,1010,-.42+Math.sin(t*1.6)*.05,1,()=>{rect(-60,-34,200,68,'#4a453d');rect(130,-46,170,92,INK);rect(290,-54,34,108,'#ffd23f')})};
 // ---- big story ----
-SC.s_action=(t,q)=>{const a=q.start,m=a+.6;trio(t,a,1130,.6,i=>{const y=q.did[i]=='BOUGHT',on=t>m+i*.15;return on?(y?{mouth:.9,aR:-2.4,aL:.35}:{mouth:-.1,look:[.6,0],aL:.35,aR:-.35}):{look:[0,-1],mouth:.2}});names(t,a,520);
- q.did.forEach((d,i)=>tag(d,[205,540,875][i],[670,690,665][i],54,BIG,d=='BOUGHT'?'#1e8a5b':d=='PASSED'?INK:'#d8321f','#fff',[.04,-.03,.04][i],slam(t,m+i*.15)))};
+SC.s_action=(t,q)=>{const a=q.start,m=a+.6;trio(t,a,1130,.6,i=>{const y=q.did[i]=='BOUGHT'||q.did[i]=='SHORTED',on=t>m+i*.15;return on?(y?{mouth:.9,aR:-2.4,aL:.35}:{mouth:-.1,look:[.6,0],aL:.35,aR:-.35}):{look:[0,-1],mouth:.2}});names(t,a,520);
+ q.did.forEach((d,i)=>tag(d,[205,540,875][i],[670,690,665][i],54,BIG,d=='BOUGHT'?'#1e8a5b':d=='SHORTED'?'#6a3fb5':d=='PASSED'?INK:'#d8321f','#fff',[.04,-.03,.04][i],slam(t,m+i*.15)))};
 SC.s_move=(t,q)=>{const a=q.start,up=q.move>0,c=up?'#1e8a5b':'#d8321f',k=P(t,a+.3,1),L=[[0,0],[800,400]].map(([x,y])=>[140+x,up?1000-y:600+y]);
  rect(80,510,920,580,PAPER);g.fillStyle='rgba(28,26,23,.14)';for(let i=0;i<4;i++)g.fillRect(120,610+i*120,840,5);txt('1 HOUR LATER',780,1050,40,CAP,INK);txt('HEADLINE',215,1050,40,CAP,INK);
  poly(upto(L,k),c,26);disc(140,up?1000:600,22,INK);tag(q.ticker,540,390,100,BIG,INK,'#fff',-.03,bounce(t,a));

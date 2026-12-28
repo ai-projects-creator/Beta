@@ -18,7 +18,7 @@ import re
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal
 
@@ -28,6 +28,7 @@ from pydantic import BaseModel
 from . import telegram
 from .instagram import api, user_id
 from .net import ApiError, call
+from .sheet import SHORTS_SINCE
 from .speech import allowed_numbers, numbers
 from .state import State
 from .story import MODEL
@@ -54,6 +55,9 @@ The videos are paper cut-outs: script, voice and animation are made with AI. An 
 Videos: a recap of every trading day, a trade of the day, a weekly video, a big story when a stock moved a lot after a headline, a monthly overview on the last day of the month, and "What we changed" when something changed.
 Nothing is for sale: no signals, course, bot, copy trading or group. The code of the trading robots is not public.
 The person or people behind the project prefer to stay in the background."""
+
+BUY_ONLY = "The robots can only buy stocks; they cannot sell short and use no borrowed money."
+SHORTS = "The robots can buy a stock or sell it short, which is a bet that its price falls. They use no borrowed money to make bets bigger."
 
 RULES = """You answer comments on the Instagram account of Project Beta. You are an AI and never claim or imply otherwise;
 the label "AI reply" is put in front of your text, so don't add one.
@@ -276,7 +280,7 @@ def write(item: dict, earlier: list[str], client) -> tuple[str, str]:
         return "leave", ""
     if banned(item["text"]):   # it names someone or something that must stay out of this
         return "named", ""
-    facts = {"about": ABOUT, "video": item["video"].get("caption") or ""}
+    facts = {"about": ABOUT + "\n" + (SHORTS if SHORTS_SINCE and f"{date.today()}" >= SHORTS_SINCE else BUY_ONLY), "video": item["video"].get("caption") or ""}
     base = (_tag("about", facts["about"]) + _tag("video", facts["video"]) + _tag("earlier_replies", earlier[-10:])
             + _tag("conversation_so_far", item["thread"]) + _tag("comment", item["text"]))
     note = ""

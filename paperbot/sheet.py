@@ -19,6 +19,8 @@ NAMES = {"A": "Sniper", "B": "Drift rider", "C": "Hunter"}
 ROBOTS = {"Sniper": "version A, the picky one: trades only on the strongest signals",
           "Drift rider": "version B, the patient one: can hold a trade for days",
           "Hunter": "version C, the high risk one: can buy even when the AI itself advises no trade"}
+# The first trading day on which the robots may sell short, as "YYYY-MM-DD". None: not live yet, and no video may say it is.
+SHORTS_SINCE: str | None = None
 POTS = [("", 1000.0), ("2026-12-25", 10000.0)]  # the pots were reset to $10,000 on 25 Dec
 
 
@@ -69,6 +71,19 @@ def closed_trades(raw: dict) -> list[dict]:
         if None not in (t["entry"], t["target"], t["stop"], t["exit"], t["pnl"]):
             out.append(t)
     return sorted(out, key=lambda t: (t["exited"], t["entered"]))
+
+
+def can_short(facts: dict) -> bool:
+    """Were the robots allowed to sell short in the period of this video? A short trade in the list proves it too."""
+    return bool(SHORTS_SINCE and facts["date"] >= SHORTS_SINCE) or any(t.get("side") == "short" for t in facts.get("trades", []))
+
+
+def short_selling(facts: dict) -> str:
+    if can_short(facts):
+        return ("The robots may buy a stock, or sell it short: a bet that the price falls. They use no borrowed money to make bets bigger. "
+                + (f"Short selling started on {SHORTS_SINCE}; before that they could only buy." if SHORTS_SINCE else ""))
+    return ("In this period the robots could only buy stocks. They could not sell short or bet on a fall. Do not mention short selling, "
+            "also not as a plan, even if a text in the facts does.")
 
 
 def pots_at(done: list[dict], day: str) -> dict:
@@ -154,9 +169,10 @@ def story_facts(rows: list[dict], day: str) -> dict | None:
             best = {"move_1h_pct": move, "ticker": r["Ticker"], "headline": r["Headline"], "news_category": r["Category"],
                     "price_at_news": num(r["Price at news"]), "ai_direction": r["AI direction"], "ai_confidence": num(r["AI confidence"]),
                     "ai_expected_move_pct": num(r["Expected move %"]), "ai_rationale": r["AI rationale"],
-                    "ai_first_impression": r["Screen reason"], "robots_that_bought": [NAMES[v] for v in traded],
+                    "ai_first_impression": r["Screen reason"], "robots_that_bought": [NAMES[v] for v in traded if r["AI direction"] != "short"],
+                    "robots_that_sold_short": [NAMES[v] for v in traded if r["AI direction"] == "short"],
                     "robots_that_passed": [n for v, n in NAMES.items() if v not in traded and v not in tried],
-                    "robots_that_wanted_to_buy_but_whose_order_did_not_go_through": [NAMES[v] for v in sorted(tried)]}
+                    "robots_that_wanted_to_trade_but_whose_order_did_not_go_through": [NAMES[v] for v in sorted(tried)]}
     if not best:
         return None
     return {"kind": "story", "id": f"{day}-story", "date": day, "day_number": market.day_number(d), "robots": ROBOTS, "number_of_robots": 3, "hours_after_the_headline": 1, "minutes_after_the_headline": 60,
