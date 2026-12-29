@@ -201,6 +201,14 @@ def test_an_extra_story_stands_next_to_the_one_of_the_day(web, monkeypatch):
     assert "/Beta/posts/2026-12-23-why/" in app.with_blog("Hook\n\nRest", "update-2026-12-23")
 
 
+def test_the_story_of_the_day_reaches_the_writer_but_not_the_stored_post(monkeypatch):
+    monkeypatch.setitem(sheet.DAY_NOTES, "2026-12-23", {"facts": ["A source refused us with error 403."]})
+    f = blog.facts(raw(), "2026-12-23", LOG)
+    assert f["story_of_the_day"] and "story_of_the_day" not in blog.facts(raw(), "2026-12-22", LOG)
+    assert not [x for x in blog.problems(draft(standfirst="A door closed with error 403, and we stayed polite."), LOG, f) if "403" in x]
+    assert "403" not in json.dumps(blog.build(draft().model_dump(), f, "daily"))
+
+
 def test_a_short_is_shown_as_a_bet_on_a_fall(web):
     r = raw()
     r["trades"][0]["Side"], r["trades"][1]["Side"] = "short", "long"
