@@ -6,7 +6,7 @@ import re
 from datetime import date
 
 from . import market
-from .sheet import NAMES
+from .sheet import DAY_NOTES, NAMES
 from .story import CALL_TO_ACTION, AnyScript, BigStory, Changes, Monthly, Script, TradeOfDay, TradeStory, Weekly
 
 
@@ -159,6 +159,8 @@ def build(facts: dict, s: AnyScript, opener: str = OPENERS[0]) -> dict:
     for x in sc:  # signs are typed in capitals, and the writer sometimes drops the apostrophe
         if isinstance(x.get("sign"), list):
             x["sign"] = [re.sub(r"\b(IS|ARE|DOES|DID|DO|WAS|HAS|CA|WO|COULD|WOULD|SHOULD)NT\b", r"\1N'T", t, flags=re.I) for t in x["sign"]]
+    if "story_of_the_day" in facts:
+        sc[-1].update(lines=DAY_NOTES[facts["date"]]["ending"], ask=DAY_NOTES[facts["date"]]["ending_sign"])
     _paint(sc, opener)
     if "month_number" in facts:
         span = f"MONTH {facts['month_number']}"

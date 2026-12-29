@@ -564,7 +564,8 @@ def test_sunday_video_gets_every_change_of_its_week(monkeypatch):
 
 def test_story_of_the_day_leads_the_daily_video_and_nothing_else(monkeypatch):
     day = "2026-12-23"
-    monkeypatch.setattr(sheet, "DAY_NOTES", {day: ["The feed went silent."]})
+    monkeypatch.setattr(sheet, "DAY_NOTES", {day: {"facts": ["The feed went silent."], "ending": ["Would you?", "Follow."], "ending_sign": ["WOULD", "YOU?"]}})
+    monkeypatch.setattr(board, "DAY_NOTES", sheet.DAY_NOTES)
     raw = {"blog": [{"Date": day, "Daily Blog": "Quiet."}], "trades": [], "equity": []}
     f = sheet.daily_facts(raw, day)
     s = story.template({k: v for k, v in f.items() if k != "story_of_the_day"})
@@ -573,6 +574,7 @@ def test_story_of_the_day_leads_the_daily_video_and_nothing_else(monkeypatch):
     s = s.model_copy(update={"moments": [m, m]})
     assert not [x for x in story.problems(s, f) if "moment" in x] and "The news stopped." in story.spoken_lines(s)
     assert [x["type"] for x in board.build(f, s)["scenes"]][:4] == ["hook", "w_change", "w_change", "funnel"]
+    assert board.build(f, s)["scenes"][-1]["ask"] == ["WOULD", "YOU?"]
     with pytest.raises(RuntimeError):  # better late than without the story
         monkeypatch.setattr(story, "ask_claude", lambda *a: None)
         story.write(f)
