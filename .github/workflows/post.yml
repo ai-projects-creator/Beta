@@ -47,7 +47,7 @@ jobs:
       - if: always()
         run: .github/save.sh
       - id: left
-        run: echo "n=$(jq '[.videos[] | select(.status == "approved")] | length' site/state.json)" >> "$GITHUB_OUTPUT"
+        run: echo "n=$(jq '([.videos[] | select(.status == "approved")] | length) + ([.tiktok_extra[]? | select(.tiktok.status | IN("posted", "failed", "skipped") | not)] | length)' site/state.json)" >> "$GITHUB_OUTPUT"
   make:
     needs: post
     if: always() && vars.ENABLED != 'false' && needs.post.outputs.due != ''

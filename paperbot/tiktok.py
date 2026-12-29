@@ -19,6 +19,7 @@ from .state import SITE, State
 log = logging.getLogger("paperbot")
 API, UPLOADS = "https://api.buffer.com", "https://uploads.buffer.com/uploads"
 TRIES = 4
+GAP_MINUTES = 40
 DONE = ("posted", "failed", "skipped")
 
 
@@ -120,20 +121,31 @@ def wanted(st: State, vid: str, v: dict) -> bool:
 
 
 def run(st: State):
-    """One step per run: ask how the posts under way are doing, then send the oldest video that is waiting."""
+    """One step per run: ask how the posts under way are doing, then send the next video, at least GAP_MINUTES after the last.
+    New videos go first. "tiktok_extra" in state.json holds hand-picked videos for TikTok only, with a caption of their own."""
     if not on():
         return
-    st.d.setdefault("tiktok_since", time.time())
-    for vid, v in st.videos.items():
+    since, extra = st.d.setdefault("tiktok_since", time.time()), st.d.get("tiktok_extra", {})
+    everything = [*st.videos.items(), *extra.items()]
+    for vid, v in everything:
         if v.get("tiktok", {}).get("status") == "sending":
             _follow_up(vid, v["tiktok"])
+        if vid in extra and v.get("file") and (v.get("tiktok", {}).get("asset") or v.get("tiktok", {}).get("status") in DONE):
+            (SITE / v.pop("file")).unlink(missing_ok=True)
+    if time.time() - max((v.get("tiktok", {}).get("at", 0) for _, v in everything), default=0) < GAP_MINUTES * 60:
+        return
+    waiting = lambda v: v.get("tiktok", {}).get("status") not in (*DONE, "sending")
     ready = sorted((v["made"], vid) for vid, v in st.videos.items() if v["status"] in ("posted", "failed") and picked(vid)
-                   and v["made"] >= st.d["tiktok_since"] and v.get("tiktok", {}).get("status") not in (*DONE, "sending"))
+                   and v["made"] >= since and waiting(v))
+    more = [vid for vid, v in extra.items() if waiting(v)]
     if ready:
-        _send(st, ready[0][1], st.videos[ready[0][1]])
+        v = st.videos[ready[0][1]]
+        _send(st, ready[0][1], v, caption(v["caption"]))
+    elif more:
+        _send(st, more[0], extra[more[0]], extra[more[0]]["caption"])
 
 
-def _send(st: State, vid: str, v: dict):
+def _send(st: State, vid: str, v: dict, text: str):
     t = v.setdefault("tiktok", {"status": "waiting"})
     path = SITE / v["file"] if v.get("file") else None
     if not t.get("asset") and not (path and path.exists()):
@@ -149,7 +161,7 @@ def _send(st: State, vid: str, v: dict):
     t.update(status="sending", at=time.time())  # written first: if the answer gets lost, it must not be posted twice
     st.save()
     try:
-        t["post"] = create(chan, t["asset"], caption(v["caption"]), v.get("cover", 0))
+        t["post"] = create(chan, t["asset"], text, v.get("cover", 0))
     except Refused as ex:
         t["status"] = "waiting"
         _again(vid, t, ex)
@@ -163,6 +175,7 @@ def _send(st: State, vid: str, v: dict):
 
 def _again(vid: str, t: dict, ex: ApiError):
     t["tries"] = t.get("tries", 0) + 1
+    t.pop("at", None)  # nothing was posted, so the gap to the next video doesn't start
     log.warning("%s", ex)
     if t["tries"] >= TRIES:
         t["status"] = "failed"

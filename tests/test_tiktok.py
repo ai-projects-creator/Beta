@@ -115,6 +115,27 @@ def test_a_crash_never_stops_instagram(world, monkeypatch):
     assert State().videos[VID]["status"] == "posted"
 
 
+def test_extra_videos_wait_their_turn_behind_new_ones(world, monkeypatch):
+    world.add("approved", vid=VID)
+    s = State()
+    for k in ("intro", "robots"):
+        (world.tmp / f"{k}.mp4").write_text("x")
+    s.d["tiktok_extra"] = {k: {"file": f"{k}.mp4", "caption": k, "cover": 5} for k in ("intro", "robots")}
+    s.save()
+    app.post()
+    app.post()  # too soon for the next one
+    assert len(world.posts) == 1
+    for _ in range(4):
+        s = State()
+        for v in [*s.videos.values(), *s.d["tiktok_extra"].values()]:
+            if "tiktok" in v:
+                v["tiktok"]["at"] -= 3000
+        s.save()
+        app.post()
+    assert [p["text"] for p in world.posts][1:] == ["intro", "robots"]
+    assert list(world.tmp.glob("*.mp4")) == [] and list(s.videos) == [VID]
+
+
 def test_only_the_selection_goes_to_tiktok(monkeypatch):
     monkeypatch.setattr(tiktok, "DAY_NOTES", {"2026-12-29": {}})
     yes = ["2026-12-30-trade", "2026-12-30-story", "week-2026-12-28-changes", "update-2026-12-28", "2026-12-29"]
