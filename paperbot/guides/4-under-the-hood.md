@@ -30,4 +30,4 @@ On a normal trading day the reading costs between $1 and $1.70. A hard limit of 
 • **Patience.** With a handful of trades, luck and skill look exactly the same.
 
 ## Where this could go
-The long-term idea is an AI that could look after real money. It would have to earn that with a long and proven record, and it is nowhere near one. Until then it plays with paper, and we write down what happens.
+The long-term idea is an AI that could look after the project's own real money. It would have to earn that with a long and proven record, and it is nowhere near one. So it is paper money for now, until the AI proves itself, and we write down what happens.

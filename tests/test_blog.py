@@ -125,9 +125,10 @@ def test_videos_load_only_on_tap(web):
 def test_first_posts_are_complete(monkeypatch):
     monkeypatch.setenv("BANNED_WORDS", "Secretname")
     posts = blog.first_posts()
-    assert len(posts) == 17
+    assert len(posts) == 19
     for day, s in posts.items():
         p = blog.build(s, {**blog.facts({"trades": []}, day[:10], ""), "trades": []}, "first")
+        assert all(len({len(r) for r in b["rows"]}) == 1 for x in p["sections"] for b in x["blocks"] if "rows" in b), day
         assert blog.unsafe(p) == [] and len(p["short"]) == 3 and len(p["takeaway"]) <= 125 and len(p["summary"]) <= 165
         assert picture.problems(picture.Picture(**p["picture"])) == []
 
@@ -148,6 +149,24 @@ def test_guides_are_pinned_with_their_videos(web, monkeypatch):
         assert f'href="start/{x["slug"]}/"' in front and x["slug"] in (web / "sitemap.xml").read_text()
         assert ("reel/AbC_2" in page) == (x["video"] == "decision")
     assert "start/what-is-project-beta/" in (web / "posts" / "2026-12-23" / "index.html").read_text()
+
+
+def test_links_in_a_story_stay_with_us():
+    assert site.rich(f"[a]({site.TIKTOK})") == f'<a href="{site.TIKTOK}" rel="noopener">a</a>' and "<a" not in site.rich("[a](https://evil.example/)")
+
+
+def test_steady_counts_days_and_the_biggest_drop():
+    day = lambda x, **k: {"date": "2026-12-23", "open": True, "today": {"pnl": x}, **k}
+    out = site.steady([day(5), day(-3), day(-4), day(0), day(2), day(-99, key="extra"), day(-99, open=False)])
+    assert "2 days up, 2 days down" in out and "1 day without a result" in out and "about $7<" in out
+    assert site.steady([]) == "" and "drop" not in site.steady([day(1)])
+
+
+def test_paper_money_is_for_now():
+    f = blog.facts(raw(), "2026-12-23", LOG)
+    said = lambda t: [p for p in blog.problems(draft(standfirst=t), LOG, f) if "for now" in p]
+    assert said("Two trades in paper money, and both of them lost.")
+    assert not said("Paper money for now, until the robots have proved that they can do this.")
 
 
 def test_month_page_from_the_last_day_on(web, monkeypatch):
@@ -171,6 +190,11 @@ def test_month_page_from_the_last_day_on(web, monkeypatch):
     page = (web / "months" / "2026-12" / "index.html").read_text()
     assert all(x in page for x in ("December 2026: 2 trades", "$0.83", "reel/AbC_3", "Compared with earlier months", "posts/2026-12-23/"))
     assert 'href="months/2026-12/"' in (web / "index.html").read_text()
+    story = blog.month_story("2026-12")
+    assert story and blog.month_story("2027-01") is None
+    site.draw(posts, video, date(2026, 12, 31), [], [{**m, "story": story}])
+    page = (web / "months" / "2026-12" / "index.html").read_text()
+    assert all(x in page for x in (f"December 2026: {story['title']}", "reel/AbC_3", "What to expect in January", "Robot by robot", "$0.83"))
     assert "/Beta/months/2026-12/" in app.with_blog("Hook\n\nRest", "month-2026-12")
 
 

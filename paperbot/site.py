@@ -18,7 +18,7 @@ NAME = "Project Beta"
 TAGLINE = "Three AI robots trade the news with paper money. An AI writes down what happens."
 TIKTOK = "https://www.tiktok.com/@projectbetaaitrading"
 EMAIL = "betaaiprojects@gmail.com"
-NOTICE = "Paper money only: no real trades. Not financial advice."
+NOTICE = "Paper money for now, until the AI proves itself: no real trades. Not financial advice."
 FONTS = {"bowlby.woff2": "bowlby-one-latin-400-normal.woff2", "archivo.woff2": "archivo-latin-wght-normal.woff2"}
 
 
@@ -37,6 +37,7 @@ def esc(s) -> str:
 def rich(s: str) -> str:
     """**bold**, and [links](../inside/) to other pages of the blog."""
     s = re.sub(r"\[([^\]]+)\]\((\.\./[\w./-]+)\)", r'<a href="\2">\1</a>', esc(s))
+    s = re.sub(rf"\[([^\]]+)\]\({re.escape(TIKTOK)}\)", rf'<a href="{TIKTOK}" rel="noopener">\1</a>', s)
     return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s).replace("**", "")
 
 
@@ -257,26 +258,42 @@ def guide_page(g: dict, after: dict | None, videos: dict):
 def post_page(p: dict, before: dict | None, after: dict | None, videos: dict, weeks: set[date], start: str = ""):
     d = date.fromisoformat(p["date"])
     vids = "".join(video(videos[k], t) for k, t in ((p["date"], "The day in a short video"), (f'{p["date"]}-trade', "Trade of the day, in a short video"),
-                                                         (f'{p["date"]}-story', "The big story, in a short video")) if k in videos and "key" not in p)
+                                                         (f'{p["date"]}-story', "The big story, in a short video"), (f'{p["date"]}-duel', "The robots face off, in a short video")) if k in videos and "key" not in p)
     if p.get("video") in videos:
         vids += video(videos[p["video"]], "The same in a short video")
     made = date.fromisoformat(p["published"])
     late = (f"This story was published later, not at the time. It covers {long(d)} and was written on {long(date.fromisoformat(p.get("written", p["published"])))} from the AI's own log of that day. "
             if made > d + timedelta(days=1) else "")
     week = f' This day is part of <a href="../../weeks/{_monday(p)}/">week {market.week_number(_monday(p))}</a>.' if _monday(p) in weeks else ""
-    more = "".join(f'<a href="../{address(q)}/"><span>{t}</span>{esc(q["title"])}</a>' for q, t in ((before, "The same day" if before and before["date"] == p["date"] else "The day before"), (after, "What happened next")) if q)
+    more = "".join(f'<a href="../{address(q)}/"><span>{t}</span>{esc(q["title"])}</a>' for q, t in ((before, "The same day" if before and before["date"] == p["date"] else "The day before"), (after, "The same day" if after and after["date"] == p["date"] else "What happened next")) if q)
     body = f"""<article class="wrap"><header class="read"><p class="meta"><b>{day_label(p)}</b> &nbsp; <time datetime="{p['date']}">{long(d)}</time></p>
 <h1>{esc(p['title'])}</h1><p class="stand">{esc(p['standfirst'])}</p><p class="by">Written by AI. {NOTICE}</p></header>
 <figure class="wide">{_img(p, '../../', False)}<figcaption>Picture made by AI.</figcaption></figure>
 <div class="read">{_short(p)}
 <div class="text">{_text(p, vids)}</div>{_quote(p)}{_sources(p)}
-<p>{start}A new story appears after every trading day. <a href="{instagram()}" rel="noopener">Follow Project Beta on Instagram</a> to get it as a short video.</p>
+<p>{start}A new story appears after every trading day. <a href="{instagram()}" rel="noopener">Follow Project Beta on Instagram</a> for the short videos.</p>
 <p class="note">{late}{week.strip()}</p></div>
 <nav class="read more" aria-label="More posts">{more}</nav></article>"""
     if not late and not week:
         body = body.replace('<p class="note"></p>', "")
     page(f"posts/{address(p)}/index.html", p["title"], p["summary"], body, f"posts/{address(p)}/picture.png", "article",
          _ld(p, f"posts/{address(p)}/", datePublished=p["published"], about=f"Paper trading on {p['date']}"))
+
+
+def steady(days: list[dict]) -> str:
+    """How even the results were: trading days up and down, and the deepest fall from a high point, in closed trades."""
+    r = [p["today"]["pnl"] for p in days if p["open"] and "key" not in p]
+    if not r:
+        return ""
+    now = top = drop = 0.0
+    for x in r:
+        now += x
+        top = max(top, now)
+        drop = max(drop, top - now)
+    n = lambda k, w: f"{k} {'day' if k == 1 else 'days'} {w}"
+    up, down = sum(x > 0 for x in r), sum(x < 0 for x in r)
+    fall = f" The biggest drop on the way was <strong>about ${drop:,.0f}</strong>." if drop >= 1 else ""   # cents could differ from the log's total by one
+    return f"<h2>Was it steady?</h2><p><strong>{n(up, 'up')}, {n(down, 'down')}</strong> and {n(len(r) - up - down, 'without a result')}, counting the trades that were closed.{fall}</p>"
 
 
 def week_page(monday: date, posts: list[dict], videos: dict):
@@ -299,7 +316,7 @@ def week_page(monday: date, posts: list[dict], videos: dict):
     pic = next((p for p in reversed(posts) if p["open"]), posts[-1])
     page(f"weeks/{monday}/index.html", title, about, f"""<article class="wrap"><header class="read"><p class="meta"><b>Week in review</b> &nbsp; {span}</p><h1>{esc(title)}</h1>
 <p class="by">Put together by AI. {NOTICE}</p></header><div class="read text">{vids}
-{_table("", "Day by day, in paper money after costs", [("Day", 0), ("Story", 0), ("Trades", 1), ("Result", 1)], rows)}
+{steady(days)}{_table("", "Day by day, in paper money after costs", [("Day", 0), ("Story", 0), ("Trades", 1), ("Result", 1)], rows)}
 {_table("", "Robot by robot", [("Robot", 0), ("Trades", 1), ("Wins", 1), ("Result", 1)], rr)}</div></article>""", f"posts/{address(pic)}/picture.png")
 
 
@@ -312,8 +329,14 @@ def month_page(m: dict, posts: list[dict], videos: dict):
     first, last = date.fromisoformat(m["first"]), date.fromisoformat(m["date"])
     title = f"{month}: {r['trades']} trade{'' if r['trades'] == 1 else 's'}, {money(r['pnl']) if r['pnl'] else 'nothing won or lost'}"
     about = f"{month} in our AI paper-trading experiment: results per robot, what the AI cost and how the project changed."
-    vid = videos.get(m["id"])
+    vid, story = videos.get(m["id"]), m.get("story")
+    if story:
+        title, about = f"{month}: {story['title']}", story["summary"]
     out = [(f"<p>{esc(vid['text'])}</p>" if vid.get("text") else "") + video(vid, "The month in a short video")] if vid else []
+    if story:
+        out = [_text(story, "".join(out)), "<h2>The month in numbers</h2>"]
+    days = [p for p in posts if p["date"][:7] == m["date"][:7]]
+    out.append(steady(days))
     out.append(_table("", "Robot by robot, in paper money after costs", [("Robot", 0), ("Trades", 1), ("Wins", 1), ("Result", 1)],
                       [f'<tr><th scope="row">{esc(t["trader"])}</th><td class="n">{t["trades"]}</td><td class="n">{t["wins"]}</td><td class="n">{result(t["pnl"])}</td></tr>' for t in m["traders"]]))
     ends = "".join(f"<li><strong>{w}:</strong> {esc(t['company'])}, {'shorted' if t.get('side') == 'short' else 'bought'} by {esc(t['trader'])} on the headline \u201c{esc(t['headline'])}\u201d. {result(t['pnl'])} in {held(t['minutes'])}.</li>"
@@ -330,12 +353,11 @@ def month_page(m: dict, posts: list[dict], videos: dict):
     if m["evolution"]:
         rows = [f'<li><strong>{(d := date.fromisoformat(e["date"])).day} {d.strftime("%B")}, {esc(AREAS.get(e["area"], e["area"]))}:</strong> {esc(e["text"])}</li>' for e in m["evolution"]]
         out.append(f"<h2>How the project changed</h2><ul>{''.join(rows)}</ul>")
-    days = [p for p in posts if p["date"][:7] == m["date"][:7]]
     if days:
         out.append("<h2>The stories of the month</h2><ul>" + "".join(f'<li>{(d := date.fromisoformat(p["date"])).day} {d.strftime("%B")}: <a href="../../posts/{address(p)}/">{esc(p["title"])}</a></li>' for p in days) + "</ul>")
     span = f"{first.day} to {last.day} {last.strftime('%B %Y')}"
     pic = f"posts/{address(days[-1])}/picture.png" if days else "og.png"
-    page(f"months/{m['date'][:7]}/index.html", title, about, f"""<article class="wrap"><header class="read"><p class="meta"><b>Month in review</b> &nbsp; {span}</p><h1>{esc(title)}</h1>
+    page(f"months/{m['date'][:7]}/index.html", title, about, f"""<article class="wrap"><header class="read"><p class="meta"><b>Month in review</b> &nbsp; {span}</p><h1>{esc(title)}</h1>{f"""<p class="stand">{esc(story["standfirst"])}</p>""" if story else ""}
 <p class="by">Put together by AI. {NOTICE}</p></header><div class="read text">{''.join(out)}</div></article>""", pic)
 
 
@@ -356,7 +378,7 @@ def front(posts: list[dict], weeks: list[date], guides: list[dict] = (), months:
 <p>in paper money, after {s['trades']} trade{'' if s['trades'] == 1 else 's'} and all costs. {s['wins']} of them won.</p>
 {_table("", "Robot by robot", [("Robot", 0), ("Trades", 1), ("Wins", 1), ("Result", 1)], rr)}</div>{chart(posts)}</div></section>"""
     page("index.html", f"{NAME}: can an AI trade the news?", "Three AI robots trade US stocks on breaking news with paper money. An AI writes an honest diary of every day: wins, losses and bugs.",
-         f"""<div class="wrap"><div class="intro"><h1>Can an AI make money by reading the news?</h1><p>Three robots try it every trading day, with paper money. An AI writes down what happens, including the embarrassing parts.</p></div>{start}
+         f"""<div class="wrap"><div class="intro"><h1>Can a robot make steady money by reading the news?</h1><p>Three robots try it every trading day. With paper money for now, until the AI proves itself. An AI writes down what happens, including the embarrassing parts.</p></div>{start}
 <a class="lead" href="posts/{address(new)}/">{_img(new, '', False)}<div>{d(new)}<h2>{esc(new['title'])}</h2><p>{esc(new['standfirst'])}</p></div></a></div>{score}
 <div class="wrap"><section class="list" id="posts"><h2>Earlier stories</h2>{items}</section>{f'<section class="weeks"><h2>{"Months and weeks" if months else "Week by week"}</h2><ul>{wk}</ul></section>' if wk else ''}</div>""",
          f"posts/{address(new)}/picture.png")
@@ -364,15 +386,16 @@ def front(posts: list[dict], weeks: list[date], guides: list[dict] = (), months:
 
 def about():
     page("about/index.html", "How it works", "How Project Beta works: three AI robots, paper money, realistic costs, and a blog that an AI writes and publishes by itself.",
-         f"""<article class="wrap"><header class="read"><p class="meta"><b>About</b></p><h1>How it works</h1><p class="stand">One question: can an AI that reads the news trade better than chance? We test it in public, with paper money.</p></header>
+         f"""<article class="wrap"><header class="read"><p class="meta"><b>About</b></p><h1>How it works</h1><p class="stand">One question: can a robot that reads the news make steady money? We test it in public, with paper money for now, until the AI proves itself.</p></header>
 <div class="read text"><h2>The robots</h2><p>An AI reads headlines all day. When one touches a stock on the lists of US companies we follow, it judges how much it matters. Fixed rules then decide whether to bet on a rise or a fall, how much, and when to get out.</p>
 <ul><li><strong>Middleweight</strong> trades medium-sized companies, in many small positions.</li><li><strong>Lightweight</strong> does exactly the same with small companies.</li><li><strong>Hunter</strong> trades a hand-picked list of well-known companies, in a few big positions.</li></ul>
 <p>All three hold a trade for days, and for 4 weeks at most. These rules started on 30 December 2026. The stories before that date are about an older team: Sniper, Drift rider and a faster Hunter. <a href="../start/meet-the-robots/">Meet the robots</a> tells you more.</p>
-<h2>The money</h2><p>It is paper money. Nobody buys or sells a real share. Each trade is charged the spread, slippage and commission a real one would pay, so the results here are lower than the broker's own paper account shows.</p>
+<h2>The money</h2><p>It is paper money for now, until the AI proves itself. Nobody buys or sells a real share. Each trade is charged the spread, slippage and commission a real one would pay, so the results here are lower than the broker's own paper account shows.</p>
+<p>The question behind every story here is whether the robots can <strong>earn</strong> the right to trade real money one day: the project's own, never a reader's. That takes <strong>consistency</strong>: steady results, not one lucky week. They are not there, and they may never be. If so, we will write that down as well.</p>
 <h2>Not financial advice</h2><p>This is a diary of an experiment, not a recommendation. A stock in a story is there because a robot traded it, not because it is a good idea. Results of a few trades in paper money say nothing about the future.</p>
 <h2 id="ai">Who writes this</h2><p>An AI does. After each trading day it turns the robots' log into a story and makes the picture. A program checks the numbers against the trade list, and a second AI check looks for mistakes, private details and anything that sounds like advice. Then the story goes online, without a person approving it. The first stories were written on 26 December 2026 from the logs of those days, and each of them says so.</p>
 <p>The pictures are cut-paper illustrations made by AI. They show no real people and no brands, and are marked as AI-made inside the file. Company names appear only to say which stock a story is about. This project has no connection with those companies or with the news sources it links to.</p>
-<p>An AI also makes the short videos about these days. All of them are on <a href="{instagram()}" rel="noopener">Instagram</a>, and a selection of the new ones is on <a href="{TIKTOK}" rel="noopener">TikTok</a>.</p>
+<p>An AI also makes short videos about the robots. All of them are on <a href="{instagram()}" rel="noopener">Instagram</a>, and a selection of the new ones is on <a href="{TIKTOK}" rel="noopener">TikTok</a>.</p>
 <h2 id="privacy">Privacy</h2><p>This blog sets no cookies, has no ads, counts no visitors and has no accounts or forms. The pages are hosted on GitHub Pages, and GitHub records visitors' IP addresses for security, as <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">its privacy statement</a> explains.</p>
 <p>The videos on this blog come from Instagram and load only when you tap Play. From then on Meta receives your IP address and may set cookies, under <a href="https://privacycenter.instagram.com/policy" rel="noopener">its own privacy policy</a>.</p>
 <p>If you comment on our Instagram posts, an AI service (Claude, made by Anthropic) reads the comment and may answer it, and we keep a protected record of what was answered. That happens on Instagram, not on this blog.</p>

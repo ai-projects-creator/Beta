@@ -229,7 +229,7 @@ def post():
 def with_blog(caption: str, vid: str) -> str:
     """Adds the address of the blog post, week or month this video belongs to, after the first paragraph. Falls back to the front
     page if that page isn't online yet. Addresses can't be tapped in a description, so it names the link in the bio too."""
-    m = re.fullmatch(r"(week-)?(\d{4}-\d\d-\d\d)(-trade|-changes|-story)?", vid)
+    m = re.fullmatch(r"(week-)?(\d{4}-\d\d-\d\d)(-trade|-changes|-story|-duel)?", vid)
     page = f"{'weeks' if m[1] else 'posts'}/{m[2]}/" if m else f"months/{vid[6:]}/" if re.fullmatch(r"month-\d{4}-\d\d", vid) else ""
     if vid.startswith("update-"):   # a story next to the one of the day
         page = next((f"posts/{p.name}/" for p in sorted((SITE / "posts").glob(f"{vid[7:]}-*"))), "")
