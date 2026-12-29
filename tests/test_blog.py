@@ -186,6 +186,18 @@ def test_a_story_kept_as_a_file_replaces_the_automatic_one_once(web, monkeypatch
     assert blog.stored()[0] == p
 
 
+def test_an_extra_story_need_not_wait_for_the_log(web, monkeypatch):
+    extra = {**draft(title="An extra story at noon").model_dump(), "label": "What comes next"}
+    monkeypatch.setattr(blog, "first_posts", lambda: {"2026-12-24-early": extra, "2999-01-01-future": extra})
+    blog.add_posts(raw(), {}, Claude(draft(), blog.Review(problems=[])))
+    posts = blog.stored()
+    assert [site.address(p) for p in posts] == ["2026-12-23", "2026-12-24-early"]
+    posts[1]["since_start"] = {**posts[1]["since_start"], "trades": 777}
+    site.draw(posts, {}, date(2026, 12, 26))
+    html = (web / "index.html").read_text()
+    assert 'class="lead" href="posts/2026-12-24-early/"' in html and "777" not in html   # the score comes from the last daily story
+
+
 def test_an_extra_story_stands_next_to_the_one_of_the_day(web, monkeypatch):
     monkeypatch.setenv("PAGES_URL", "https://x.example/Beta")
     from paperbot import __main__ as app

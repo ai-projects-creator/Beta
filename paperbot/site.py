@@ -340,15 +340,16 @@ def month_page(m: dict, posts: list[dict], videos: dict):
 
 
 def front(posts: list[dict], weeks: list[date], guides: list[dict] = (), months: list[dict] = ()):
-    new, s = posts[-1], posts[-1]["since_start"]
+    new, told = posts[-1], next((p for p in reversed(posts) if "key" not in p), posts[-1])   # an extra story may be older than the numbers of its day
+    s = told["since_start"]
     d = lambda p: f'<p class="meta"><b>{day_label(p)}</b> &nbsp; {long(date.fromisoformat(p["date"]))}</p>'
     items = "".join(f'<a class="item" href="posts/{address(p)}/">{_img(p, "")}<div>{d(p)}<h3>{esc(p["title"])}</h3><p class="sum">{esc(p["standfirst"])}</p></div></a>'
                     for p in reversed(posts[:-1]))
     wk = "".join(f'<li><a href="weeks/{m}/">Week {market.week_number(m)}</a><span>{m.day} {m.strftime("%B")} to {(m + timedelta(days=4)).day} {(m + timedelta(days=4)).strftime("%B")}</span></li>'
                  for m in reversed(weeks))
     wk = "".join(f'<li><a href="months/{m["date"][:7]}/">{esc(m["month"])}</a><span>the whole month</span></li>' for m in reversed(months)) + wk
-    rr = [f'<tr><th scope="row">{esc(r["robot"])}</th><td class="n">{r["since_start"]["trades"]}</td><td class="n">{r["since_start"]["wins"]}</td><td class="n">{result(_since(new, r))}</td></tr>'
-          for r in new["robots"]]
+    rr = [f'<tr><th scope="row">{esc(r["robot"])}</th><td class="n">{r["since_start"]["trades"]}</td><td class="n">{r["since_start"]["wins"]}</td><td class="n">{result(_since(told, r))}</td></tr>'
+          for r in told["robots"]]
     start = "".join(f'<li><a href="start/{g["slug"]}/"><img src="start/{g["slug"]}/picture.png" alt="" width="1200" height="630" loading="lazy">{esc(g["card"])}</a></li>' for g in guides)
     start = f'<nav class="start" aria-labelledby="new"><h2 id="new">New here?</h2><ul>{start}</ul></nav>' if start else ""
     score = f"""<section class="score" aria-label="The score so far"><div class="wrap"><div><h2>The score so far</h2><span class="big">{money(s['pnl']) if s['pnl'] else '$0.00'}</span>
@@ -405,7 +406,7 @@ def draw(posts: list[dict], videos: dict, today: date, guides: list[dict] = (), 
     for p in posts:
         by.setdefault(_monday(p), []).append(p)
         _draw_picture(p, f"posts/{address(p)}", address(p))
-    weeks = sorted(m for m in by if m >= market.FIRST_DAY - timedelta(days=market.FIRST_DAY.weekday()) and today >= m + timedelta(days=5))
+    weeks = sorted(m for m, ps in by.items() if any("key" not in p for p in ps) and m >= market.FIRST_DAY - timedelta(days=market.FIRST_DAY.weekday()) and today >= m + timedelta(days=5))
     for g, after in zip(guides, [*guides[1:], None]):
         _draw_picture(g, f"start/{g['slug']}", g["slug"])
         guide_page(g, after, videos)
