@@ -13,11 +13,13 @@
   ],
   "ending": [
    "Would you have used the disguise? Tell me in the comments.",
-   "And follow Project Beta to see what the AI tries next."
+   "And follow Project Beta. We're coming to TikTok next."
   ],
   "ending_sign": [
    "WOULD YOU",
    "HAVE LIED?"
-  ]
+  ],
+  "announcement_sign": "NEXT STOP: TIKTOK",
+  "caption_note": "Also new: Project Beta is coming to TikTok next."
  }
 }

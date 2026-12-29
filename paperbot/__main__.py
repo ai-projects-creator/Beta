@@ -150,6 +150,9 @@ def make(kind: str, day: str | None, preview: str | None):
         (SITE / old).unlink(missing_ok=True)
     auto = auto_post()
     caption = story.full_caption(s)
+    if "story_of_the_day" in facts and (extra := sheet.DAY_NOTES[facts["date"]].get("caption_note")):
+        first, _, rest = caption.partition("\n\n")
+        caption = f"{first}\n\n{extra}\n\n{rest}"[:2200]
     st.videos[vid] = {"status": "held" if hold else "approved" if auto else "waiting", "file": name, "caption": caption, "made": time.time(),
                       "color": opener, "cover": cover, "hook": story.hook(s),
                       "traits": {"kind": facts["kind"], "opening": opening if by_claude else "template",
