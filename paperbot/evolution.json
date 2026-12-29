@@ -37,5 +37,8 @@
  ],
  "2026-12-29": [
   {"area": "news", "text": "The busiest news source went silent during the trading day, so it now reaches the robots by 3 routes instead of 1, and a silent stream reconnects by itself. When a site refused our bot we dropped the idea of a disguise and asked again under its own name, which worked."}
+ ],
+ "2026-12-30": [
+  {"area": "social", "text": "The project now has a TikTok account too. The AI sends it a selection of the new videos by itself: single trades, big stories and what we changed."}
  ]
 }

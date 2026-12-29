@@ -1,5 +1,6 @@
 """Posts finished videos to TikTok through Buffer's API, always with TikTok's own AI label.
-Does nothing without the secret BUFFER_API_KEY. Only videos made after the key was first seen are sent, never older ones.
+Does nothing without the secret BUFFER_API_KEY. Only a selection is sent (see picked), and only videos made after the key was
+first seen, never older ones.
 What happened is kept per video in state.json under "tiktok", apart from the Instagram status, which is never touched."""
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ from pathlib import Path
 
 from . import telegram
 from .net import ApiError, call
+from .sheet import DAY_NOTES
 from .state import SITE, State
 
 log = logging.getLogger("paperbot")
@@ -88,17 +90,33 @@ def look(post: str) -> dict:
     return ask("Buffer status", q, p=post)["post"]
 
 
+def picked(vid: str) -> bool:
+    """TikTok gets the videos that make sense to a stranger: trade of the day, big story, what we changed, extra updates,
+    and a daily recap only when that day has a special story. No plain recaps, weekly or monthly overviews."""
+    return vid.startswith("update-") or vid.endswith(("-trade", "-story", "-changes")) or vid in DAY_NOTES
+
+
+ABOUT = ("AI trading bot experiment: 3 AI robots trade US stocks on breaking news, with paper money only. "
+         "Not financial advice. Script, voice and animation are made with AI.")
+
+
 def caption(text: str) -> str:
-    """The Instagram description without "link in bio": TikTok gets the blog's plain address instead."""
-    parts = [p for p in text.split("\n\n") if "on our blog: " not in p]
-    page = os.environ.get("PAGES_URL", "").rstrip("/").removeprefix("https://")
-    return "\n\n".join(parts[:1] + ([f"Blog: {page}/"] if page else []) + parts[1:])[:2200]
+    """Shorter than on Instagram: the hook, what this is in words people search for, and the hashtags."""
+    parts = text.split("\n\n")
+    hook = ""
+    for s in re.split(r"(?<=[.!?])\s+", parts[0].strip()):
+        if hook and len(hook) + len(s) > 150:
+            break
+        hook = f"{hook} {s}".strip()
+    tags = next((p for p in parts if p.startswith("#")), "")
+    return "\n\n".join(p for p in (hook, ABOUT, tags) if p)[:2200]
 
 
-def wanted(st: State, v: dict) -> bool:
+def wanted(st: State, vid: str, v: dict) -> bool:
     """Does TikTok still need this video's file?"""
     t = v.get("tiktok", {})
-    return on() and v["made"] >= st.d.get("tiktok_since", float("inf")) and not t.get("asset") and t.get("status") not in DONE
+    return (on() and picked(vid) and v["made"] >= st.d.get("tiktok_since", float("inf"))
+            and not t.get("asset") and t.get("status") not in DONE)
 
 
 def run(st: State):
@@ -109,7 +127,7 @@ def run(st: State):
     for vid, v in st.videos.items():
         if v.get("tiktok", {}).get("status") == "sending":
             _follow_up(vid, v["tiktok"])
-    ready = sorted((v["made"], vid) for vid, v in st.videos.items() if v["status"] in ("posted", "failed")
+    ready = sorted((v["made"], vid) for vid, v in st.videos.items() if v["status"] in ("posted", "failed") and picked(vid)
                    and v["made"] >= st.d["tiktok_since"] and v.get("tiktok", {}).get("status") not in (*DONE, "sending"))
     if ready:
         _send(st, ready[0][1], st.videos[ready[0][1]])

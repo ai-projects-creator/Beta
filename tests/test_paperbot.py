@@ -225,10 +225,10 @@ class World:
             raise ApiError("Instagram publish", None, "Timeout")
         return "m"
 
-    def add(self, status="waiting", age=0):
+    def add(self, status="waiting", age=0, vid="d"):
         s = State()
         (self.tmp / "v.mp4").write_text("x")
-        s.videos["d"] = {"status": status, "file": "v.mp4", "caption": "c", "made": time.time() - age * 86400}
+        s.videos[vid] = {"status": status, "file": "v.mp4", "caption": "c", "made": time.time() - age * 86400}
         s.save()
 
 

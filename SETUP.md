@@ -23,7 +23,8 @@ Everything here works in a browser, including on an iPad. Keys go only into GitH
 
 11. **TikTok** (optional): connect the TikTok account in a free Buffer account, create a personal API key at
     publish.buffer.com/settings/api with all permissions (it lasts at most a year) and save it as the secret
-    `BUFFER_API_KEY`. Then run Actions > Check setup. Videos made from then on also go to TikTok, with its AI label.
+    `BUFFER_API_KEY`. Then run Actions > Check setup. A selection of the videos made from then on also goes to TikTok
+    (see `picked` in `paperbot/tiktok.py`), with its AI label and a shorter caption.
     If the TikTok name differs from the Instagram one, set the variable `TIKTOK_HANDLE`. Pause: `TIKTOK` = `false`.
 
 ## Automatic posting and its safety checks
