@@ -61,17 +61,17 @@ SC.quiet=(t,q)=>{const a=q.marks[0];q.traders.forEach((v,i)=>{const x=[215,540,8
   tag(cash(v.equity),x,1290,fit(cash(v.equity),44,BIG,280),BIG,INK,'#fff',0,k)});
  if(q.marks[1]&&t>q.marks[1])tag('0 TRADES',540,620,90,BIG,'#ffd23f',INK,-.05,slam(t,q.marks[1]))};
 SC.trade=(t,q)=>{const s=q.marks,h=t>s[1]+.15,w=q.pnl>0,fg=['#efae1f','#f09bb8','#e58a2d','#e5482d'].includes(q.color)?INK:'#fff';
- const top=600,bot=1010,all=[q.target,q.stop,q.entry,q.exit],hi=Math.max(...all),lo=Math.min(...all),Y=p=>bot-(p-lo)/((hi-lo)||1)*(bot-top);
+ const top=600,bot=1010,all=[q.target,q.stop,q.entry,q.exit].filter(p=>p!=null),hi=Math.max(...all),lo=Math.min(...all),Y=p=>bot-(p-lo)/((hi-lo)||1)*(bot-top);
  at(540,405,-.025,bounce(t,s[0]-.1),()=>{rect(-440,-95,880,190,PAPER);const z=Math.min(fit(q.h1,66,NEWS,820,0),fit(q.h2,66,NEWS,820,0));txt(q.h1,0,q.h2?-36:0,z,NEWS,INK);txt(q.h2,0,38,z,NEWS,INK)});
  const ap=P(t,s[0]+.5,.3)*(1-P(t,s[1]+.12,.1));
- if(ap>0){g.globalAlpha=ap;for(const[l,p]of[['TARGET',q.target],[q.side=='long'?'BOUGHT':'SOLD SHORT',q.entry],['STOP',q.stop]]){g.strokeStyle='#fff';g.lineWidth=5;g.setLineDash([18,14]);g.beginPath();g.moveTo(110,Y(p));g.lineTo(970,Y(p));g.stroke();g.setLineDash([]);txt(l,110,Y(p)-27,30,CAP,fg,'left');txt('$'+p.toFixed(2),970,Y(p)-27,30,CAP,fg,'right')}g.globalAlpha=1}
+ if(ap>0){g.globalAlpha=ap;for(const[l,p]of[['TARGET',q.target],[q.side=='long'?'BOUGHT':'SOLD SHORT',q.entry],['STOP',q.stop]].filter(z=>z[1]!=null)){g.strokeStyle='#fff';g.lineWidth=5;g.setLineDash([18,14]);g.beginPath();g.moveTo(110,Y(p));g.lineTo(970,Y(p));g.stroke();g.setLineDash([]);txt(l,110,Y(p)-27,30,CAP,fg,'left');txt('$'+p.toFixed(2),970,Y(p)-27,30,CAP,fg,'right')}g.globalAlpha=1}
  const e=out3(P(t,s[0]+1,Math.max(.6,s[1]-s[0]-.5))),x0=330,x1=780,y0=Y(q.entry),y1=Y(q.exit),x=x0+(x1-x0)*e,y=y0+(y1-y0)*e;
  if(t>s[0]+.8&&t<s[1]+.2){disc(x0,y0,26,INK,{sh:4});if(e>.03)at(x0,y0,Math.atan2(y1-y0,x1-x0),1,()=>{const L=Math.max(45,Math.hypot(x-x0,y-y0));cut([[0,-19],[L-30,-19],[L-30,-52],[L+38,0],[L-30,52],[L-30,19],[0,19]],INK)})}
  robot(300,1190,.6,{look:h?(w?[.4,-1]:[.6,1]):[.8,-.8],mouth:h?(w?1:-1):0,brow:h&&!w?.3:0,aL:h&&w?2.6:.35,aR:h&&w?-2.6:-.35,blink:t%2.3<.1});
  tag(q.ticker,770,1130,fit(q.ticker,150,BIG,400),BIG,INK,'#fff',.03,bounce(t,s[0]+.1));
  tag(q.label,770,1290,fit(q.label,44,BIG,360),BIG,PAPER,INK,-.02,bounce(t,s[0]+.25));
  if(h){const m=money(q.pnl);tag(m,540,740,fit(m,190,BIG,900),BIG,w?'#ffd23f':'#d8321f',w?INK:'#fff',-.08,slam(t,s[1]+.15));
-  const k=q.minutes<120?q.minutes+' MIN':(q.minutes<2880?Math.round(q.minutes/60)+' HOURS':Math.round(q.minutes/1440)+' DAYS');tag(k,690,935,62,BIG,PAPER,INK,.03,bounce(t,s[1]+.3))}};
+  const k=q.held?q.held:q.minutes<120?q.minutes+' MIN':(q.minutes<2880?Math.round(q.minutes/60)+' HOURS':Math.round(q.minutes/1440)+' DAYS');tag(k,690,935,62,BIG,PAPER,INK,.03,bounce(t,s[1]+.3));if(q.open)tag('STILL OPEN',330,935,58,BIG,INK,'#fff',-.05,slam(t,s[1]+.9))}};
 SC.total=(t,q)=>{const a=q.marks[0],n=q.chips.length,per=n<=3?3:5,z=n<=3?62:40;
  q.chips.forEach((v,i)=>{const row=Math.floor(i/per),inrow=Math.min(per,n-row*per),dx=n<=3?325:200,x=540+((i%per)-(inrow-1)/2)*dx;tag(money(v),x,(n>5?355:400)+row*85,z,BIG,v>0?'#ffd23f':'#d8321f',v>0?INK:'#fff',[-.05,.04,-.03][i%3],bounce(t,a-.1+i*.08))});
  const w=q.pnl>0;robot(540,1090,.85,w?{look:[0,-.7],mouth:1,aL:2.4,aR:-2.4,blink:t%2<.12}:{look:[0,.9],mouth:-1,brow:.3,blink:t%2<.12,tilt:.05});
@@ -164,7 +164,7 @@ const TRIO=[['SNIPER','#e5482d'],['DRIFT RIDER','#2b50d8'],['HUNTER','#ffd23f']]
 function clock(x,y,r,k,sweep){disc(x,y,r,PAPER);if(sweep>0){g.fillStyle='#ffd23f';g.beginPath();g.moveTo(x,y);g.arc(x,y,r*.82,-1.571,-1.571+6.283*sweep);g.fill()}
  for(let i=0;i<12;i++)at(x,y,i*.5236,1,()=>{g.fillStyle=INK;g.fillRect(-4,-r*.92,8,r*.13)});at(x,y,k*6.283,1,()=>rect(-7,-r*.72,14,r*.8,INK,{sh:3,j:1}));at(x,y,k*6.283/12,1,()=>rect(-9,-r*.45,18,r*.52,INK,{sh:3,j:1}));disc(x,y,15,INK,{sh:0})}
 function trio(t,a,y,s,f){[215,540,865].forEach((x,i)=>{const z=bounce(t,a+i*.25);if(z>0)robot(x,y+(1-z)*300,s*Math.min(1,z),{bulb:TRIO[i][1],glasses:i==0,blink:(t+i*.7)%2.4<.1,...f(i)})})}
-function names(t,a,y){TRIO.forEach(([n,c],i)=>tag(n,[205,540,875][i],y+[0,18,-6][i],fit(n,54,BIG,300),BIG,c,i==2?INK:'#fff',[-.05,.03,.05][i],bounce(t,a+i*.2)))}
+function names(t,a,y,who){TRIO.forEach(([o,c],i)=>{const n=who?who[i].toUpperCase():o;tag(n,[205,540,875][i],y+[0,18,-6][i],fit(n,54,BIG,300),BIG,c,i==2?INK:'#fff',[-.05,.03,.05][i],bounce(t,a+i*.2))})}
 SC.r_three=(t,q)=>{const b=mark(q,1);trio(t,q.start+.1,1130,.62,i=>t<b?{look:[0,-1],mouth:.2}:[{look:[.8,0],mouth:-.1,brow:-.25},{look:[Math.sin(t*2),-.3],mouth:.9,tilt:Math.sin(t*2)*.12},{look:[0,0],mouth:1,aL:2.4,aR:-2.4,brow:-.3}][i]);
  if(t<b)paper1(540,560,-.03,.95*bounce(t,q.start+.15),'SAME NEWS','#d8321f');
  else{names(t,b+.1,760);sign(['3 ROBOTS'],520,130,PAPER,INK)}};
@@ -254,7 +254,7 @@ SC.t_news=(t,q)=>{const a=q.start,p=out3(P(t,a+.05,.55));at(540,650,(1-p)*7-.03,
 SC.t_thought=(t,q)=>{const a=q.start,m=q.marks[q.marks.length-1]+.9;const z=bounce(t,a+.15);
  if(z>0)at(540,560,0,z,()=>{[[-290,0,150],[-150,-110,170],[60,-120,190],[260,-50,170],[300,70,130],[-230,90,140],[0,100,190],[180,110,150]].forEach(c=>disc(c[0],c[1],c[2],PAPER,{sh:0}));
   const n=q.expected!=null&&q.confidence!=null;
-  if(q.confidence!=null){const x=n?-185:0,k=Math.round(q.confidence*out3(P(t,a+.35,.8)));txt(k+'%',x,-40,120,BIG,INK);txt('SURE',x,55,46,CAP,INK)}
+  if(q.confidence!=null){const x=n?-185:0,k=Math.round(q.confidence*out3(P(t,a+.35,.8)));txt(k+'%',x,-40,120,BIG,INK);txt(q.sure||'SURE',x,55,46,CAP,INK)}
   if(q.expected!=null){const x=n?185:0;txt((q.side=='long'?'+':'\u2212')+q.expected+'%',x,-40,fit('+'+q.expected+'%',100,BIG,330,0),BIG,q.side=='long'?'#1e8a5b':'#d8321f');txt('EXPECTED MOVE',x,55,34,CAP,INK)}});
  disc(700,850,38,PAPER,{sh:0});disc(655,925,22,PAPER,{sh:0});
  const s=t>m;robot(540,1160,.72,{glasses:true,look:s?[0,0]:[.5,-1],mouth:s?.1:.2,brow:s?.12:0,aR:s?-.35:-2.1,blink:t%2.4<.1});
@@ -263,8 +263,8 @@ function sign2(rows,y,t,m){rows.forEach((r,i)=>tag(r,540,y+i*125,fit(r,92,BIG,82
 // ---- weekly ----
 SC.w_robots=(t,q)=>{const mx=Math.max(5,...q.traders.map(v=>Math.abs(v.pnl)));let now=0;q.marks.forEach((m,i)=>{if(t>=m-.05)now=i});
  q.traders.forEach((v,i)=>{const m=q.marks[i]??1e9,on=t>=m-.05,x=[215,540,865][i],c=TRIO[i][1],p=out3(P(t,m+.1,.6)),y=960-v.pnl/mx*80*p,hop=on&&now==i?-Math.abs(Math.sin((t-m)*6))*26:0;
-  rect(x-140,y+190,280,1380-(y+190),c);txt(v.trades?v.trades+(v.trades==1?' TRADE':' TRADES'):'NO TRADES',x,y+240,30,CAP,i==2?INK:'#fff');
-  robot(x,y+38+hop,.46,{bulb:c,glasses:i==0,blink:!on||t%2.2<.1,mouth:!on?0:v.trades?(v.pnl>0?1:-.8):.1,brow:on&&v.trades&&v.pnl<0?.3:0,look:on?[0,0]:[(now-i)*.6,0],aL:on&&v.pnl>0?2.4:.35,aR:on&&v.pnl>0?-2.4:-.35});
+  rect(x-140,y+190,280,1380-(y+190),c);txt(v.open?v.open+' OPEN'+(v.trades?', '+v.trades+' DONE':''):v.trades?v.trades+(v.trades==1?' TRADE':' TRADES'):'NO TRADES',x,y+240,30,CAP,i==2?INK:'#fff');
+  robot(x,y+38+hop,.46,{bulb:c,glasses:i==0,blink:!on||t%2.2<.1,mouth:!on?0:v.pnl?(v.pnl>0?1:-.8):.1,brow:on&&v.pnl<0?.3:0,look:on?[0,0]:[(now-i)*.6,0],aL:on&&v.pnl>0?2.4:.35,aR:on&&v.pnl>0?-2.4:-.35});
   tag(v.trader.toUpperCase(),x,[425,470,425][i],fit(v.trader.toUpperCase(),58,BIG,300),BIG,on&&now==i?'#ffd23f':PAPER,INK,[-.04,.03,-.03][i],bounce(t,q.start-.1+i*.1));
   if(t>m+.4){const s=v.pnl?money(v.pnl):'$0';tag(s,x,[560,605,560][i],fit(s,66,BIG,290),BIG,v.pnl>0?'#1e8a5b':v.pnl<0?'#d8321f':INK,'#fff',.02,slam(t,m+.4))}})};
 SC.w_change=(t,q)=>{const a=q.start,b=mark(q,1),c=mark(q,2),n=q.sign.length;
@@ -282,10 +282,10 @@ SC.w_next=(t,q)=>{const a=q.start;tag(q.title,540,390,80,BIG,INK,'#fff',-.03,bou
  robot(450,1120,.78,{look:[.9,-.6],mouth:.7,aL:.35,aR:-2.0+Math.sin(t*1.6)*.05,blink:false});
  at(585,1010,-.42+Math.sin(t*1.6)*.05,1,()=>{rect(-60,-34,200,68,'#4a453d');rect(130,-46,170,92,INK);rect(290,-54,34,108,'#ffd23f')})};
 // ---- big story ----
-SC.s_action=(t,q)=>{const a=q.start,m=a+.6;trio(t,a,1130,.6,i=>{const y=q.did[i]=='BOUGHT'||q.did[i]=='SHORTED',on=t>m+i*.15;return on?(y?{mouth:.9,aR:-2.4,aL:.35}:{mouth:-.1,look:[.6,0],aL:.35,aR:-.35}):{look:[0,-1],mouth:.2}});names(t,a,520);
+SC.s_action=(t,q)=>{const a=q.start,m=a+.6;trio(t,a,1130,.6,i=>{const y=q.did[i]=='BOUGHT'||q.did[i]=='SHORTED',on=t>m+i*.15;return on?(y?{mouth:.9,aR:-2.4,aL:.35}:{mouth:-.1,look:[.6,0],aL:.35,aR:-.35}):{look:[0,-1],mouth:.2}});names(t,a,520,q.names);
  q.did.forEach((d,i)=>tag(d,[205,540,875][i],[670,690,665][i],54,BIG,d=='BOUGHT'?'#1e8a5b':d=='SHORTED'?'#6a3fb5':d=='PASSED'?INK:'#d8321f','#fff',[.04,-.03,.04][i],slam(t,m+i*.15)))};
 SC.s_move=(t,q)=>{const a=q.start,up=q.move>0,c=up?'#1e8a5b':'#d8321f',k=P(t,a+.3,1),L=[[0,0],[800,400]].map(([x,y])=>[140+x,up?1000-y:600+y]);
- rect(80,510,920,580,PAPER);g.fillStyle='rgba(28,26,23,.14)';for(let i=0;i<4;i++)g.fillRect(120,610+i*120,840,5);txt('1 HOUR LATER',780,1050,40,CAP,INK);txt('HEADLINE',215,1050,40,CAP,INK);
+ rect(80,510,920,580,PAPER);g.fillStyle='rgba(28,26,23,.14)';for(let i=0;i<4;i++)g.fillRect(120,610+i*120,840,5);txt(q.after,770,1050,fit(q.after,40,CAP,400,0),CAP,INK);txt('HEADLINE',215,1050,40,CAP,INK);
  poly(upto(L,k),c,26);disc(140,up?1000:600,22,INK);tag(q.ticker,540,390,100,BIG,INK,'#fff',-.03,bounce(t,a));
  if(t>a+1.3){const s=(up?'+':'\u2212')+Math.abs(q.move)+'%';tag(s,440,up?690:920,150,BIG,'#ffd23f',INK,-.04,slam(t,a+1.3))}
  robot(540,1290,.44,{look:[.4,-1],mouth:up?.8:-.6,aL:up?2.3:.4,aR:up?-2.3:-.4,blink:t%2.3<.1})};
@@ -383,6 +383,19 @@ SC.e_days=(t,q)=>{const b=mark(q,1),N=[1,3,5,10];
  if(t<b){tag('UP TO 4 WEEKS',540,420,96,BIG,PAPER,INK,-.03,slam(t,q.start+2.2));clock(540,800,220,t*.08%1,0);robot(540,1240,.42,{look:[0,-1],mouth:.3,blink:t%1.9<.3})}
  else{tag("WE'LL CHECK AFTER",540,400,70,BIG,PAPER,INK,-.02,slam(t,b+.1));N.forEach((n,i)=>{const z=bounce(t,b+.5+i*.55);if(z>0)at([165,415,665,915][i],680,[-.05,.03,-.03,.05][i],z,()=>{rect(-108,-125,216,250,PAPER);rect(-108,-125,216,70,'#d8321f',{sh:0});txt(n==1?'DAY':'DAYS',0,-89,40,BIG,'#fff');txt(''+n,0,36,n>9?110:130,BIG,INK)})});
   if(t>b+3.6)tag('NOT 1 HOUR',540,900,70,BIG,INK,'#fff',.03,slam(t,b+3.6));robot(540,1170,.55,{glasses:true,look:[Math.sin(t*1.5)*.7,-1],mouth:.5,blink:t%2.3<.1})}};
+// how steady each robot is: one block per day or week, green up, red down
+SC.w_steady=(t,q)=>{const a=q.start;q.sign.forEach((r,i)=>tag(r,540,345+i*120,fit(r,92,BIG,880),BIG,i%2?PAPER:'#ffd23f',INK,i%2?.02:-.03,slam(t,a+.2+i*.15)));
+ q.rows.forEach((r,i)=>{const y=620+i*225,m=a+.35+i*.18,z=bounce(t,m);if(z<=0)return;tag(r.trader.toUpperCase(),270,y,fit(r.trader.toUpperCase(),50,BIG,340),BIG,PAPER,INK,[-.03,.02,-.02][i],z);
+  const n=r.up+r.down+r.flat,w=Math.min(78,860/Math.max(n,1));if(!n)txt('NOTHING YET',480,y,40,CAP,'#fff','left');
+  for(let k=0;k<n;k++){const p=bounce(t,m+.25+k*.04);if(p>0)at(110+w*(k+.5),y+95,((k*37)%7-3)*.01,p,()=>rect(-w*.42,-36,w*.84,72,k<r.up?'#7fdc8f':k<r.up+r.down?'#d8321f':PAPER,{sh:5}))}
+  if(n)txt(r.up+' UP, '+r.down+' DOWN',980,y,36,CAP,'#fff','right')});
+ txt('1 BLOCK = 1 '+q.unit.slice(0,-1),540,1300,34,CAP,'#fff')};
+// the weekly comparison with the S&P 500 and with holding only Nvidia, in per cent
+SC.w_versus=(t,q)=>{let k=0;q.marks.forEach((m,i)=>{if(t>=m-.05)k=Math.min(i,q.parts.length-1)});const p=q.parts[k],a=k?q.marks[k]:q.start,mx=Math.max(1,...p.bars.map(b=>Math.abs(b[1])));
+ tag(p.title,540,350,fit(p.title,84,BIG,900),BIG,PAPER,INK,-.025,slam(t,a+.1));
+ p.bars.forEach(([n,v],i)=>{const y=520+i*170,m=a+.35+i*.22,z=P(t,m,.25);if(z<=0)return;const w=out3(P(t,m+.1,.7))*Math.abs(v)/mx*250,c=v>0?'#7fdc8f':v<0?'#d8321f':PAPER,s=(v>0?'+':v<0?'\u2212':'')+Math.abs(v).toFixed(2)+'%';
+  if(i==3){g.fillStyle='rgba(255,255,255,.35)';g.fillRect(100,y-92,880,5)}
+  txt(n,100,y,fit(n,46,CAP,325,0),CAP,'#fff','left');rect(450,y-45,12,90,INK);if(w>3)rect(462,y-36,w,72,c,{sh:5});tag(s,Math.min(870,462+w+130),y,46,BIG,INK,'#fff',0,bounce(t,m+.5))})};
 function start(b){T=b;mk()}
 function frame(i,fps){const t=i/fps,A=T.scenes;boil=Math.floor(i/3);sid=0;let k=0;A.forEach((q,j)=>{if(j&&t>=q.start-.3)k=j});
  const dr=q=>{g.fillStyle=q.color;g.fillRect(0,0,W,H);SC[q.type](t,q)};

@@ -1,5 +1,5 @@
-"""python -m paperbot make daily|trade|weekly|changes [--date YYYY-MM-DD] [--preview out.mp4]
-python -m paperbot script daily|trade|weekly|changes|all [--date YYYY-MM-DD]      (only write and print the script)
+"""python -m paperbot make auto|duel|trade|event|story|weekly|changes|monthly|daily [--date YYYY-MM-DD] [--preview out.mp4]
+python -m paperbot script duel|trade|story|weekly|changes|monthly|daily [--date YYYY-MM-DD]      (only write and print the script)
 python -m paperbot post
 python -m paperbot check      (are all keys in place and working?)"""
 from __future__ import annotations
@@ -23,7 +23,8 @@ from .state import SITE, State
 log = logging.getLogger("paperbot")
 TZ = ZoneInfo("CET")
 GAP_MINUTES = 14  # between two videos, however often the job runs
-STORIES_PER_WEEK = 2
+NY = ZoneInfo("America/New_York")
+BY_HAND = {"month-2026-12"}  # made and posted by hand: the story of the first month
 KEEP_DAYS = 3  # an unanswered or finished video is removed after this
 
 
@@ -31,22 +32,46 @@ def today() -> date:
     return datetime.now(TZ).date()
 
 
-def find_facts(kind: str, day: str | None, raw: dict) -> dict | None:
+def told(st: State) -> set:
+    """Trades and headlines that a video has told already."""
+    return {v["subject"] for v in st.videos.values() if v.get("subject")} | set(st.d.get("told", []))
+
+
+def find_facts(kind: str, day: str | None, raw: dict, seen: set | None = None) -> dict | None:
     if kind == "monthly":  # on the last day of the month, or shortly after it
         d = date.fromisoformat(day) if day else today() if today() == market.month_end(today()) else today() - timedelta(days=3)
         if not day and today().day > 3 and today() != market.month_end(today()):
             return None
         return sheet.monthly_facts(raw, d.isoformat(), wait_for_blog=not day and d == today())
+    if kind == "changes":
+        return sheet.changes_facts(raw, day or today().isoformat())
+    if kind == "weekly":
+        return sheet.weekly_facts(raw, day or today().isoformat(), sheet.news_log())
+    day = day or datetime.now(NY).date().isoformat()
     if kind == "story":
-        return sheet.story_facts(sheet.news_log(), day or datetime.now(ZoneInfo("America/New_York")).date().isoformat())
-    if kind in ("weekly", "changes"):
-        return (sheet.weekly_facts if kind == "weekly" else sheet.changes_facts)(raw, day or today().isoformat())
-    if not day:  # the newest post, if it is fresh
-        dates = [r["Date"] for r in raw["blog"] if r["Date"]]
-        day = max(dates, default="")
-        if day < (today() - timedelta(days=1)).isoformat():
-            return None
-    return (sheet.trade_facts if kind == "trade" else sheet.daily_facts)(raw, day)
+        return sheet.story_facts(sheet.news_log(), day, seen)
+    if kind in ("trade", "event"):
+        return sheet.trade_facts(raw, day, seen, kind == "event", sheet.news_log())
+    return (sheet.duel_facts if kind == "duel" else sheet.daily_facts)(raw, day)
+
+
+def plan(st: State, raw: dict, now: datetime | None = None) -> list[str]:
+    """The kinds of video that may be made now, first choice first. At most one automatic video per New York day.
+    Saturday: the week. Sunday: what changed. On trading days, after the robots' own log is in: the month's last day gets the
+    monthly overview, then anything big that happened, then Tuesday's face-off and Thursday's trade or headline."""
+    now = now or datetime.now(ZoneInfo("UTC"))
+    d = now.astimezone(NY).date()
+    if any(v["status"] != "skipped" and datetime.fromtimestamp(v["made"], NY).date() == d for v in st.videos.values()):
+        return []
+    if d.weekday() >= 5:
+        return [["weekly", "changes"][d.weekday() - 5]] if now.astimezone(ZoneInfo("UTC")).date() == d and now.hour >= 8 else []
+    if not any(r["Date"] == d.isoformat() for r in raw["blog"]):
+        return []
+    month = d if d == market.month_end(d) else d - timedelta(days=3)
+    if d == month and f"month-{d.isoformat()[:7]}" in BY_HAND:
+        return []
+    monthly = (d == market.month_end(d) or d.day <= 3) and f"month-{month.isoformat()[:7]}" not in {*st.videos, *BY_HAND}
+    return ["monthly"] * monthly + ["event"] + {1: ["duel", "story"], 3: ["trade", "story"]}.get(d.weekday(), [])
 
 
 def recent_colors(st: State) -> list[str]:
@@ -66,7 +91,7 @@ def recent_hooks(st: State) -> list[str]:
 
 def next_opening(st: State, kind: str) -> str:
     """The style of opening that this kind of video has used least. The weekly and the changes have an opening of their own."""
-    if kind not in ("daily", "trade"):
+    if kind not in ("daily", "trade", "duel", "story"):
         return ""
     used = [v["traits"].get("opening") for vid, v in st.videos.items()
             if v.get("traits") and v["status"] in ("approved", "posted") and v["traits"].get("kind") == kind]
@@ -94,31 +119,26 @@ def auto_post() -> bool:
     return os.environ.get("AUTO_POST", "").strip().lower() != "false"
 
 
-def everything(raw: dict, until: date) -> list[dict | None]:
-    """Facts for every video of the series up to a date, in the order they would have been posted."""
-    out, d = [], market.FIRST_DAY
-    while d <= until:
-        day = d.isoformat()
-        out += {5: [sheet.weekly_facts(raw, day)], 6: [sheet.changes_facts(raw, day)]}.get(
-            d.weekday(), [sheet.daily_facts(raw, day), sheet.trade_facts(raw, day)])
-        d += timedelta(days=1)
-    return out
-
-
 def script(kind: str, day: str | None):
     """Prints a script made by the real writer, for a look before anything is drawn or posted."""
-    raw = sheet.load()
-    todo = everything(raw, date.fromisoformat(day) if day else today()) if kind == "all" else [find_facts(kind, day, raw)]
-    earlier: list[str] = []
-    for facts in filter(None, todo):
-        s, by_claude = story.write(facts, earlier=earlier[-10:])
-        earlier.append(story.hook(s))
+    if day == "sample":   # invented trades, see sample.py
+        from . import sample
+        sheet.news_log = lambda: []
+        facts = find_facts(kind, sample.DAY.get(kind, sample.LAST), sample.RAW, set())
+    else:
+        facts = find_facts(kind, day, sheet.load())
+    if facts:
+        s, by_claude = story.write(facts)
         print(story.hide(f"SCRIPT {facts['id']} {facts['kind']} {'claude' if by_claude else 'template'} {s.model_dump_json()}"), flush=True)
 
 
 def make(kind: str, day: str | None, preview: str | None):
     st = State()
-    facts = find_facts(kind, day, sheet.load())
+    raw = sheet.load()
+    if kind == "auto":
+        kind = next((k for k in plan(st, raw) if (f := find_facts(k, None, raw, told(st))) and f["id"] not in st.videos), "")
+        log.info("plan for now: %s", kind or "no video")
+    facts = find_facts(kind, day, raw, told(st)) if kind else None
     if not facts:
         log.info("nothing new to make")
         return
@@ -157,6 +177,10 @@ def make(kind: str, day: str | None, preview: str | None):
                       "color": opener, "cover": cover, "hook": story.hook(s),
                       "traits": {"kind": facts["kind"], "opening": opening if by_claude else "template",
                                  "words": sum(len(x.split()) for x in story.spoken_lines(s))}}
+    subject = getattr(s, "trade_id", "") or facts.get("story", {}).get("headline", "")
+    if subject:
+        st.videos[vid]["subject"] = subject
+        st.d["told"] = [*st.d.get("told", []), subject][-60:]
     st.save()
     note = "" if by_claude else "\u26a0\ufe0f Claude could not write this one, so it uses the plain template.\n\n"
     if hold:
@@ -170,28 +194,31 @@ def make(kind: str, day: str | None, preview: str | None):
 
 
 def due(st: State, raw: dict) -> list[str]:
-    """Which videos could be made now but are not there yet. GitHub skips scheduled runs, so every posting run looks."""
-    now, out = datetime.now(ZoneInfo("UTC")), []
-    asked = st.d.setdefault("asked", {})
-    kinds = ["daily", "trade", "monthly"] + ["weekly"] * (now.weekday() == 6 or now.weekday() == 5 and now.hour >= 8) + ["changes"] * (now.weekday() == 6 and now.hour >= 8)
-    stories = [v["made"] for vid, v in st.videos.items() if vid.endswith("-story") and v["status"] in ("approved", "posted")]
-    if sum(now.timestamp() - m < 7 * 86400 for m in stories) < STORIES_PER_WEEK:
-        kinds.append("story")
-    for kind in kinds:
+    """The video that could be made now but is not there yet. GitHub skips scheduled runs, so every posting run looks."""
+    now, asked = time.time(), st.d.setdefault("asked", {})
+    for kind in plan(st, raw):
         try:
-            f = find_facts(kind, None, raw)
+            f = find_facts(kind, None, raw, told(st))
         except Exception as ex:  # one unreadable tab must not hide the others
             log.warning("%s: %s", kind, type(ex).__name__)
             continue
         if not f or f["id"] in st.videos:
             continue
         a = asked.setdefault(f["id"], {"n": 0, "at": 0})
-        if a["n"] < 5 and now.timestamp() - a["at"] > 50 * 60:
-            asked[f["id"]] = {"n": a["n"] + 1, "at": now.timestamp()}
-            out.append(kind)
-    for k in sorted(asked, key=lambda k: asked[k]["at"])[:-20]:
-        del asked[k]
-    return out
+        for k in sorted(asked, key=lambda k: asked[k]["at"])[:-20]:
+            del asked[k]
+        if a["n"] < 5 and now - a["at"] > 50 * 60:
+            asked[f["id"]] = {"n": a["n"] + 1, "at": now}
+            return [kind]
+        if a["n"] < 5:   # it is being made right now
+            return []
+    return []
+
+
+def _may_post(st: State, vid: str) -> bool:
+    """One video a day, by New York's date. Extra videos made by hand (update-...) don't have to wait."""
+    today_ny = datetime.now(NY).date()
+    return vid.startswith("update-") or not any(datetime.fromtimestamp(v["posted_at"], NY).date() == today_ny for v in st.videos.values() if v.get("posted_at"))
 
 
 def post():
@@ -213,7 +240,7 @@ def post():
                 if action == "skip":
                     telegram.say(f"Skipped the video for {vid}.")
         # one per run, oldest first, so that several finished videos reach followers spaced out
-        ready = sorted((v["made"], vid) for vid, v in st.videos.items() if v["status"] == "approved")
+        ready = sorted((v["made"], vid) for vid, v in st.videos.items() if v["status"] == "approved" and _may_post(st, vid))
         last = max((v.get("posted_at", 0) for v in st.videos.values()), default=0)
         if ready and time.time() - last >= GAP_MINUTES * 60:
             _publish(st, ready[0][1], st.videos[ready[0][1]])
@@ -304,7 +331,8 @@ def _tidy(st: State):
 def check() -> bool:
     """Tries every key once and says in plain words what works. Prints no secrets and posts nothing."""
     def sheet_ok():
-        return f"newest blog post {max(r['Date'] for r in sheet.fetch('Daily Blog'))}"
+        return (f"newest blog post {max(r['Date'] for r in sheet.fetch('Daily Blog'))}, S&P 500 last week "
+                f"{market.sp500(today() - timedelta(7), max(d for i in range(2, 8) if market.is_open(d := today() - timedelta(i))))}%")
 
     def claude_ok():
         import anthropic
@@ -351,7 +379,7 @@ def main():
     sub = p.add_subparsers(dest="cmd", required=True)
     for name in ("make", "script"):
         m = sub.add_parser(name)
-        m.add_argument("kind", choices=["daily", "trade", "weekly", "changes", "monthly", "story"] + ["all"] * (name == "script"))
+        m.add_argument("kind", choices=["auto"] * (name == "make") + ["duel", "trade", "event", "story", "weekly", "changes", "monthly", "daily"])
         m.add_argument("--date")
         if name == "make":
             m.add_argument("--preview", help="only write this file; no Telegram, no state")

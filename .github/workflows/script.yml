@@ -3,8 +3,8 @@ name: Try a script
 on:
   workflow_dispatch:
     inputs:
-      kind: {type: choice, options: [daily, trade, weekly, changes, monthly, story, all, blog], default: trade}
-      date: {description: "YYYY-MM-DD (empty = newest, or the last day to include for all)", required: false}
+      kind: {type: choice, options: [duel, trade, story, weekly, changes, monthly, daily, blog], default: duel}
+      date: {description: "YYYY-MM-DD (empty = newest; sample = invented trades, for a trial)", required: false}
 permissions: {contents: read}
 jobs:
   script:

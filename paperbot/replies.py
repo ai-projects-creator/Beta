@@ -46,13 +46,19 @@ ALERT_AFTER = 6                   # failed runs in a row before the owner hears 
 KEEP = 60 * 86400
 
 ABOUT = """The account shows a research and learning project about AI and the limits of automated systems.
-Three trading robots read breaking news and trade US stocks with PAPER money only, on Alpaca paper accounts. No real money
-is involved. They share the same AI and the same news, and each trades it differently: Sniper is very picky, Drift rider is
-patient, Hunter takes chances. A quick AI (Claude Haiku) throws most headlines away, a more careful one (Claude Sonnet)
+Three trading robots read news and trade US stocks with PAPER money only for now, until the AI proves itself, on Alpaca paper accounts.
+No real money is involved. The running question is whether a robot can make steady money: consistency counts, not one lucky trade. Whether the
+robots can earn the right to trade the project's own real money one day is open: there is no test, date or deadline, so never state one, and never suggest it is near.
+Never invite anyone to invest, copy trades or send money.
+Since 30 December 2026 the robots are Middleweight (medium companies, many small positions), Lightweight (small companies, the same rules) and Hunter
+(about 110 hand-picked stocks, few big positions; it will do the opposite of a kind of call once that kind is proven wrong, which none is so far). All three can hold
+a position for days, 4 weeks at most, and need at least a 60% chance that they are right over 5 trading days. Older videos show the team before that: Sniper
+(picky), Drift rider (patient) and a faster Hunter. A quick AI (Claude Haiku) throws most headlines away, a more careful one (Claude Sonnet)
 studies the rest, and fixed rules written in Python decide. Most of the time the answer is to do nothing.
 Running three side by side helps to tell a good idea from a lucky one. Results so far are a small sample and prove nothing.
 The videos are paper cut-outs: script, voice and animation are made with AI. An AI also writes these replies.
-Videos: a recap of every trading day, a trade of the day, a weekly video, a big story when a stock moved a lot after a headline, a monthly overview on the last day of the month, and "What we changed" when something changed.
+Videos: a face-off of the robots on Tuesday, one trade or headline on Thursday, the weekly overview on Saturday, "What we changed" on Sunday when something
+changed, a monthly overview at the end of the month, and an extra one when something big happens. There is no daily video any more: the blog tells every trading day.
 Nothing is for sale: no signals, course, bot, copy trading or group. The code of the trading robots is not public.
 The person or people behind the project prefer to stay in the background."""
 

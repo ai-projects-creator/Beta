@@ -62,8 +62,8 @@ def test_weekly_report_goes_out_once(world):
     t = world["sent"][0][1]["data"]["caption"]
     assert "21.12 to 27.12.26" in t and "Followers: 40 (first reading)" in t
     assert "People reached: 500" in t and "not following you: 80%" in t and "Shares: 7" in t
-    assert "Trade of the day: 300 reached, 10.0 shares per 1,000, watched 9s (only 1, too early to judge)" in t
-    assert t.index("Trade of the day") < t.index("Daily recap") and "https://i/2" in t
+    assert "One trade: 300 reached, 10.0 shares per 1,000, watched 9s (only 1, too early to judge)" in t
+    assert t.index("One trade") < t.index("Daily recap") and "https://i/2" in t
 
 
 def test_follower_gain_and_missed_run(world):

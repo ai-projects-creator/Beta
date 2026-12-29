@@ -1,7 +1,12 @@
 """US stock market calendar: which days are trading days, and how the series counts them."""
 from __future__ import annotations
 
+import csv
+import io
+import logging
 from datetime import date, timedelta
+
+import requests
 
 FIRST_DAY = date(2026, 12, 14)  # the robots' first live trading day
 
@@ -58,3 +63,19 @@ def month_end(d: date) -> date:
 
 def short(d: date) -> str:
     return d.strftime("%d.%m.%y")
+
+
+def sp500(start: date, end: date) -> float | None:
+    """The change of the S&P 500 in per cent, from the last close before `start` to the close of `end`. Daily closes come from FRED,
+    the public database of the Federal Reserve Bank of St. Louis. None if `end` isn't there yet: a video then does without."""
+    try:
+        r = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv", timeout=30,
+                         params={"id": "SP500", "cosd": (start - timedelta(10)).isoformat(), "coed": end.isoformat()})
+        r.raise_for_status()
+        rows = [list(x) for x in csv.reader(io.StringIO(r.text))][1:]
+        closes = {x[0]: float(x[1]) for x in rows if len(x) == 2 and x[1] not in ("", ".")}
+        before = max(d for d in closes if d < start.isoformat())
+        return round((closes[end.isoformat()] / closes[before] - 1) * 100, 2)
+    except (requests.RequestException, ValueError, KeyError) as ex:
+        logging.getLogger("paperbot.market").warning("S&P 500: %s", type(ex).__name__)
+        return None
