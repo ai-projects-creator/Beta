@@ -129,18 +129,30 @@ def test_extra_videos_wait_their_turn_behind_new_ones(world, monkeypatch):
         s = State()
         for v in [*s.videos.values(), *s.d["tiktok_extra"].values()]:
             if "tiktok" in v:
-                v["tiktok"]["at"] -= 3000
+                v["tiktok"]["at"] -= 90000
         s.save()
         app.post()
     assert [p["text"] for p in world.posts][1:] == ["intro", "robots"]
     assert list(world.tmp.glob("*.mp4")) == [] and list(s.videos) == [VID]
 
 
-def test_only_the_selection_goes_to_tiktok(monkeypatch):
-    monkeypatch.setattr(tiktok, "DAY_NOTES", {"2026-12-29": {}})
-    yes = ["2026-12-30-trade", "2026-12-30-story", "week-2026-12-28-changes", "update-2026-12-28", "2026-12-29"]
+def test_only_the_selection_goes_to_tiktok():
+    yes = ["2026-12-30-trade", "2026-12-30-story", "week-2026-12-28", "week-2026-12-28-changes", "update-2026-12-28", "duel-2027-01-05"]
     assert all(map(tiktok.picked, yes))
-    assert not any(map(tiktok.picked, ["2026-12-30", "week-2026-12-28", "month-2026-12"]))
+    assert not any(map(tiktok.picked, ["2026-12-30", "month-2026-12"]))
+
+
+def test_at_most_one_a_day_from_the_new_schedule_on(world, monkeypatch):
+    s = State()
+    noon = 1799060400.0  # 4 January 2027, 12:00 CET
+    for n, vid in enumerate(("update-1", "update-2")):
+        (world.tmp / f"{vid}.mp4").write_text("x")
+        s.videos[vid] = {"status": "posted", "file": f"{vid}.mp4", "caption": vid, "made": noon - 9 + n}
+    s.save()
+    for hours, sent in ((0, 1), (2, 1), (11, 1), (13, 2)):
+        monkeypatch.setattr(tiktok.time, "time", lambda h=hours: noon + h * 3600)
+        app.post()
+        assert len(world.posts) == sent
 
 
 def test_a_video_outside_the_selection_is_left_alone(world):
