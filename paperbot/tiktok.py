@@ -39,8 +39,8 @@ def _plain(name: str | None) -> str:
     return re.sub(r"[^a-z0-9]", "", (name or "").lower())
 
 
-def channel() -> tuple[str, str]:
-    """(organization, channel) of the one TikTok account to post to. The name must match, so nothing lands on another account."""
+def channel() -> tuple[str, str, str]:
+    """(organization, channel, name) of the one TikTok account to post to. The name must match, so nothing lands on another account."""
     want = _plain(os.environ.get("TIKTOK_HANDLE") or os.environ.get("HANDLE") or "projectbetaaitrading")
     found, names = [], []
     for org in ask("Buffer account", "query { account { organizations { id } } }")["account"]["organizations"]:
@@ -52,7 +52,7 @@ def channel() -> tuple[str, str]:
             if want in (_plain(c["name"]), _plain(c.get("displayName"))):
                 if c["isDisconnected"] or c["isLocked"]:
                     raise ApiError("Buffer channels", None, "TikTok has to be connected again in Buffer")
-                found.append((org["id"], c["id"]))
+                found.append((org["id"], c["id"], c["name"]))
     if len(found) != 1:
         raise ApiError("Buffer channels", None, f"found the TikTok accounts {names}, expected {want}")
     return found[0]
@@ -122,7 +122,7 @@ def _send(st: State, vid: str, v: dict):
         t["status"] = "skipped"
         return
     try:
-        org, chan = channel()
+        org, chan, _ = channel()
         if not t.get("asset"):
             t["asset"] = upload(org, path)
             st.save()

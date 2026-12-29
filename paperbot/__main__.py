@@ -320,8 +320,7 @@ def check() -> bool:
         n = len([w for w in os.environ["BANNED_WORDS"].split(",") if w.strip()])
         return f"{n} blocked names"
     def tiktok_ok():
-        tiktok.channel()
-        return "account found"
+        return f"will post to {tiktok.channel()[2]}"
     good = True
     extra = [("TikTok (Buffer)", "BUFFER_API_KEY", tiktok_ok)] if os.environ.get("BUFFER_API_KEY", "").strip() else []
     for name, key, fn in (("Sheet", "SHEET_ID", sheet_ok), ("Blocked names", "BANNED_WORDS", names_ok),
