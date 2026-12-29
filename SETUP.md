@@ -21,6 +21,12 @@ Everything here works in a browser, including on an iPad. Keys go only into GitH
     Generate token, and save it as a new secret, `INSTAGRAM_INSIGHTS_TOKEN`. Leave `INSTAGRAM_TOKEN` as it is: that key
     posts the videos. Then run Actions > Track growth > "check access". Without this key only followers are tracked.
 
+11. **TikTok** (optional): connect the TikTok account in a free Buffer account, create a personal API key at
+    publish.buffer.com/settings/api with all permissions (it lasts at most a year) and save it as the secret
+    `BUFFER_API_KEY`. Then run Actions > Check setup. A selection of the videos made from then on also goes to TikTok
+    (see `picked` in `paperbot/tiktok.py`), with its AI label and a shorter caption.
+    If the TikTok name differs from the Instagram one, set the variable `TIKTOK_HANDLE`. Pause: `TIKTOK` = `false`.
+
 ## Automatic posting and its safety checks
 Videos post without approval. A video is held back, with the reason sent to Telegram, if a number is not in the sheet,
 a result reads the wrong way round, a banned word appears, BANNED_WORDS is empty, the paper-money notice is missing or

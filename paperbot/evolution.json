@@ -36,6 +36,7 @@
   {"area": "rules", "text": "All 3 robots may now also bet on falling prices (short selling), because until now they could do nothing with bad news. Each such trade needs a measured chance of at least 60%, and no borrowed money makes bets bigger."}
  ],
  "2026-12-29": [
-  {"area": "news", "text": "The busiest news source went silent during the trading day, so it now reaches the robots by 3 routes instead of 1, and a silent stream reconnects by itself. When a site refused our bot we dropped the idea of a disguise and asked again under its own name, which worked."}
+  {"area": "news", "text": "The busiest news source went silent during the trading day, so it now reaches the robots by 3 routes instead of 1, and a silent stream reconnects by itself. When a site refused our bot we dropped the idea of a disguise and asked again under its own name, which worked."},
+  {"area": "social", "text": "The project now has a TikTok account too. The AI sends it a selection of the new videos by itself: single trades, big stories and what we changed. It starts with a few that explain the project."}
  ]
 }
