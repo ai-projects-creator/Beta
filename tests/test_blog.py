@@ -119,6 +119,7 @@ def test_videos_load_only_on_tap(web):
     html = (web / "posts/2026-12-23/index.html").read_text()
     assert 'data-video="https://www.instagram.com/reel/AbC_1/"' in html and "<iframe" not in html
     assert (web / "weeks/2026-12-21/index.html").exists()
+    assert (web / "about" / "index.html").read_text().count(f'href="mailto:{site.EMAIL}"') == 2
 
 
 def test_first_posts_are_complete(monkeypatch):
