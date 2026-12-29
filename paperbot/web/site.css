@@ -84,5 +84,5 @@ footer p{margin:0 0 .7rem;max-width:46rem}
 @media(max-width:46rem){.chart text{font-size:20px}.chart .end{font-size:21px}thead th,thead th.n{white-space:normal;vertical-align:bottom}tbody th{hyphens:manual}th,td{padding:.6rem .55rem}.trades td,caption{padding-left:.9rem}.bar{min-width:3.5rem;width:28%}.lead,.score .wrap{grid-template-columns:1fr;gap:1.4rem}.item{grid-template-columns:7rem 1fr;gap:1rem;align-items:start}.item h3{font-size:1.15rem}.item .sum{display:none}.trades thead{display:none}.trades tr{display:block;border-top:1px solid var(--rule);padding:.5rem 0}.trades td{display:block;border:0;padding:.2rem .9rem;text-align:left}.trades td[data-l]::before{content:attr(data-l) ": ";color:var(--soft)}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media(max-width:60rem){.start img{display:none}.start a{text-decoration:underline}}
-@media(max-width:46rem){.start{display:block;margin-bottom:1.5rem;padding:.6rem 0 .3rem}.start ul{grid-template-columns:1fr 1fr;gap:0 1rem}}
+@media(max-width:46rem){.top nav{gap:.2rem .95rem}.start{display:block;margin-bottom:1.5rem;padding:.6rem 0 .3rem}.start ul{grid-template-columns:1fr 1fr;gap:0 1rem}}
 .trades td:nth-child(3){white-space:nowrap}

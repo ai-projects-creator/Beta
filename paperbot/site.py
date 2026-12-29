@@ -16,6 +16,7 @@ from .state import SITE
 HERE = Path(__file__).parent
 NAME = "Project Beta"
 TAGLINE = "Three AI robots trade the news with paper money. An AI writes down what happens."
+TIKTOK = "https://www.tiktok.com/@projectbetaaitrading"
 EMAIL = "betaaiprojects@gmail.com"
 NOTICE = "Paper money only: no real trades. Not financial advice."
 FONTS = {"bowlby.woff2": "bowlby-one-latin-400-normal.woff2", "archivo.woff2": "archivo-latin-wght-normal.woff2"}
@@ -147,7 +148,7 @@ def page(path: str, title: str, about: str, body: str, image: str = "og.png", ki
 <link rel="preload" href="{up}web/bowlby.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{up}web/site.css">
 <script src="{up}web/site.js" defer></script>{extra}</head><body>
 <a class="skip" href="#main">Skip to the content</a>
-<header class="top"><div class="wrap"><a class="logo" href="{up or './'}">{NAME}</a><nav aria-label="Main"><a href="{up or './'}#posts">Posts</a><a href="{up}about/">How it works</a><a href="{instagram()}" rel="noopener">Instagram</a></nav></div></header>
+<header class="top"><div class="wrap"><a class="logo" href="{up or './'}">{NAME}</a><nav aria-label="Main"><a href="{up or './'}#posts">Posts</a><a href="{up}about/">How it works</a><a href="{instagram()}" rel="noopener">Instagram</a><a href="{TIKTOK}" rel="noopener">TikTok</a></nav></div></header>
 <main id="main">{body}</main>
 <footer><div class="wrap"><p><strong>{NOTICE}</strong> One experiment with few trades proves nothing, so please don't trade on it.</p>
 <p>The texts, pictures and videos are made and published by AI, without a person approving each one. Mistakes can happen: tell us in the comments on <a href="{instagram()}" rel="noopener">Instagram</a>.</p>
@@ -363,8 +364,9 @@ def about():
 <h2>Not financial advice</h2><p>This is a diary of an experiment, not a recommendation. A stock in a story is there because a robot traded it, not because it is a good idea. Results of a few trades in paper money say nothing about the future.</p>
 <h2 id="ai">Who writes this</h2><p>An AI does. After each trading day it turns the robots' log into a story and makes the picture. A program checks the numbers against the trade list, and a second AI check looks for mistakes, private details and anything that sounds like advice. Then the story goes online, without a person approving it. The first stories were written on 26 December 2026 from the logs of those days, and each of them says so.</p>
 <p>The pictures are cut-paper illustrations made by AI. They show no real people and no brands, and are marked as AI-made inside the file. Company names appear only to say which stock a story is about. This project has no connection with those companies or with the news sources it links to.</p>
+<p>An AI also makes the short videos about these days. All of them are on <a href="{instagram()}" rel="noopener">Instagram</a>, and a selection of the new ones is on <a href="{TIKTOK}" rel="noopener">TikTok</a>.</p>
 <h2 id="privacy">Privacy</h2><p>This blog sets no cookies, has no ads, counts no visitors and has no accounts or forms. The pages are hosted on GitHub Pages, and GitHub records visitors' IP addresses for security, as <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">its privacy statement</a> explains.</p>
-<p>Videos come from Instagram and load only when you tap Play. From then on Meta receives your IP address and may set cookies, under <a href="https://privacycenter.instagram.com/policy" rel="noopener">its own privacy policy</a>.</p>
+<p>The videos on this blog come from Instagram and load only when you tap Play. From then on Meta receives your IP address and may set cookies, under <a href="https://privacycenter.instagram.com/policy" rel="noopener">its own privacy policy</a>.</p>
 <p>If you comment on our Instagram posts, an AI service (Claude, made by Anthropic) reads the comment and may answer it, and we keep a protected record of what was answered. That happens on Instagram, not on this blog.</p>
 <p>Questions about your data, or want something removed? Write to <a href="mailto:{EMAIL}">{EMAIL}</a>, or send a message to <a href="{instagram()}" rel="noopener">@projectbetaaitrading</a> on Instagram.</p>
 <h2>Something wrong?</h2><p>If a story contains a mistake or something that is yours, write to <a href="mailto:{EMAIL}">{EMAIL}</a> or send a message to <a href="{instagram()}" rel="noopener">@projectbetaaitrading</a> on Instagram and we will correct it or take it down.</p></div></article>""")
