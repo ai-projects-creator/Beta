@@ -147,7 +147,7 @@ def _when(s: str) -> str:
 
 
 def _row(r: dict) -> dict:
-    out = {"id": r["Key"], "robot": sheet.NAMES.get(r["Version"], r["Version"]), "ticker": r["Ticker"], "company": r["Company"],
+    out = {"id": r["Key"], "robot": sheet.names_on(r["Entered"][:10]).get(r["Version"], r["Version"]), "ticker": r["Ticker"], "company": r["Company"],
            "headline": r["Headline"], "source": r["Source"], "side": r.get("Side") or "long", "link": r.get("Link", ""), "entered": _when(r["Entered"]),
            "confidence": sheet.num(r["AI confidence"]), "entry": sheet.num(r["Entry"])}
     if r["Status"] == "closed" and r["Exited"]:
@@ -168,7 +168,7 @@ def facts(raw: dict, day: str, text: str) -> dict:
             "trades": [_row(r) for r in sorted(rows, key=lambda r: r["Entered"])],
             "today": sheet._snap(sheet._totals(today), text), "since_start": sheet._snap(sheet._totals(since), text),
             "robots": [{"robot": n, "today": sheet._totals([t for t in today if t["version"] == v]),
-                        "since_start": sheet._totals([t for t in since if t["version"] == v])} for v, n in sheet.NAMES.items()],
+                        "since_start": sheet._totals([t for t in since if t["version"] == v])} for v, n in sheet.names_on(day).items()],
             "ai_spend_usd": None if spend is None else round(spend, 2),
             **({"story_of_the_day": sheet.DAY_NOTES[day]["facts"]} if day in sheet.DAY_NOTES else {})}
 
