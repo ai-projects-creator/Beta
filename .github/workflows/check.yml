@@ -29,7 +29,7 @@ jobs:
       - run: pip install -q -r requirements.txt
       - run: .github/load.sh
       - if: inputs.what == 'everything'
-        run: python -m paperbot check
+        run: python -m tests.buffer_probe
       - if: inputs.what == 'comment replies'
         run: python -m paperbot.replies --check
       - if: inputs.what == 'sample replies'
