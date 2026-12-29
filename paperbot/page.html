@@ -337,6 +337,20 @@ SC.x_gate=(t,q)=>{const a=q.start,b=mark(q,1),hit=a+1.9,k=ease(P(t,a+.5,1.2)),sh
  else q.ideas.forEach((w,i)=>idea([170,330,490,250,410][i],[560,530,570,710,715][i],[-.2,.12,-.08,.1,-.14][i],.62,w));
  robot(300,1190,.62,{look:shut?[.6,-1]:[.9,-.3],mouth:shut?-.9:.7,brow:shut?.3:0,aR:shut?-.35:-1.9,blink:t%2.2<.1});
  if(t>b+.5)tag('ALL 5 BLOCKED',540,960,96,BIG,'#d8321f','#fff',-.05,slam(t,b+.5))};
+// scenes of the special video about the research and the redesign (29 December)
+SC.x_tried=(t,q)=>{const a=q.start;tag('WHAT OTHERS TRIED',540,330,66,BIG,INK,'#fff',-.02,bounce(t,a+.1));
+ q.rows.forEach(([l,w],i)=>{const m=i?mark(q,i+1):a+1.6,hit=i?m+1.1:mark(q,1)+.6,z=bounce(t,m),y=490+i*215;if(z<=0)return;
+  at(540,y,[-.015,.012,-.01][i],z,()=>{rect(-460,-85,920,170,PAPER);txt(l,-425,0,fit(l,60,BIG,430,0),BIG,INK,'left')});
+  if(t>hit)tag(w,770,y,fit(w,74,BIG,400),BIG,'#d8321f','#fff',[-.07,.05,-.05][i],slam(t,hit))});
+ robot(540,1210,.5,{glasses:true,look:[Math.sin(t*2)*.5,-1],mouth:t>mark(q,1)?-.7:.1,brow:t>mark(q,1)?.2:0,blink:t%2.3<.1})};
+SC.x_days=(t,q)=>{const a=q.start,b=mark(q,1);tag('HOW LONG UNTIL NEWS',540,340,56,BIG,INK,'#fff',-.02,bounce(t,a+.1));tag('IS IN THE PRICE?',540,435,56,BIG,INK,'#fff',.015,bounce(t,a+.3));
+ [['BIG COMPANIES',1,'1 DAY','#2b50d8',b+.2],['SMALL COMPANIES',3,'3 DAYS','#1e8a5b',b+1.7]].forEach(([l,n,w,c,m],i)=>{const y=610+i*250;txt(l,130,y,50,CAP,INK,'left');
+  for(let k=0;k<3;k++){const x=130+k*275,on=k<n&&t>m+k*.3;rect(x,y+40,255,120,on?c:'rgba(28,26,23,.16)',on?{}:{sh:0})}if(t>m+n*.3)tag(w,130+n*275-138,y+100,60,BIG,PAPER,INK,-.03,slam(t,m+n*.3))});
+ robot(540,1215,.4,{look:[Math.sin(t*2)*.7,-1],mouth:t>b?.8:.1,blink:t%2.2<.1})};
+SC.x_pivot=(t,q)=>{const a=q.start,M=[a+1.5,mark(q,1)+.3,mark(q,2)+.3],C=['#e5482d','#2b50d8','#ffd23f'];tag('THE NEW PLAN',540,350,92,BIG,PAPER,INK,-.03,slam(t,a+.4));
+ let now=-1;M.forEach((m,i)=>{if(t>m)now=i});
+ trio(t,a-1,1150,.6,i=>t>M[i]?(i==now?{mouth:1,aL:2.4,aR:-2.4,look:[0,-.6]}:{mouth:.5,look:[0,-.4]}):{look:[0,-1],mouth:0});
+ q.jobs.forEach(([w,s],i)=>{const x=[205,540,875][i];if(t>M[i]){tag(w,x,[600,640,600][i],fit(w,66,BIG,310),BIG,C[i],i==2?INK:'#fff',[-.05,.03,.05][i],slam(t,M[i]));tag(s,x,[720,760,720][i],fit(s,46,BIG,300),BIG,INK,'#fff',[.03,-.03,-.02][i],slam(t,M[i]+.5))}})};
 function start(b){T=b;mk()}
 function frame(i,fps){const t=i/fps,A=T.scenes;boil=Math.floor(i/3);sid=0;let k=0;A.forEach((q,j)=>{if(j&&t>=q.start-.3)k=j});
  const dr=q=>{g.fillStyle=q.color;g.fillRect(0,0,W,H);SC[q.type](t,q)};
