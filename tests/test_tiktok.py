@@ -166,4 +166,4 @@ def test_caption_is_short_and_points_nowhere_else():
     out = tiktok.caption("Is it 9.5? Yes. " + "Long sentence here. " * 20 + "\n\nRead the full story on our blog: link in bio, or x.io/1/\n\n"
                          "Ask in the comments or send me a message.\n\n#AItrading #bot\n\nPublished later.")
     assert out.startswith("Is it 9.5? Yes. Long") and out.endswith("\n\n#AItrading #bot")
-    assert "bio" not in out and "message" not in out and "paper money only" in out and len(out) < 400
+    assert "bio" not in out and "message" not in out and "paper money only for now, until the AI proves itself" in out and len(out) < 400

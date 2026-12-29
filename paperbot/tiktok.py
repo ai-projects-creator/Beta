@@ -99,7 +99,7 @@ def picked(vid: str) -> bool:
 
 
 
-ABOUT = ("AI trading bot experiment: 3 AI robots trade US stocks on breaking news, with paper money only. "
+ABOUT = ("AI trading bot experiment: 3 AI robots trade US stocks on the news. It's paper money only for now, until the AI proves itself. "
          "Not financial advice. Script, voice and animation are made with AI.")
 
 
