@@ -322,9 +322,9 @@ SC.x_calls=(t,q)=>{const a=q.start,b=mark(q,1),c=b+1.9,X=[[215,470],[540,450],[8
  if(t>b+.5&&t<c+.2)tag('BUY ONLY',540,640,150,BIG,'#d8321f','#fff',-.08,slam(t,b+.5));if(t>c+.2)tag('0 TRADES',540,640,160,BIG,'#ffd23f',INK,-.05,slam(t,c+.2))};
 SC.x_coin=(t,q)=>{const a=q.start,b=q.marks[0]+1.7,c=mark(q,1),bot=1120,h=700;tag('HOW OFTEN IS IT RIGHT?',540,335,56,BIG,PAPER,INK,-.02,bounce(t,a+.2));
  rect(110,bot,860,10,INK);
- [[310,57,'"UP" CALLS','39 OF 69',b,'#1e8a5b'],[770,48,'"DOWN" CALLS','29 OF 61',c,'#d8321f']].forEach(([x,v,l,n,m,col])=>{const k=out3(P(t,m+.1,.8));txt(l,x,bot+58,46,CAP,'#fff');
+ (q.one?[[540,...q.one,b,'#1e8a5b']]:[[310,57,'"UP" CALLS','39 OF 69',b,'#1e8a5b'],[770,48,'"DOWN" CALLS','29 OF 61',c,'#d8321f']]).forEach(([x,v,l,n,m,col])=>{const k=out3(P(t,m+.1,.8));txt(l,x,bot+58,46,CAP,'#fff');
   if(k>0){rect(x-120,bot-v/100*h*k,240,v/100*h*k,col);if(k>=1)txt(n,x,bot-50,40,CAP,'#fff')}if(t>m+.75)tag(v+'%',x,bot-v/100*h-78,104,BIG,PAPER,INK,.03,slam(t,m+.75))});
- const L=P(t,a+.7,.6);if(L>0){g.save();g.setLineDash([26,18]);poly([[110,bot-h/2],[110+860*L,bot-h/2]],'#ffd23f',10);g.restore();tag('COIN FLIP',540,bot-h/2,44,BIG,'#ffd23f',INK,-.03,bounce(t,a+1.1))}
+ const L=P(t,a+.7,.6);if(L>0){g.save();g.setLineDash([26,18]);poly([[110,bot-h/2],[110+860*L,bot-h/2]],'#ffd23f',10);g.restore();tag('COIN FLIP',q.one?230:540,bot-h/2,44,BIG,'#ffd23f',INK,-.03,bounce(t,a+1.1))}
  robot(540,1330,.36,{look:t>c?[.7,-.9]:[-.6,-.9],mouth:t>c+.7?-.9:.2,brow:t>c+.7?.3:0,blink:t%2.2<.1})};
 SC.x_rule=(t,q)=>{const a=q.start,b=mark(q,1);trio(t,a,1130,.6,i=>t>b?{look:[0,-1],mouth:0}:{mouth:.9,aR:-2.4,aL:.35});
  if(t<b)[205,540,875].forEach((x,i)=>{const z=bounce(t,a+1.2+i*.15);if(z>0)at(x,690,[.05,-.04,.05][i],z,()=>cut([[-45,-120],[45,-120],[45,10],[115,10],[0,140],[-115,10],[-45,10]],'#d8321f'))});
