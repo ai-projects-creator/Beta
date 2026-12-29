@@ -125,7 +125,7 @@ def test_videos_load_only_on_tap(web):
 def test_first_posts_are_complete(monkeypatch):
     monkeypatch.setenv("BANNED_WORDS", "Secretname")
     posts = blog.first_posts()
-    assert len(posts) == 16
+    assert len(posts) == 17
     for day, s in posts.items():
         p = blog.build(s, {**blog.facts({"trades": []}, day[:10], ""), "trades": []}, "first")
         assert blog.unsafe(p) == [] and len(p["short"]) == 3 and len(p["takeaway"]) <= 125 and len(p["summary"]) <= 165
