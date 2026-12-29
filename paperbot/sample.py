@@ -1,7 +1,7 @@
 """An invented sheet, only for `python -m paperbot script <kind> --date sample`: lets the real writer try the videos about
 trades and robots before there are any. None of these companies, headlines or results exist. Nothing here is ever posted."""
-DAY = {"weekly": "2027-01-09"}   # the other kinds look at LAST
-LAST = "2027-01-07"
+DAY = {"weekly": "2027-01-09"}   # the other kinds look at LAST, which must be the newest day: open positions carry the newest price
+LAST = "2027-01-08"
 DAYS = ("2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08")
 
 
