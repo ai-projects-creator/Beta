@@ -150,6 +150,13 @@ def test_guides_are_pinned_with_their_videos(web, monkeypatch):
     assert "start/what-is-project-beta/" in (web / "posts" / "2026-12-23" / "index.html").read_text()
 
 
+def test_paper_money_is_for_now():
+    f = blog.facts(raw(), "2026-12-23", LOG)
+    said = lambda t: [p for p in blog.problems(draft(standfirst=t), LOG, f) if "for now" in p]
+    assert said("Two trades in paper money, and both of them lost.")
+    assert not said("Paper money for now, until the robots have proved that they can do this.")
+
+
 def test_month_page_from_the_last_day_on(web, monkeypatch):
     monkeypatch.setenv("BANNED_WORDS", "Secretname")
     monkeypatch.setenv("PAGES_URL", "https://x.example/Beta")
@@ -171,6 +178,11 @@ def test_month_page_from_the_last_day_on(web, monkeypatch):
     page = (web / "months" / "2026-12" / "index.html").read_text()
     assert all(x in page for x in ("December 2026: 2 trades", "$0.83", "reel/AbC_3", "Compared with earlier months", "posts/2026-12-23/"))
     assert 'href="months/2026-12/"' in (web / "index.html").read_text()
+    story = blog.month_story("2026-12")
+    assert story and blog.month_story("2027-01") is None
+    site.draw(posts, video, date(2026, 12, 31), [], [{**m, "story": story}])
+    page = (web / "months" / "2026-12" / "index.html").read_text()
+    assert all(x in page for x in (f"December 2026: {story['title']}", "reel/AbC_3", "What to expect in January", "Robot by robot", "$0.83"))
     assert "/Beta/months/2026-12/" in app.with_blog("Hook\n\nRest", "month-2026-12")
 
 

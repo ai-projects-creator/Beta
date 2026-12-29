@@ -31,7 +31,7 @@ All three can also go short. That means borrowing shares, selling them, and buyi
 • News that points the other way ends a trade. So does the calendar, after 20 trading days.
 • No borrowed money: all bets of a robot together, up and down, never exceed what its account is worth.
 • They only short stocks that are easy to borrow, and the borrowing fee counts in the result.
-• Each robot started its current account with $10,000 of paper money. One that is down 3% on the day opens no new trades until the next one.
+• Each robot started its current account with $10,000. It is paper money for now, until the AI proves itself. One that is down 3% on the day opens no new trades until the next one.
 
 ## Who were Sniper and Drift rider?
 The first team. Sniper was so picky and Drift rider so patient that neither made a single trade in two weeks. You will meet them in the stories before 30 December.

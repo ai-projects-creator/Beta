@@ -3,7 +3,9 @@ It runs by itself: every 15 minutes the posting job looks for a new daily log in
 
 - **What it writes**: one story per log, with tables of the trades, the robots and the headlines, an AI-made picture, and one
   line to share. Weeks get a page of their own from Saturday on, and months from
-  their last day on, with the numbers of the monthly video.
+  their last day on, with the numbers of the monthly video. `paperbot/months/<YYYY-MM>.md` adds a story line to such a page.
+- **Running question**: will the robots earn the right to trade the project's own real money? Every mention of paper money says that it is
+  for now, until the AI proves itself. Readers are never invited to invest, to copy trades or to give money.
 - **Checks**: numbers must be in the log or the trade list; names in `BANNED_WORDS`, addresses and keys stop a post; a second
   Claude call looks for mistakes, private details, advice, and brands, writing or people in the picture. After 6 failed runs a
   plain post with only the numbers goes online, and Telegram says so.
@@ -19,4 +21,5 @@ It runs by itself: every 15 minutes the posting job looks for a new daily log in
   Instagram. Change them when the robots' rules, the costs or the parts of the system change.
 - The stories up to 25 December 2026 are in `paperbot/posts`; they were written before the blog existed. A file there also replaces
   the automatic story of its day, for example when the log is rewritten later.
-  `<date>-<words>.md` is an extra story next to the one of that day.
+  `<date>-<words>.md` is an extra story next to the one of that day. It goes online at once; `nr` sets the order within a day, and a changed
+  `updated` replaces the stored story.

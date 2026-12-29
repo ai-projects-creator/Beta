@@ -32,6 +32,7 @@ TZ, NY = ZoneInfo("CET"), ZoneInfo("America/New_York")
 MODEL = os.environ.get("BLOG_MODEL") or "claude-sonnet-5-6"
 FIRST = Path(__file__).parent / "posts"   # the first posts, written before the blog existed
 GUIDES = Path(__file__).parent / "guides" # the introduction, pinned at the top of the front page
+MONTHS = Path(__file__).parent / "months" # the story line of a month, for its page; the numbers come from the sheet
 PINNED = Path(__file__).parents[1] / "pinned"
 PER_RUN = 2                               # posts written with Claude in one run, so that a run stays short
 MAX_RUNS = 6                              # after this many failed runs the plain post is used
@@ -70,6 +71,8 @@ RULES = """- Nothing personal: no names of people behind the project, no employe
 - Nothing that reads as investment advice to the reader, and no hint that a stock is worth buying, selling or watching. Notes
   about how the robots should behave are fine.
 - No promise or suggestion about future results. It must stay clear that this is paper money.
+- Whether the robots can earn the right to trade the project's own real money one day is an open question. Never invite readers to
+  invest, to copy trades or to give money, and never suggest that a profit is likely.
 - Nothing defamatory or unproven about a real company or person, beyond what a cited headline says.
 - No other party's slogans, lyrics or longer quotes, and no trademark used as a figure of speech."""
 
@@ -93,6 +96,10 @@ What makes it worth sharing
 
 Rules
 - Use only facts from <log> and <facts>. If they differ, <facts> are right. Invent no trades, numbers, causes or features.
+- The running question of the blog: will the robots ever earn the right to trade real money? Wherever the post says that it is paper
+  money, say in the same sentence that this is for now, until the AI proves itself (use "until" and a form of "prove"). Do it once or
+  twice in every post, worded freshly and tied to what the day showed: a step towards that proof, or a step back.
+- The posts are not turned into a video every day, so never promise one.
 - Write numbers as digits, exactly as given or rounded to a whole number, never both. Calculate nothing new.
 - Don't explain a term from the log that the post itself doesn't use.
 {RULES}
@@ -235,6 +242,9 @@ def problems(d: Draft, text: str, f: dict) -> list[str]:
                             ("summary", d.summary, 40, 165)):
         if not lo <= len(x) <= hi:
             out.append(f"{name} has {len(x)} characters; keep it between {lo} and {hi}")
+    story = " ".join(words(d))
+    if re.search(r"paper (money|dollars|account)", story, re.I) and not re.search(r"\buntil\b[^.!?]{0,80}\bpro(ve|ven|of)", story, re.I):
+        out.append("say that it is paper money for now, until the AI proves itself (in your own words, with until and prove)")
     if len(d.short) != 3:
         out.append("short needs exactly 3 sentences")
     if not 2 <= len(d.sections) <= 6:
@@ -417,6 +427,18 @@ def add_months(raw: dict, today: date):
         m = end + timedelta(days=1)
 
 
+def month_story(month: str) -> dict | None:
+    """The story line of a month (YYYY-MM), if somebody wrote one."""
+    s = stories(MONTHS).get(month)
+    if not s:
+        return None
+    s = {**s, "sections": [{"heading": "", "blocks": blocks(s["opening"])}] + [{"heading": x["heading"], "blocks": blocks(x["text"])} for x in s["sections"]]}
+    if unsafe(s):
+        log.warning("the story of %s is not published", month)
+        return None
+    return s
+
+
 def _tell(text: str):
     from . import telegram
     try:
@@ -475,7 +497,7 @@ def publish(client=None):
     posts = stored()
     if posts:
         add_months(raw, datetime.now(TZ).date())
-        months = [json.loads(p.read_text()) for p in sorted((SITE / "data").glob("month-*.json"))]
+        months = [{**json.loads(p.read_text()), "story": month_story(p.stem[6:])} for p in sorted((SITE / "data").glob("month-*.json"))]
         site.draw(posts, notes.get("videos", {}), datetime.now(TZ).date(), guides(), months)
     log.info("%d posts online", len(posts))
 
