@@ -16,7 +16,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from . import board, instagram, market, sheet, sound, story, telegram, voice
+from . import board, instagram, market, sheet, sound, story, telegram, tiktok, voice
 from .net import ApiError
 from .state import SITE, State
 
@@ -214,6 +214,10 @@ def post():
         last = max((v.get("posted_at", 0) for v in st.videos.values()), default=0)
         if ready and time.time() - last >= GAP_MINUTES * 60:
             _publish(st, ready[0][1], st.videos[ready[0][1]])
+        try:
+            tiktok.run(st)
+        except Exception as ex:  # TikTok must never get in the way of Instagram
+            log.warning("TikTok: %s", type(ex).__name__)
         _tidy(st)
     finally:
         st.save()
@@ -283,7 +287,7 @@ def online(url: str) -> bool:
 
 def _tidy(st: State):
     for vid, v in list(st.videos.items()):
-        if v["status"] == "posted" and v.get("file"):  # Instagram has its own copy by now
+        if v["status"] == "posted" and v.get("file") and not tiktok.wanted(st, v):  # Instagram has its own copy by now
             (SITE / v.pop("file")).unlink(missing_ok=True)
         if time.time() - v["made"] > KEEP_DAYS * 86400:
             if v["status"] == "waiting":
@@ -315,10 +319,14 @@ def check() -> bool:
     def names_ok():
         n = len([w for w in os.environ["BANNED_WORDS"].split(",") if w.strip()])
         return f"{n} blocked names"
+    def tiktok_ok():
+        tiktok.channel()
+        return "account found"
     good = True
+    extra = [("TikTok (Buffer)", "BUFFER_API_KEY", tiktok_ok)] if os.environ.get("BUFFER_API_KEY", "").strip() else []
     for name, key, fn in (("Sheet", "SHEET_ID", sheet_ok), ("Blocked names", "BANNED_WORDS", names_ok),
                           ("Claude", "ANTHROPIC_API_KEY", claude_ok), ("Telegram", "TELEGRAM_BOT_TOKEN", telegram_ok),
-                          ("Instagram", "INSTAGRAM_TOKEN", instagram_ok)):
+                          ("Instagram", "INSTAGRAM_TOKEN", instagram_ok), *extra):
         if not os.environ.get(key, "").strip():
             good, line = False, f"MISSING  {name}: the secret {key} is not set"
         else:

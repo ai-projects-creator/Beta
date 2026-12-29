@@ -1,0 +1,181 @@
+"""Posts finished videos to TikTok through Buffer's API, always with TikTok's own AI label.
+Does nothing without the secret BUFFER_API_KEY. Only videos made after the key was first seen are sent, never older ones.
+What happened is kept per video in state.json under "tiktok", apart from the Instagram status, which is never touched."""
+from __future__ import annotations
+
+import base64
+import logging
+import os
+import re
+import time
+from pathlib import Path
+
+from . import telegram
+from .net import ApiError, call
+from .state import SITE, State
+
+log = logging.getLogger("paperbot")
+API, UPLOADS = "https://api.buffer.com", "https://uploads.buffer.com/uploads"
+TRIES = 4
+DONE = ("posted", "failed", "skipped")
+
+
+def on() -> bool:
+    return bool(os.environ.get("BUFFER_API_KEY", "").strip()) and os.environ.get("TIKTOK", "").strip().lower() != "false"
+
+
+def _auth() -> dict:
+    return {"Authorization": f"Bearer {os.environ['BUFFER_API_KEY'].strip()}"}
+
+
+def ask(what: str, query: str, **variables) -> dict:
+    d = call(what, "POST", API, headers=_auth(), json={"query": query, "variables": variables})
+    if d.get("errors") or not d.get("data"):  # GraphQL reports problems with status 200
+        raise ApiError(what, None, str((d.get("errors") or [{}])[0].get("message", "empty answer"))[:200])
+    return d["data"]
+
+
+def _plain(name: str | None) -> str:
+    return re.sub(r"[^a-z0-9]", "", (name or "").lower())
+
+
+def channel() -> tuple[str, str]:
+    """(organization, channel) of the one TikTok account to post to. The name must match, so nothing lands on another account."""
+    want = _plain(os.environ.get("TIKTOK_HANDLE") or os.environ.get("HANDLE") or "projectbetaaitrading")
+    found, names = [], []
+    for org in ask("Buffer account", "query { account { organizations { id } } }")["account"]["organizations"]:
+        q = "query($o: OrganizationId!) { channels(input: {organizationId: $o}) { id name displayName service isDisconnected isLocked } }"
+        for c in ask("Buffer channels", q, o=org["id"])["channels"]:
+            if c["service"] != "tiktok":
+                continue
+            names.append(c["name"])
+            if want in (_plain(c["name"]), _plain(c.get("displayName"))):
+                if c["isDisconnected"] or c["isLocked"]:
+                    raise ApiError("Buffer channels", None, "TikTok has to be connected again in Buffer")
+                found.append((org["id"], c["id"]))
+    if len(found) != 1:
+        raise ApiError("Buffer channels", None, f"found the TikTok accounts {names}, expected {want}")
+    return found[0]
+
+
+def upload(org: str, path: Path) -> str:
+    b64 = lambda s: base64.b64encode(s.encode()).decode()
+    data = path.read_bytes()
+    return call("Buffer upload", "POST", UPLOADS, timeout=300, data=data, headers=_auth() | {
+        "Tus-Resumable": "1.0.0", "Content-Type": "application/offset+octet-stream", "Upload-Length": str(len(data)),
+        "Upload-Metadata": f"filename {b64(path.name)},organizationId {b64(org)}"})["id"]
+
+
+def create(chan: str, asset: str, text: str, cover_ms: int) -> str:
+    q = """mutation($i: CreatePostInput!) { createPost(input: $i) {
+             ... on PostActionSuccess { post { id } } ... on MutationError { message } } }"""
+    r = ask("Buffer post", q, i={
+        "channelId": chan, "text": text, "schedulingType": "automatic", "mode": "shareNow", "needsApproval": False,
+        "assets": [{"video": {"id": asset, "metadata": {"thumbnailOffset": cover_ms}}}],
+        "metadata": {"tiktok": {"isAiGenerated": True}}})["createPost"]
+    if not r.get("post"):
+        raise Refused("Buffer post", None, str(r.get("message") or "refused")[:200])
+    return r["post"]["id"]
+
+
+class Refused(ApiError):
+    """Buffer clearly said no, so nothing was posted and trying again is safe."""
+
+
+def look(post: str) -> dict:
+    q = """query($p: PostId!) { post(input: {id: $p}) { status externalLink error { message }
+             metadata { ... on TiktokPostMetadata { isAiGenerated } } } }"""
+    return ask("Buffer status", q, p=post)["post"]
+
+
+def caption(text: str) -> str:
+    """The Instagram description without "link in bio": TikTok gets the blog's plain address instead."""
+    parts = [p for p in text.split("\n\n") if "on our blog: " not in p]
+    page = os.environ.get("PAGES_URL", "").rstrip("/").removeprefix("https://")
+    return "\n\n".join(parts[:1] + ([f"Blog: {page}/"] if page else []) + parts[1:])[:2200]
+
+
+def wanted(st: State, v: dict) -> bool:
+    """Does TikTok still need this video's file?"""
+    t = v.get("tiktok", {})
+    return on() and v["made"] >= st.d.get("tiktok_since", float("inf")) and not t.get("asset") and t.get("status") not in DONE
+
+
+def run(st: State):
+    """One step per run: ask how the posts under way are doing, then send the oldest video that is waiting."""
+    if not on():
+        return
+    st.d.setdefault("tiktok_since", time.time())
+    for vid, v in st.videos.items():
+        if v.get("tiktok", {}).get("status") == "sending":
+            _follow_up(vid, v["tiktok"])
+    ready = sorted((v["made"], vid) for vid, v in st.videos.items() if v["status"] in ("posted", "failed")
+                   and v["made"] >= st.d["tiktok_since"] and v.get("tiktok", {}).get("status") not in (*DONE, "sending"))
+    if ready:
+        _send(st, ready[0][1], st.videos[ready[0][1]])
+
+
+def _send(st: State, vid: str, v: dict):
+    t = v.setdefault("tiktok", {"status": "waiting"})
+    path = SITE / v["file"] if v.get("file") else None
+    if not t.get("asset") and not (path and path.exists()):
+        t["status"] = "skipped"
+        return
+    try:
+        org, chan = channel()
+        if not t.get("asset"):
+            t["asset"] = upload(org, path)
+            st.save()
+    except ApiError as ex:
+        return _again(vid, t, ex)
+    t.update(status="sending", at=time.time())  # written first: if the answer gets lost, it must not be posted twice
+    st.save()
+    try:
+        t["post"] = create(chan, t["asset"], caption(v["caption"]), v.get("cover", 0))
+    except Refused as ex:
+        t["status"] = "waiting"
+        _again(vid, t, ex)
+    except ApiError as ex:
+        if ex.status in (400, 401, 403, 429):
+            t["status"] = "waiting"
+            return _again(vid, t, ex)
+        t["status"] = "failed"
+        _say(f"I can't tell whether the video for {vid} reached TikTok ({ex}). I won't try again, to avoid posting it twice.")
+
+
+def _again(vid: str, t: dict, ex: ApiError):
+    t["tries"] = t.get("tries", 0) + 1
+    log.warning("%s", ex)
+    if t["tries"] >= TRIES:
+        t["status"] = "failed"
+        hint = " The Buffer key has expired or was withdrawn: create a new one and update the BUFFER_API_KEY secret." if ex.status in (401, 403) else ""
+        _say(f"Could not post the video for {vid} to TikTok: {ex}{hint}")
+
+
+def _follow_up(vid: str, t: dict):
+    if not t.get("post"):  # the run stopped halfway
+        t["status"] = "failed"
+        return _say(f"I can't tell whether the video for {vid} reached TikTok. I won't try again, to avoid posting it twice.")
+    try:
+        p = look(t["post"])
+    except ApiError as ex:
+        log.warning("%s", ex)
+        p = {}
+    if p.get("status") == "sent":
+        t.update(status="posted", link=p.get("externalLink") or "")
+        label = (p.get("metadata") or {}).get("isAiGenerated")
+        _say(f"Posted the video for {vid} on TikTok. {t['link']}".strip()
+             + ("" if label else "\n\u26a0\ufe0f I could not confirm the AI label. Please check the post."))
+    elif p.get("status") == "error":
+        t["status"] = "failed"
+        _say(f"TikTok did not take the video for {vid}: {(p.get('error') or {}).get('message', 'no reason given')[:200]}")
+    elif time.time() - t["at"] > 86400:
+        t["status"] = "failed"
+        _say(f"The video for {vid} has been stuck on its way to TikTok for a day. Buffer shows what happened.")
+
+
+def _say(text: str):
+    try:
+        telegram.say(text)
+    except ApiError as ex:
+        log.warning("%s", ex)

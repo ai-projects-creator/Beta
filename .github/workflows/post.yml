@@ -20,6 +20,9 @@ jobs:
       INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
       HANDLE: ${{ vars.HANDLE || '@projectbetaaitrading' }}
       AUTO_POST: ${{ vars.AUTO_POST }}
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+      TIKTOK: ${{ vars.TIKTOK }}
+      TIKTOK_HANDLE: ${{ vars.TIKTOK_HANDLE }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
