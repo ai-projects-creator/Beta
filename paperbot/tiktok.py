@@ -9,17 +9,19 @@ import logging
 import os
 import re
 import time
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from . import telegram
 from .net import ApiError, call
-from .sheet import DAY_NOTES
 from .state import SITE, State
 
 log = logging.getLogger("paperbot")
 API, UPLOADS = "https://api.buffer.com", "https://uploads.buffer.com/uploads"
 TRIES = 4
 GAP_MINUTES = 40
+ONE_A_DAY_SINCE = "2026-12-30"
 DONE = ("posted", "failed", "skipped")
 
 
@@ -92,9 +94,9 @@ def look(post: str) -> dict:
 
 
 def picked(vid: str) -> bool:
-    """TikTok gets the videos that make sense to a stranger: trade of the day, big story, what we changed, extra updates,
-    and a daily recap only when that day has a special story. No plain recaps, weekly or monthly overviews."""
-    return vid.startswith("update-") or vid.endswith(("-trade", "-story", "-changes")) or vid in DAY_NOTES
+    """TikTok gets every video except the plain recap of a day (an id that is only a date) and the monthly overview."""
+    return not vid.startswith("month-") and not re.fullmatch(r"\d{4}-\d\d-\d\d", vid)
+
 
 
 ABOUT = ("AI trading bot experiment: 3 AI robots trade US stocks on breaking news, with paper money only. "
@@ -120,8 +122,13 @@ def wanted(st: State, vid: str, v: dict) -> bool:
             and not t.get("asset") and t.get("status") not in DONE)
 
 
+def _day(t: float) -> str:
+    return datetime.fromtimestamp(t, ZoneInfo("CET")).date().isoformat()
+
+
 def run(st: State):
-    """One step per run: ask how the posts under way are doing, then send the next video, at least GAP_MINUTES after the last.
+    """One step per run: ask how the posts under way are doing, then send the next video, at least GAP_MINUTES after the last
+    and at most one a day; a second one waits for the next day.
     New videos go first. "tiktok_extra" in state.json holds hand-picked videos for TikTok only, with a caption of their own."""
     if not on():
         return
@@ -132,7 +139,8 @@ def run(st: State):
             _follow_up(vid, v["tiktok"])
         if vid in extra and v.get("file") and (v.get("tiktok", {}).get("asset") or v.get("tiktok", {}).get("status") in DONE):
             (SITE / v.pop("file")).unlink(missing_ok=True)
-    if time.time() - max((v.get("tiktok", {}).get("at", 0) for _, v in everything), default=0) < GAP_MINUTES * 60:
+    last = max((v.get("tiktok", {}).get("at", 0) for _, v in everything), default=0)
+    if time.time() - last < GAP_MINUTES * 60 or (_day(last) == _day(time.time()) >= ONE_A_DAY_SINCE):
         return
     waiting = lambda v: v.get("tiktok", {}).get("status") not in (*DONE, "sending")
     ready = sorted((v["made"], vid) for vid, v in st.videos.items() if v["status"] in ("posted", "failed") and picked(vid)
