@@ -36,6 +36,8 @@ def _recap(facts: dict, s: Script) -> list[dict]:
     tot = facts["today"]
     sc: list[dict] = [{"type": "hook", "lines": s.hook_lines, "sign": s.hook_sign, "stamps": s.hook_stamps[:3],
                        "mood": s.hook_mood}]
+    sc += [{"type": "w_change", "lines": [m.problem, m.what, m.why], "sign": m.sign, "title": m.title.upper(), "color": ["#e58a2d", "#0f7c86"][i % 2],
+            "stamps": [["PROBLEM", ""], ["THE CHOICE", ""]][i % 2], "hits": [[0, .4, .6], [1, .45, .7]]} for i, m in enumerate(s.moments)]
     sc.append({"type": "funnel", "lines": s.funnel_lines, "read": s.headlines_read,
                "tickers": [t["ticker"] for t in facts["show"]], "count": tot["trades"]})
     if not facts["show"]:

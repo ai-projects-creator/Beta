@@ -1,0 +1,13 @@
+{
+ "2026-12-29": [
+  "This is the main story of the day, more important than the trades. Tell it as a small drama about honesty. Never name the news company or the data company: say 'a big financial news site' or 'our news supplier'.",
+  "During the trading day the bot raised an alarm by itself: headlines from its busiest news source had gone silent. The other sources kept working.",
+  "A restart did not help. The supplier's own archive had stopped too, so the bot was not the cause. The news site itself was still publishing. Why the supplier went silent is not confirmed.",
+  "We tried to read the news site's own feeds directly. 2 of them refused our bot with error 403, which means: no bots allowed.",
+  "Then the AI that helps build the robots suggested a trick: pretend to be a person using a normal web browser. A test, run once, showed that the disguise would get in at some addresses.",
+  "We dropped the trick and never switched the robots to it. A refusal is the owner saying no, a disguise is fragile, and it is the wrong thing to do. Our rule now: respect a site's refusal and never disguise the bot.",
+  "Then we asked again under the bot's own honest name. The site's main feed said yes. The bot now reads it every minute.",
+  "So the source now reaches the robots by 3 routes instead of 1, and the main stream reconnects by itself when it goes silent for 15 minutes.",
+  "Not known, so never claim it: that anything here complies with or breaks the site's terms. Never say that we did not try the disguise: the test did run once."
+ ]
+}

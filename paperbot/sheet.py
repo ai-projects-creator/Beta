@@ -15,6 +15,8 @@ from . import market
 
 # Changes made on days without a blog post, by date. The blogs cover the rest.
 CHANGES = json.loads((Path(__file__).parent / "changes.json").read_text())
+# Something special that happened on a day and belongs in its daily video, by date: facts in plain sentences.
+DAY_NOTES = json.loads((Path(__file__).parent / "day_notes.json").read_text())
 NAMES = {"A": "Sniper", "B": "Drift rider", "C": "Hunter"}
 ROBOTS = {"Sniper": "version A, the picky one: trades only on the strongest signals",
           "Drift rider": "version B, the patient one: can hold a trade for days",
@@ -125,7 +127,7 @@ def daily_facts(raw: dict, day: str) -> dict | None:
     done = closed_trades(raw)
     today = [t for t in done if t["exited"][:10] == day]
     return {"kind": "daily", "id": day, "date": day, "day_number": market.day_number(d), "robots": ROBOTS, "number_of_robots": 3, "weekday": d.strftime("%A"),
-            "next_session": "the next session", "blog": blog,
+            "next_session": "the next session", "blog": blog, **({"story_of_the_day": DAY_NOTES[day]} if day in DAY_NOTES else {}),
             "today": _snap(_totals(today), blog), "trades": today, "show": pick(today),
             "since_start": _snap(_totals([t for t in done if t["exited"][:10] <= day]), blog), "equity": pots_at(done, day)}
 
@@ -135,6 +137,7 @@ def trade_facts(raw: dict, day: str) -> dict | None:
     f = daily_facts(raw, day)
     if not f or not f["trades"]:
         return None
+    f.pop("story_of_the_day", None)  # that one belongs to the daily video
     return {**f, "kind": "trade", "id": f"{day}-trade"}
 
 

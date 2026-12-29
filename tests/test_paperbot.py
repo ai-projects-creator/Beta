@@ -560,3 +560,19 @@ def test_sunday_video_gets_every_change_of_its_week(monkeypatch):
     f = sheet.changes_facts({}, "2027-01-03")
     assert [c["date"] for c in f["changes"]] == ["2026-12-28", "2027-01-02"]
     assert f["project_changes"] == [{"date": "2026-12-27", "area": "social", "text": "Big story."}]
+
+
+def test_story_of_the_day_leads_the_daily_video_and_nothing_else(monkeypatch):
+    day = "2026-12-23"
+    monkeypatch.setattr(sheet, "DAY_NOTES", {day: ["The feed went silent."]})
+    raw = {"blog": [{"Date": day, "Daily Blog": "Quiet."}], "trades": [], "equity": []}
+    f = sheet.daily_facts(raw, day)
+    s = story.template({k: v for k, v in f.items() if k != "story_of_the_day"})
+    assert "moments needs 2 to 2 entries" in story.problems(s, f)
+    m = story.Moment(title="Silence", problem="The news stopped.", sign=["NO NEWS"], what="We asked again.", why="It said yes.")
+    s = s.model_copy(update={"moments": [m, m]})
+    assert not [x for x in story.problems(s, f) if "moment" in x] and "The news stopped." in story.spoken_lines(s)
+    assert [x["type"] for x in board.build(f, s)["scenes"]][:4] == ["hook", "w_change", "w_change", "funnel"]
+    with pytest.raises(RuntimeError):  # better late than without the story
+        monkeypatch.setattr(story, "ask_claude", lambda *a: None)
+        story.write(f)

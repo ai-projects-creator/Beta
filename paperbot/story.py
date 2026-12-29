@@ -64,7 +64,11 @@ the same id: line 1 says what the robot bought (or bet against, if side is "shor
 If facts.show is empty, leave `trades` empty and use `quiet_lines` (1 or 2 lines about doing nothing).
 funnel_lines: how much news it read and how few became trades; the last one must make clear it is paper money.
 headlines_read: the total number of headlines exactly as a number that appears in the blog text, or null if the blog
-gives no total. total_line: the day's result. lesson_lines: 2 to 4 lines with the honest lesson. """
+gives no total. total_line: the day's result. lesson_lines: 2 to 4 lines with the honest lesson.
+moments: an empty list, unless facts has story_of_the_day. Then that story leads the video and follows its instructions: the hook
+raises it, exactly 2 moments tell it in order (title: painted, at most 14 characters. problem: what went wrong or which choice came
+up. sign: 1 or 2 painted rows naming the turn. what: what was done. why: why, or what came of it), the lesson is about it, and the
+rest gets at most 1 line per part (1 funnel line, 1 quiet line). The whole script may then have 110 to 145 spoken words. """
 
 WEEKLY = """Write the Saturday weekly video. It tells people who only watch on Saturdays what the experiment achieved.
 Changes to the system get their own video, so leave them out. This replaces the usual length: 90 to 125 spoken words.
@@ -166,7 +170,16 @@ class TradeStory(BaseModel):
     lines: list[str]
 
 
+class Moment(BaseModel):
+    title: str            # painted above the scene, at most 14 characters
+    problem: str
+    sign: list[str]
+    what: str
+    why: str
+
+
 class Script(BaseModel):
+    moments: list[Moment]
     hook_lines: list[str]
     hook_sign: list[str]
     hook_stamps: list[str]
@@ -317,7 +330,7 @@ def spoken_lines(s: AnyScript) -> list[str]:
     if isinstance(s, TradeOfDay):
         return (s.hook_lines + s.news_lines + s.thought_lines + [s.action_line, s.outcome_line] + s.lesson_lines
                 + [s.result_line])
-    return (s.hook_lines + s.funnel_lines + s.quiet_lines + [x for t in s.trades for x in t.lines]
+    return (s.hook_lines + [x for m in s.moments for x in (m.problem, m.what, m.why)] + s.funnel_lines + s.quiet_lines + [x for t in s.trades for x in t.lines]
             + [s.total_line] + [x.say for x in s.lesson_lines])
 
 
@@ -496,8 +509,8 @@ def problems(s: AnyScript, facts: dict) -> list[str]:
     if isinstance(s, BigStory):
         return _story_problems(s, facts)
     lines = spoken_lines(s)
-    painted = s.hook_sign + s.hook_stamps + s.lesson_sign + [x for t in s.trades for x in (t.clipping_top, t.clipping_bottom)]
-    out = _wording(lines, painted, s.hook_sign + s.lesson_sign, [s.caption] + ([s.headlines_read] if s.headlines_read else []),
+    painted = s.hook_sign + s.hook_stamps + s.lesson_sign + [x for m in s.moments for x in [m.title, *m.sign]] + [x for t in s.trades for x in (t.clipping_top, t.clipping_bottom)]
+    out = _wording(lines, painted, s.hook_sign + s.lesson_sign + [x for m in s.moments for x in m.sign], [s.caption] + ([s.headlines_read] if s.headlines_read else []),
                    s.hashtags, facts)
     if s.headlines_read and not numbers(s.headlines_read):
         out.append("headlines_read must be a number or null")
@@ -510,8 +523,10 @@ def problems(s: AnyScript, facts: dict) -> list[str]:
     out += _sizes(("hook_lines", s.hook_lines, 1, 2), ("funnel_lines", s.funnel_lines, 1, 2), ("lesson_lines", s.lesson_lines, 2, 4),
                   ("hook_sign", s.hook_sign, 1, 2), ("lesson_sign", s.lesson_sign, 1, 2))
     n = sum(len(x.split()) for x in lines)
-    if not 50 <= n <= 130:
-        out.append(f"the script has {n} words; aim for 75 to 100")
+    told = "story_of_the_day" in facts
+    out += _sizes(("moments", s.moments, 2 * told, 2 * told), *((f"the sign of moment {i + 1}", m.sign, 1, 2) for i, m in enumerate(s.moments)))
+    if not 50 <= n <= (165 if told else 130):
+        out.append(f"the script has {n} words; aim for {'110 to 145' if told else '75 to 100'}")
     return out
 
 
@@ -694,6 +709,7 @@ def template(facts: dict) -> AnyScript:
                        f"and it is {'up' if since['pnl'] > 0 else 'down'} ${abs(since['pnl']):.2f}.", visual="running_total"),
               Line(say="That is a small sample, so nothing is proven yet.", visual="sign")]
     return Script(
+        moments=[],
         hook_lines=hook, hook_sign=sign, hook_stamps=[], hook_mood=mood, headlines_read=None,
         funnel_lines=["It reads headlines around the clock and skips almost all of them.",
                       "It uses paper money, so nothing real is at stake."],
@@ -710,7 +726,7 @@ def write(facts: dict, client=None, earlier: list[str] | None = None, opening: s
         s = ask_claude(facts, client, earlier, opening)
     except Exception as ex:  # an outage must never stop the series
         log.warning("Claude unavailable: %s", hide(ex))
-    if not s and facts["kind"] in ("changes", "story"):  # these live off free text, so there is no plain version
+    if not s and (facts["kind"] in ("changes", "story") or "story_of_the_day" in facts):  # these live off free text, so there is no plain version
         raise RuntimeError("the script could not be written")
     return (s, True) if s else (template(facts), False)
 

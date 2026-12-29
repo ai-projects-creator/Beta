@@ -270,14 +270,14 @@ SC.w_robots=(t,q)=>{const mx=Math.max(5,...q.traders.map(v=>Math.abs(v.pnl)));le
 SC.w_change=(t,q)=>{const a=q.start,b=mark(q,1),c=mark(q,2),n=q.sign.length;
  tag(q.title,540,365,62,BIG,INK,'#fff',-.02,bounce(t,a));
  if(t<b){const k=Math.sin(t*9)*.03;at(540,640,k,1,()=>{rect(-300,-150,600,300,BOXD);g.strokeStyle=INK;g.lineWidth=12;g.lineJoin='round';g.beginPath();[[-40,-150],[25,-80],[-50,-20],[45,50],[-15,150]].forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.stroke()});
-  tag('PROBLEM',540,640,120,BIG,'#d8321f','#fff',-.07,slam(t,a+.25));for(let i=0;i<3;i++){const p=((t*.6+i/3)%1);disc(400+i*140+Math.sin(t*2+i)*16,470-p*70,(1-p)*34+8,'rgba(28,26,23,.35)',{sh:0})}
+  tag(q.stamps?.[0]??'PROBLEM',540,640,q.stamps?fit(q.stamps[0],120,BIG,800):120,BIG,'#d8321f','#fff',-.07,slam(t,a+.25));for(let i=0;i<3;i++){const p=((t*.6+i/3)%1);disc(400+i*140+Math.sin(t*2+i)*16,470-p*70,(1-p)*34+8,'rgba(28,26,23,.35)',{sh:0})}
   robot(540,1130,.74,{look:[0,-1],mouth:-.7,brow:.3,aL:2.3,aR:-2.3,blink:t%2.3<.1});return}
  at(540,640,.012,back(P(t,b,.35)),()=>{rect(-440,-175,880,350,PAPER);[[-400,-135],[400,-135],[-400,135],[400,135]].forEach(z=>disc(z[0],z[1],16,'#8b857a',{sh:2}))});
  if(t>b+.3)q.sign.forEach((r,i)=>{const z=fit(r,118,BIG,780,0);at(540,640+(i-(n-1)/2)*135,-.02,slam(t,b+.3+i*.15),()=>txt(r,0,0,z,BIG,INK))});
  const w=Math.sin(t*11)*.3,h=t<c,r=-2.35+w;
  if(h)at(420+135*.74,1130+60*.74,r,.74,()=>{rect(-15,190,30,190,'#8a5a12');rect(-80,350,160,80,'#4a453d')});
  robot(420,1130,.74,{look:h?[.5,-1]:[0,0],mouth:h?.3:.8,aR:h?r:-.35,aL:.35,blink:t%2.3<.1});
- if(!h)tag('WHY?',800,985,100,BIG,'#ffd23f',INK,.06,slam(t,c))};
+ if(!h&&(q.stamps?.[1]??1))tag('WHY?',800,985,100,BIG,'#ffd23f',INK,.06,slam(t,c))};
 SC.w_next=(t,q)=>{const a=q.start;tag(q.title,540,390,80,BIG,INK,'#fff',-.03,bounce(t,a));if(t>a+.6)sign2(q.sign,560,t,a+.6);
  robot(450,1120,.78,{look:[.9,-.6],mouth:.7,aL:.35,aR:-2.0+Math.sin(t*1.6)*.05,blink:false});
  at(585,1010,-.42+Math.sin(t*1.6)*.05,1,()=>{rect(-60,-34,200,68,'#4a453d');rect(130,-46,170,92,INK);rect(290,-54,34,108,'#ffd23f')})};
