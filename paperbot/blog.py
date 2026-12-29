@@ -74,8 +74,11 @@ RULES = """- Nothing personal: no names of people behind the project, no employe
 - No other party's slogans, lyrics or longer quotes, and no trademark used as a figure of speech."""
 
 EDITOR = f"""You are the AI that writes the public blog of Project Beta: an experiment in which three robots trade US stocks on
-breaking news with PAPER money. Sniper is picky, Drift rider is patient, Hunter takes risks and may buy on the AI's hunch even
-when the AI's verdict is "no trade". All three may also short: bet on a falling price with borrowed shares, never with borrowed
+breaking news with PAPER money. Up to 29 December 2026 they were Sniper (picky), Drift rider (patient) and Hunter (took risks, could buy
+on the AI's hunch even when its verdict was "no trade"). From 30 December all three have new rules and hold a trade for days, 4 weeks at
+most: Middleweight (medium-sized companies, <facts> may call it Sniper for a while), Lightweight (small companies, the same rules, in <facts>
+maybe still Drift rider) and Hunter (about 110 hand-picked companies, bigger positions). Use the new names for days from 30 December on.
+All three may also short: bet on a falling price with borrowed shares, never with borrowed
 money. A trade whose side is "short" wins when the price falls. <log> is the technical log of one day, <facts> has the trades. Turn them into a story
 that a curious person who knows nothing about trading reads to the end and sends to a friend.
 
@@ -320,7 +323,7 @@ def prepare(text: str, f: dict, latest: list[dict], client=None) -> dict | None:
 # --- publishing
 
 def stored() -> list[dict]:
-    return sorted((json.loads(p.read_text()) for p in (SITE / "data").glob("2*.json")), key=site.address)
+    return sorted((json.loads(p.read_text()) for p in (SITE / "data").glob("2*.json")), key=lambda p: (p["date"], p.get("nr", 0), site.address(p)))
 
 
 def guides() -> list[dict]:
@@ -354,11 +357,11 @@ def _keep(post: dict):
 
 def add_posts(raw: dict, notes: dict, client=None):
     first, written = first_posts(), 0
-    have = {site.address(p) for p in stored() if site.address(p) not in first or p["title"] == first[site.address(p)]["title"]}   # a file replaces the stored story
+    have = {site.address(p) for p in stored() if site.address(p) not in first or all(p.get(x) == first[site.address(p)].get(x) for x in ("title", "updated"))}   # a file replaces the stored story
     logs = {r["Date"]: r["Daily Blog"] for r in raw["blog"]}
     for k, s in first.items():   # stories next to the one of the day: the file name goes on after the date
         if len(k) > 10 and k not in have and k[:10] <= datetime.now(TZ).date().isoformat():   # it need not wait for the log of that day
-            post = {**build(s, facts(raw, k[:10], logs.get(k[:10], "")), "first"), "key": k, **{x: s[x] for x in ("label", "video", "written", "sources") if x in s}}
+            post = {**build(s, facts(raw, k[:10], logs.get(k[:10], "")), "first"), "key": k, **{x: s[x] for x in ("label", "video", "written", "sources", "nr", "updated") if x in s}}
             post["sections"] = [x for x in post["sections"] if x["heading"] != "The numbers"]   # they are in the story of the day
             if unsafe(post):
                 log.warning("%s is not published", k)
@@ -375,7 +378,7 @@ def add_posts(raw: dict, notes: dict, client=None):
             if bad:
                 log.warning("%s is not published: %s", day, "; ".join(bad))
                 continue
-            _keep({**post, "written": s.get("written", "2026-12-26")})
+            _keep({**post, "written": s.get("written", "2026-12-26"), **({"updated": s["updated"]} if "updated" in s else {})})
             continue
         if written >= PER_RUN:
             break
@@ -432,7 +435,7 @@ def add_videos(notes: dict, listing=None):
     posted = {vid: v for vid, v in State().videos.items() if v["status"] == "posted" and v.get("caption") and vid not in links}
     # the videos pinned on Instagram were made by hand: they are known by the first line of their text
     pinned = {g["video"]: growth._squash(json.loads((PINNED / f"{g['video']}.json").read_text())["caption"].split("\n")[0])
-              for g in guides() if g["video"] not in links}
+              for g in guides() if g["video"] not in links and (PINNED / f"{g['video']}.json").exists()}
     if not posted and not pinned:
         return
     try:

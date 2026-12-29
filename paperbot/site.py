@@ -288,7 +288,7 @@ def week_page(monday: date, posts: list[dict], videos: dict):
             + (f'<td class="n">{p["today"]["trades"]}</td><td class="n">{result(p["today"]["pnl"])}</td></tr>' if p["open"] else '<td class="n" colspan="2">Market closed</td></tr>')
             for p in posts]
     names = [r["robot"] for r in posts[-1]["robots"]]
-    per = [(x, [r["today"] for p in days for r in p["robots"] if r["robot"] == x]) for x in names]
+    per = [(x, [p["robots"][i]["today"] for p in days]) for i, x in enumerate(names)]   # by place: a robot can get a new name during the week
     rr = [f'<tr><th scope="row">{esc(x)}</th><td class="n">{sum(t["trades"] for t in ts)}</td><td class="n">{sum(t["wins"] for t in ts)}</td>'
           f'<td class="n">{result(total if sum(t["trades"] for t in ts) == count else round(sum(t["pnl"] for t in ts), 2))}</td></tr>' for x, ts in per]
     key = f"week-{monday}"
@@ -365,8 +365,9 @@ def front(posts: list[dict], weeks: list[date], guides: list[dict] = (), months:
 def about():
     page("about/index.html", "How it works", "How Project Beta works: three AI robots, paper money, realistic costs, and a blog that an AI writes and publishes by itself.",
          f"""<article class="wrap"><header class="read"><p class="meta"><b>About</b></p><h1>How it works</h1><p class="stand">One question: can an AI that reads the news trade better than chance? We test it in public, with paper money.</p></header>
-<div class="read text"><h2>The robots</h2><p>An AI reads headlines all day. When one touches a stock on a fixed list of US companies, it judges how much it matters. Fixed rules then decide whether to bet on a rise or a fall, how much, and when to get out.</p>
-<ul><li><strong>Sniper</strong> is picky and only acts on the strongest signals.</li><li><strong>Drift rider</strong> is patient and can hold a trade for days.</li><li><strong>Hunter</strong> takes the most risk, and may trade when the AI's own verdict is "no trade".</li></ul>
+<div class="read text"><h2>The robots</h2><p>An AI reads headlines all day. When one touches a stock on the lists of US companies we follow, it judges how much it matters. Fixed rules then decide whether to bet on a rise or a fall, how much, and when to get out.</p>
+<ul><li><strong>Middleweight</strong> trades medium-sized companies, in many small positions.</li><li><strong>Lightweight</strong> does exactly the same with small companies.</li><li><strong>Hunter</strong> trades a hand-picked list of well-known companies, in a few big positions.</li></ul>
+<p>All three hold a trade for days, and for 4 weeks at most. These rules started on 30 December 2026. The stories before that date are about an older team: Sniper, Drift rider and a faster Hunter. <a href="../start/meet-the-robots/">Meet the robots</a> tells you more.</p>
 <h2>The money</h2><p>It is paper money. Nobody buys or sells a real share. Each trade is charged the spread, slippage and commission a real one would pay, so the results here are lower than the broker's own paper account shows.</p>
 <h2>Not financial advice</h2><p>This is a diary of an experiment, not a recommendation. A stock in a story is there because a robot traded it, not because it is a good idea. Results of a few trades in paper money say nothing about the future.</p>
 <h2 id="ai">Who writes this</h2><p>An AI does. After each trading day it turns the robots' log into a story and makes the picture. A program checks the numbers against the trade list, and a second AI check looks for mistakes, private details and anything that sounds like advice. Then the story goes online, without a person approving it. The first stories were written on 26 December 2026 from the logs of those days, and each of them says so.</p>
