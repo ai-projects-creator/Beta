@@ -358,7 +358,7 @@ def add_posts(raw: dict, notes: dict, client=None):
     logs = {r["Date"]: r["Daily Blog"] for r in raw["blog"]}
     for k, s in first.items():   # stories next to the one of the day: the file name goes on after the date
         if len(k) > 10 and k not in have and logs.get(k[:10]):
-            post = {**build(s, facts(raw, k[:10], logs[k[:10]]), "first"), "key": k, **{x: s[x] for x in ("label", "video", "written") if x in s}}
+            post = {**build(s, facts(raw, k[:10], logs[k[:10]]), "first"), "key": k, **{x: s[x] for x in ("label", "video", "written", "sources") if x in s}}
             post["sections"] = [x for x in post["sections"] if x["heading"] != "The numbers"]   # they are in the story of the day
             if unsafe(post):
                 log.warning("%s is not published", k)

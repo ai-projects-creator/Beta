@@ -226,6 +226,12 @@ def _short(p: dict) -> str:
     return f'<div class="short"><h2>The short version</h2><ul>{"".join(f"<li>{rich(x)}</li>" for x in p["short"])}</ul></div>'
 
 
+def _sources(p: dict) -> str:
+    """Where the numbers of others come from. Only stories kept as files have them."""
+    links = "".join(f'<li><a href="{esc(u)}" rel="noopener">{esc(t)}</a></li>' for t, u in p.get("sources", []) if u.startswith("https://"))
+    return f'<div class="text"><h2>Where the numbers come from</h2><ul>{links}</ul></div>' if links else ""
+
+
 def _quote(p: dict) -> str:
     return f'<div class="cutout"><div class="quote"><p>{esc(p["takeaway"])}</p><button data-share="{esc(p["takeaway"])}">Share this story</button></div></div>'
 
@@ -263,7 +269,7 @@ def post_page(p: dict, before: dict | None, after: dict | None, videos: dict, we
 <h1>{esc(p['title'])}</h1><p class="stand">{esc(p['standfirst'])}</p><p class="by">Written by AI. {NOTICE}</p></header>
 <figure class="wide">{_img(p, '../../', False)}<figcaption>Picture made by AI.</figcaption></figure>
 <div class="read">{_short(p)}
-<div class="text">{_text(p, vids)}</div>{_quote(p)}
+<div class="text">{_text(p, vids)}</div>{_quote(p)}{_sources(p)}
 <p>{start}A new story appears after every trading day. <a href="{instagram()}" rel="noopener">Follow Project Beta on Instagram</a> to get it as a short video.</p>
 <p class="note">{late}{week.strip()}</p></div>
 <nav class="read more" aria-label="More posts">{more}</nav></article>"""
