@@ -125,7 +125,7 @@ def test_videos_load_only_on_tap(web):
 def test_first_posts_are_complete(monkeypatch):
     monkeypatch.setenv("BANNED_WORDS", "Secretname")
     posts = blog.first_posts()
-    assert len(posts) == 15
+    assert len(posts) == 16
     for day, s in posts.items():
         p = blog.build(s, {**blog.facts({"trades": []}, day[:10], ""), "trades": []}, "first")
         assert blog.unsafe(p) == [] and len(p["short"]) == 3 and len(p["takeaway"]) <= 125 and len(p["summary"]) <= 165
@@ -196,6 +196,16 @@ def test_an_extra_story_need_not_wait_for_the_log(web, monkeypatch):
     site.draw(posts, {}, date(2026, 12, 26))
     html = (web / "index.html").read_text()
     assert 'class="lead" href="posts/2026-12-24-early/"' in html and "777" not in html   # the score comes from the last daily story
+
+
+def test_extra_stories_keep_their_order_and_follow_their_file(web, monkeypatch):
+    first = {"2026-12-23-a-second": {**draft(title="The second story of the day").model_dump(), "nr": 2}, "2026-12-23-b-first": draft(title="The first story of the day").model_dump()}
+    monkeypatch.setattr(blog, "first_posts", lambda: first)
+    blog.add_posts(raw(), {}, Claude(draft(), blog.Review(problems=[])))
+    assert [site.address(p) for p in blog.stored()] == ["2026-12-23", "2026-12-23-b-first", "2026-12-23-a-second"]
+    first["2026-12-23-b-first"] = {**first["2026-12-23-b-first"], "updated": "later", "opening": "A correction."}
+    blog.add_posts(raw(), {}, Claude(draft(), blog.Review(problems=[])))
+    assert "A correction." in json.dumps(blog.stored()[1])
 
 
 def test_an_extra_story_stands_next_to_the_one_of_the_day(web, monkeypatch):
