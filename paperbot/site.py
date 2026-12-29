@@ -45,6 +45,9 @@ def long(d: date) -> str:
     return f"{d.strftime('%A')} {d.day} {d.strftime('%B %Y')}"
 
 
+MINUS = "\u2212"
+
+
 def money(v: float) -> str:
     return ("+" if v > 0 else "\u2212" if v < 0 else "") + f"${abs(v):,.2f}"
 
@@ -83,6 +86,13 @@ def _table(cls: str, caption: str, head: list[tuple[str, bool]], rows: list[str]
             f"<thead><tr>{th}</tr></thead><tbody>{''.join(rows)}</tbody></table></div>")
 
 
+def _opened(t: dict) -> str:
+    if not t.get("opened"):
+        return f'{t["entered"]} New York time'
+    d = date.fromisoformat(t["opened"])
+    return f'opened on {d.day} {d.strftime("%B")}'
+
+
 def trades(p: dict) -> str:
     rows = []
     for t in p["trades"]:
@@ -91,17 +101,33 @@ def trades(p: dict) -> str:
         end = (f'<td data-l="Held">{held(t["minutes"])}</td><td data-l="Ended by">{esc(t["why"])}</td><td class="n" data-l="Result">{result(t["pnl"])}</td>'
                if t.get("pnl") is not None else '<td data-l="Held">Still open</td><td></td><td class="n"></td>')
         sure = f' The AI was {t["confidence"]:g}% sure.' if t["confidence"] is not None else ""
-        rows.append(f'<tr><td><strong>{esc(t["company"])}</strong><small>{esc(t["robot"])}{", bet on a fall" if t.get("side") == "short" else ""}, {t["entered"]} New York time</small></td>'
+        rows.append(f'<tr><td><strong>{esc(t["company"])}</strong><small>{esc(t["robot"])}{", bet on a fall" if t.get("side") == "short" else ""}, {_opened(t)}</small></td>'
                     f'<td>{head}<small>{esc(sources(t["source"]))}.{sure}</small></td>{end}</tr>')
     return _table("trades", "The trades of the day, in paper money after costs",
                   [("Stock", 0), ("The headline", 0), ("Held", 0), ("Ended by", 0), ("Result", 1)], rows) if rows else ""
 
 
 def robots(p: dict) -> str:
-    rows = [f'<tr><th scope="row">{esc(r["robot"])}</th><td class="n">{r["today"]["trades"]}</td><td class="n">{result(r["today"]["pnl"])}</td>'
+    new = _new_team(p)   # longer names, so one column less on a phone
+    rows = [f'<tr><th scope="row">{esc(r["robot"])}</th>{"" if new else f"""<td class="n">{r["today"]["trades"]}</td>"""}<td class="n">{result(r["today"]["pnl"])}</td>'
             f'<td class="n">{r["since_start"]["trades"]}</td><td class="n">{result(_since(p, r))}</td></tr>' for r in p["robots"]]
-    return _table("", "The robots so far, in paper money after costs",
-                  [("Robot", 0), ("Trades today", 1), ("Result today", 1), ("All trades", 1), ("Result so far", 1)], rows)
+    return _table("", f"The robots since {new}, closed trades in paper money after costs" if new else "The robots so far, in paper money after costs",
+                  [("Robot", 0), *([] if new else [("Trades today", 1)]), ("Result today", 1), ("All trades", 1), ("Result so far", 1)], rows)
+
+
+def still_open(p: dict) -> str:
+    rows = [f'<tr><td><strong>{esc(t["company"])}</strong><small>{esc(t["robot"])}{", bet on a fall" if t["side"] == "short" else ""}</small></td>'
+            f'<td>{(d := date.fromisoformat(t["opened"])).day} {d.strftime("%B")}</td><td class="n">{t["trading_day_number"]}</td><td class="n">{result(t["pnl_so_far"])}</td></tr>' for t in p.get("still_open", [])]
+    return _table("", "Still open, in paper money: not finished, so not a result yet",
+                  [("Stock", 0), ("Since", 0), ("Trading day", 1), ("So far", 1)], rows) if rows else ""
+
+
+def _new_team(p: dict) -> str:
+    """The robots of today are counted from their first day on; the totals of the project go further back."""
+    if not p.get("robots_since"):
+        return ""
+    d = date.fromisoformat(p["robots_since"])
+    return f"{d.day} {d.strftime('%B')}"
 
 
 def _since(p: dict, r: dict) -> float:
@@ -125,7 +151,7 @@ def own(rows: list[list[str]]) -> str:
     return _table("own", "", list(zip(head, n)), [f'<tr><th scope="row">{esc(r[0])}</th>{cells(r)}</tr>' for r in body])
 
 
-TABLES = {"trades": trades, "robots": robots, "funnel": funnel}
+TABLES = {"trades": trades, "open": still_open, "robots": robots, "funnel": funnel}
 
 
 # --- parts of pages
@@ -296,7 +322,19 @@ def steady(days: list[dict]) -> str:
     return f"<h2>Was it steady?</h2><p><strong>{n(up, 'up')}, {n(down, 'down')}</strong> and {n(len(r) - up - down, 'without a result')}, counting the trades that were closed.{fall}</p>"
 
 
-def week_page(monday: date, posts: list[dict], videos: dict):
+def versus(v: dict | None) -> str:
+    """The robots next to the S&P 500 and to holding only Nvidia, in per cent."""
+    if not v:
+        return ""
+    week, since = v.get("this_week_pct"), v["since_start_pct"]
+    pct = lambda x: f'<td class="n"><span class="{"up" if x > 0 else "down" if x < 0 else ""}">{"+" if x > 0 else MINUS if x < 0 else ""}{abs(x):.2f}%</span></td>'
+    rows = [f'<tr><th scope="row">{esc(k)}</th>{pct(week[k]) if week else ""}{pct(since[k])}</tr>' for k in since]
+    d = date.fromisoformat(v["measured_from_the_close_of"]) + timedelta(days=1)
+    return (_table("", "What if you had just waited?", [("", 0), *([("This week", 1)] if week else []), (f"Since {d.day} {d.strftime('%B')}", 1)], rows)
+            + "<p>Open positions count at their last price. The S&amp;P 500 and holding only Nvidia are there to compare, not as a tip. The question here is whether a robot can be steady, not whether it wins every week.</p>")
+
+
+def week_page(monday: date, posts: list[dict], videos: dict, compared: dict | None = None):
     posts = [p for p in posts if "key" not in p]
     n, days = market.week_number(monday), [p for p in posts if p["open"]]
     total, count = round(sum(p["today"]["pnl"] for p in days), 2), sum(p["today"]["trades"] for p in days)
@@ -317,7 +355,7 @@ def week_page(monday: date, posts: list[dict], videos: dict):
     page(f"weeks/{monday}/index.html", title, about, f"""<article class="wrap"><header class="read"><p class="meta"><b>Week in review</b> &nbsp; {span}</p><h1>{esc(title)}</h1>
 <p class="by">Put together by AI. {NOTICE}</p></header><div class="read text">{vids}
 {steady(days)}{_table("", "Day by day, in paper money after costs", [("Day", 0), ("Story", 0), ("Trades", 1), ("Result", 1)], rows)}
-{_table("", "Robot by robot", [("Robot", 0), ("Trades", 1), ("Wins", 1), ("Result", 1)], rr)}</div></article>""", f"posts/{address(pic)}/picture.png")
+{_table("", "Robot by robot", [("Robot", 0), ("Trades", 1), ("Wins", 1), ("Result", 1)], rr)}{versus(compared)}{still_open(pic)}</div></article>""", f"posts/{address(pic)}/picture.png")
 
 
 AREAS = {"models": "AI models", "news": "News", "budget": "Money", "rules": "Trading rules", "social": "Going public"}
@@ -363,7 +401,8 @@ def month_page(m: dict, posts: list[dict], videos: dict):
 
 def front(posts: list[dict], weeks: list[date], guides: list[dict] = (), months: list[dict] = ()):
     new, told = posts[-1], next((p for p in reversed(posts) if "key" not in p), posts[-1])   # an extra story may be older than the numbers of its day
-    s = told["since_start"]
+    s, k = told["since_start"], len(told.get("still_open", []))
+    still = f" {k} more {'is' if k == 1 else 'are'} still open." if k else ""
     d = lambda p: f'<p class="meta"><b>{day_label(p)}</b> &nbsp; {long(date.fromisoformat(p["date"]))}</p>'
     items = "".join(f'<a class="item" href="posts/{address(p)}/">{_img(p, "")}<div>{d(p)}<h3>{esc(p["title"])}</h3><p class="sum">{esc(p["standfirst"])}</p></div></a>'
                     for p in reversed(posts[:-1]))
@@ -375,8 +414,8 @@ def front(posts: list[dict], weeks: list[date], guides: list[dict] = (), months:
     start = "".join(f'<li><a href="start/{g["slug"]}/"><img src="start/{g["slug"]}/picture.png" alt="" width="1200" height="630" loading="lazy">{esc(g["card"])}</a></li>' for g in guides)
     start = f'<nav class="start" aria-labelledby="new"><h2 id="new">New here?</h2><ul>{start}</ul></nav>' if start else ""
     score = f"""<section class="score" aria-label="The score so far"><div class="wrap"><div><h2>The score so far</h2><span class="big">{money(s['pnl']) if s['pnl'] else '$0.00'}</span>
-<p>in paper money, after {s['trades']} trade{'' if s['trades'] == 1 else 's'} and all costs. {s['wins']} of them won.</p>
-{_table("", "Robot by robot", [("Robot", 0), ("Trades", 1), ("Wins", 1), ("Result", 1)], rr)}</div>{chart(posts)}</div></section>"""
+<p>in paper money, after {s['trades']} trade{'' if s['trades'] == 1 else 's'} and all costs. {s['wins']} of them won.{still}</p>
+{_table("", f"Robot by robot, since {_new_team(told)}" if _new_team(told) else "Robot by robot", [("Robot", 0), ("Trades", 1), ("Wins", 1), ("Result", 1)], rr)}</div>{chart(posts)}</div></section>"""
     page("index.html", f"{NAME}: can an AI trade the news?", "Three AI robots trade US stocks on breaking news with paper money. An AI writes an honest diary of every day: wins, losses and bugs.",
          f"""<div class="wrap"><div class="intro"><h1>Can a robot make steady money by reading the news?</h1><p>Three robots try it every trading day. With paper money for now, until the AI proves itself. An AI writes down what happens, including the embarrassing parts.</p></div>{start}
 <a class="lead" href="posts/{address(new)}/">{_img(new, '', False)}<div>{d(new)}<h2>{esc(new['title'])}</h2><p>{esc(new['standfirst'])}</p></div></a></div>{score}
@@ -417,7 +456,7 @@ def _draw_picture(p: dict, folder: str, seed: str):
     out.write_bytes(picture.png(picture.Picture(**p["picture"]), seed))
 
 
-def draw(posts: list[dict], videos: dict, today: date, guides: list[dict] = (), months: list[dict] = ()):
+def draw(posts: list[dict], videos: dict, today: date, guides: list[dict] = (), months: list[dict] = (), compared: dict | None = None):
     """Every page. Weeks get a page from their Saturday on, months from their last day on."""
     (SITE / "web").mkdir(parents=True, exist_ok=True)
     for f in ("site.css", "site.js"):
@@ -438,7 +477,7 @@ def draw(posts: list[dict], videos: dict, today: date, guides: list[dict] = (), 
     for i, p in enumerate(posts):
         post_page(p, posts[i - 1] if i else None, posts[i + 1] if i + 1 < len(posts) else None, videos, set(weeks), start)
     for m in weeks:
-        week_page(m, by[m], videos)
+        week_page(m, by[m], videos, (compared or {}).get(m.isoformat()))
     for m in months:
         month_page(m, posts, videos)
     front(posts, weeks, guides, months)

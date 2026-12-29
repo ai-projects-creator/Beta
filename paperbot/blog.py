@@ -79,8 +79,8 @@ RULES = """- Nothing personal: no names of people behind the project, no employe
 EDITOR = f"""You are the AI that writes the public blog of Project Beta: an experiment in which three robots trade US stocks on
 breaking news with PAPER money. Up to 29 December 2026 they were Sniper (picky), Drift rider (patient) and Hunter (took risks, could buy
 on the AI's hunch even when its verdict was "no trade"). From 30 December all three have new rules and hold a trade for days, 4 weeks at
-most: Middleweight (medium-sized companies, <facts> may call it Sniper for a while), Lightweight (small companies, the same rules, in <facts>
-maybe still Drift rider) and Hunter (about 110 hand-picked companies, bigger positions). Use the new names for days from 30 December on.
+most: Middleweight (medium-sized companies), Lightweight (small companies, the same rules) and Hunter (about 110 hand-picked companies,
+bigger positions). Never mix the two teams or their results: since_start covers both, the results per robot only the team of that day.
 All three may also short: bet on a falling price with borrowed shares, never with borrowed
 money. A trade whose side is "short" wins when the price falls. <log> is the technical log of one day, <facts> has the trades. Turn them into a story
 that a curious person who knows nothing about trading reads to the end and sends to a friend.
@@ -105,6 +105,10 @@ Rules
 - Don't explain a term from the log that the post itself doesn't use.
 {RULES}
 
+<facts>.still_open lists positions that are not finished: pnl_so_far is at the last known price and can turn around tomorrow, so never call
+it won, lost, earned or a result. A day on which nothing was opened or closed is normal for the new robots; say what they are waiting
+for or holding.
+
 If <facts> has story_of_the_day, that is the idea that carries the post: tell it fully, follow the instructions in it, also where
 <log> tells it differently, and give the trades one short section.
 
@@ -112,7 +116,7 @@ title: 40 to 90 characters. Makes a stranger curious and keeps its promise. Plai
 standfirst: 1 or 2 sentences under the title that add something new. short: exactly 3 full sentences for people in a hurry.
 opening: 1 to 3 short paragraphs. sections: 3 to 5 with short headings, together with the opening 250 to 450 words. Put a table
 where it helps with a line of its own: [[trades]] (the day's trades), [[robots]] (results per robot), [[funnel]] (what happened
-to the headlines). Each at most once; don't repeat in the text what a table shows. End on what to watch next or an open question.
+to the headlines), [[open]] (positions still open, only if <facts> has still_open). Each at most once; don't repeat in the text what a table shows. End on what to watch next or an open question.
 takeaway: the one line somebody would quote, at most 110 characters, true and understandable by itself.
 summary: for search results, 1 or 2 plain sentences, at most 155 characters, with words people search for, such as AI trading bot.
 funnel: what happened to the day's headlines: each row a short label in plain words and its count as given in the log, largest
@@ -151,6 +155,8 @@ def _row(r: dict) -> dict:
            "headline": r["Headline"], "source": r["Source"], "side": r.get("Side") or "long", "link": r.get("Link", ""), "entered": _when(r["Entered"]),
            "confidence": sheet.num(r["AI confidence"]), "entry": sheet.num(r["Entry"])}
     if r["Status"] == "closed" and r["Exited"]:
+        if r["Exited"][:10] != r["Entered"][:10]:
+            out["opened"] = r["Entered"][:10]
         a, b = (datetime.strptime(r[k], "%Y-%m-%d %H:%M") for k in ("Entered", "Exited"))
         out |= {"exit": sheet.num(r["Exit"]), "pnl": sheet.num(r["Realistic P&L $"]), "minutes": max(1, round((b - a).total_seconds() / 60)),
                 "why": REASONS.get(r["Exit reason"], r["Exit reason"].replace("_", " ").capitalize())}
@@ -163,19 +169,22 @@ def facts(raw: dict, day: str, text: str) -> dict:
     since = [t for t in done if t["exited"][:10] <= day]
     rows = [r for r in raw["trades"] if r["Entered"] and (r["Exited"][:10] == day if r["Exited"] else r["Entered"][:10] == day)]
     spend = next((sheet.num(r["Total $"]) for r in raw.get("spend", []) if r["Day (UTC)"] == day), None)
-    d = date.fromisoformat(day)
+    d, new = date.fromisoformat(day), day >= sheet.REDESIGN
+    still = [{**{k: t[k] for k in ("company", "side", "opened", "trading_day_number", "pnl_so_far")}, "robot": t["trader"]} for t in sheet.open_positions(raw, day)] if new else []
     return {"date": day, "open": market.is_open(d) and d >= market.FIRST_DAY,
             "trades": [_row(r) for r in sorted(rows, key=lambda r: r["Entered"])],
             "today": sheet._snap(sheet._totals(today), text), "since_start": sheet._snap(sheet._totals(since), text),
             "robots": [{"robot": n, "today": sheet._totals([t for t in today if t["version"] == v]),
-                        "since_start": sheet._totals([t for t in since if t["version"] == v])} for v, n in sheet.names_on(day).items()],
+                        "since_start": sheet._totals([t for t in since if t["version"] == v and (sheet.new_rules(t) or not new)])} for v, n in sheet.names_on(day).items()],
+            **({"robots_since": sheet.REDESIGN, "robot_rules": sheet.RULES} if new else {}),
+            **({"still_open": still, "still_open_total": {"positions": len(still), "pnl_so_far": round(sum(t["pnl_so_far"] for t in still), 2)}} if still else {}),
             "ai_spend_usd": None if spend is None else round(spend, 2),
             **({"story_of_the_day": sheet.DAY_NOTES[day]["facts"]} if day in sheet.DAY_NOTES else {})}
 
 
 # --- the text
 
-TABLES = ("trades", "robots", "funnel")
+TABLES = ("trades", "open", "robots", "funnel")
 
 
 def blocks(text: str) -> list[dict]:
@@ -255,7 +264,7 @@ def problems(d: Draft, text: str, f: dict) -> list[str]:
         out.append(f"the story has {n} words; aim for 250 to 450")
     used = re.findall(r"\[\[(\w+)\]\]", " ".join(words(d)))
     if any(t not in TABLES for t in used) or len(set(used)) < len(used):
-        out.append("tables: only [[trades]], [[robots]] and [[funnel]], each at most once and on a line of its own")
+        out.append("tables: only [[trades]], [[open]], [[robots]] and [[funnel]], each at most once and on a line of its own")
     if len(d.funnel) > 8 or any(len(r.label) > 50 for r in d.funnel):
         out.append("funnel: at most 8 rows with labels of at most 50 characters")
     return out + picture.problems(d.picture)
@@ -267,12 +276,12 @@ def build(d: dict, f: dict, how: str) -> dict:
     """The stored post: a story (title, standfirst, short, opening, sections, takeaway, summary, funnel, picture) and its facts."""
     secs = [{"heading": "", "blocks": blocks(d["opening"])}] + [{"heading": s["heading"], "blocks": blocks(s["text"])} for s in d["sections"]]
     placed = {b["table"] for s in secs for b in s["blocks"] if "table" in b}
-    full = {"trades": f["trades"], "funnel": d["funnel"], "robots": f["open"] and f["since_start"]["trades"]}
+    full = {"trades": f["trades"], "funnel": d["funnel"], "robots": f["open"] and f["since_start"]["trades"], "open": f.get("still_open")}
     rest = [{"table": t} for t in TABLES if full[t] and t not in placed]
     if rest:
         secs.append({"heading": "The numbers", "blocks": rest})
     return {"date": f["date"], **{k: d[k] for k in ("title", "standfirst", "short", "takeaway", "summary", "funnel", "picture")}, "sections": secs,
-            **{k: f[k] for k in ("open", "trades", "today", "since_start", "robots", "ai_spend_usd")},
+            **{k: f[k] for k in ("open", "trades", "today", "since_start", "robots", "ai_spend_usd", "still_open", "robots_since") if k in f},
             "made": how, "published": datetime.now(TZ).date().isoformat()}
 
 
@@ -428,6 +437,22 @@ def add_months(raw: dict, today: date):
         m = end + timedelta(days=1)
 
 
+def add_versus(raw: dict, notes: dict, posts: list[dict], today: date):
+    """Each week's comparison with the S&P 500 and with holding only Nvidia. It is kept, because the sheet can't always rebuild an old one."""
+    days: dict[str, str] = {}
+    for p in posts:
+        if p["open"] and p["date"] >= sheet.REDESIGN:
+            d = date.fromisoformat(p["date"])
+            days[(d - timedelta(days=d.weekday())).isoformat()] = p["date"]
+    for monday, day in days.items():
+        kept = notes.setdefault("versus", {}).get(monday)
+        if kept and today > date.fromisoformat(monday) + timedelta(days=7):
+            continue
+        v = sheet.versus(raw, day)
+        if v and (v["this_week_pct"] or not kept):
+            notes["versus"][monday] = v
+
+
 def month_story(month: str) -> dict | None:
     """The story line of a month (YYYY-MM), if somebody wrote one."""
     s = stories(MONTHS).get(month)
@@ -496,10 +521,12 @@ def publish(client=None):
     (SITE / "data").mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(notes, indent=1, ensure_ascii=False))
     posts = stored()
+    add_versus(raw, notes, posts, datetime.now(TZ).date())
+    path.write_text(json.dumps(notes, indent=1, ensure_ascii=False))
     if posts:
         add_months(raw, datetime.now(TZ).date())
         months = [{**json.loads(p.read_text()), "story": month_story(p.stem[6:])} for p in sorted((SITE / "data").glob("month-*.json"))]
-        site.draw(posts, notes.get("videos", {}), datetime.now(TZ).date(), guides(), months)
+        site.draw(posts, notes.get("videos", {}), datetime.now(TZ).date(), guides(), months, notes.get("versus", {}))
     log.info("%d posts online", len(posts))
 
 

@@ -151,6 +151,28 @@ def test_guides_are_pinned_with_their_videos(web, monkeypatch):
     assert "start/what-is-project-beta/" in (web / "posts" / "2026-12-23" / "index.html").read_text()
 
 
+def test_new_team_open_positions_and_comparison(web, monkeypatch):
+    monkeypatch.setenv("PAGES_URL", "https://x.example/Beta")
+    r, day = raw(), "2026-12-31"
+    new = {**row("C-9", "NEW", "2026-12-30", "$4.00"), "Exited": f"{day} 18:38", "Target": ""}
+    still = {**row("A-9", "MID", "2026-12-30", ""), "Version": "A", "Status": "open", "Exited": "", "Exit": "", "Exit reason": "", "Target": "", "Price now": "9.5", "Unrealised P&L $": "-$3.10"}
+    r["trades"] += [new, still]
+    r["blog"] += [{"Date": day, "Daily Blog": LOG}]
+    f = blog.facts(r, day, "")
+    assert [(x["robot"], x["since_start"]["trades"]) for x in f["robots"]] == [("Middleweight", 0), ("Lightweight", 0), ("Hunter", 1)]
+    assert f["still_open"][0]["robot"] == "Middleweight" and f["still_open"][0]["trading_day_number"] == 2 and f["since_start"]["trades"] == 3
+    r["benchmarks"] = [{"Date": "2026-12-29", "SPY close": "100", "NVDA close": "200"}, {"Date": day, "SPY close": "101", "NVDA close": "190"}]
+    p, notes = blog.build(draft().model_dump(), f, "daily"), {}
+    blog.add_versus(r, notes, [p], date(2027, 1, 2))
+    site.draw([p], {}, date(2027, 1, 2), compared=notes["versus"])
+    page, week, front = ((web / x).read_text() for x in (f"posts/{day}/index.html", "weeks/2026-12-28/index.html", "index.html"))
+    assert "Still open, in paper money" in page and "opened on 30 December" in page and "since 30 December" in page and "\u2212$3.10" in page
+    assert "What if you had just waited?" in week and "+1.00%" in week and "\u22125.00%" in week and "Middleweight" in week
+    assert "1 more is still open" in front
+    blog.add_versus({**r, "benchmarks": []}, notes, [p], date(2027, 1, 2))
+    assert notes["versus"]["2026-12-28"]["since_start_pct"]["S&P 500"] == 1.0   # kept
+
+
 def test_links_in_a_story_stay_with_us():
     assert site.rich(f"[a]({site.TIKTOK})") == f'<a href="{site.TIKTOK}" rel="noopener">a</a>' and "<a" not in site.rich("[a](https://evil.example/)")
 
