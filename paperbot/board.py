@@ -160,7 +160,8 @@ def build(facts: dict, s: AnyScript, opener: str = OPENERS[0]) -> dict:
         if isinstance(x.get("sign"), list):
             x["sign"] = [re.sub(r"\b(IS|ARE|DOES|DID|DO|WAS|HAS|CA|WO|COULD|WOULD|SHOULD)NT\b", r"\1N'T", t, flags=re.I) for t in x["sign"]]
     if "story_of_the_day" in facts:
-        sc[-1].update(lines=DAY_NOTES[facts["date"]]["ending"], ask=DAY_NOTES[facts["date"]]["ending_sign"])
+        sc[-1].update(lines=DAY_NOTES[facts["date"]]["ending"], ask=DAY_NOTES[facts["date"]]["ending_sign"],
+                      announce=DAY_NOTES[facts["date"]].get("announcement_sign", ""))
     _paint(sc, opener)
     if "month_number" in facts:
         span = f"MONTH {facts['month_number']}"
