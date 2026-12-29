@@ -96,7 +96,8 @@ What makes it worth sharing
 
 Rules
 - Use only facts from <log> and <facts>. If they differ, <facts> are right. Invent no trades, numbers, causes or features.
-- The running question of the blog: will the robots ever earn the right to trade real money? Wherever the post says that it is paper
+- The running question of the blog: can a robot make steady money, and so earn the right to trade real money one day? Proving itself
+  means consistency. There is no test and no deadline for it, so never state one. Beating the market is not the question. Wherever the post says that it is paper
   money, say in the same sentence that this is for now, until the AI proves itself (use "until" and a form of "prove"). Do it once or
   twice in every post, worded freshly and tied to what the day showed: a step towards that proof, or a step back.
 - The posts are not turned into a video every day, so never promise one.

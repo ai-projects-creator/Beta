@@ -150,6 +150,13 @@ def test_guides_are_pinned_with_their_videos(web, monkeypatch):
     assert "start/what-is-project-beta/" in (web / "posts" / "2026-12-23" / "index.html").read_text()
 
 
+def test_steady_counts_days_and_the_biggest_drop():
+    day = lambda x, **k: {"date": "2026-12-23", "open": True, "today": {"pnl": x}, **k}
+    out = site.steady([day(5), day(-3), day(-4), day(0), day(2), day(-99, key="extra"), day(-99, open=False)])
+    assert "2 days up, 2 days down" in out and "1 day without a result" in out and "about $7<" in out
+    assert site.steady([]) == "" and "drop" not in site.steady([day(1)])
+
+
 def test_paper_money_is_for_now():
     f = blog.facts(raw(), "2026-12-23", LOG)
     said = lambda t: [p for p in blog.problems(draft(standfirst=t), LOG, f) if "for now" in p]

@@ -279,6 +279,22 @@ def post_page(p: dict, before: dict | None, after: dict | None, videos: dict, we
          _ld(p, f"posts/{address(p)}/", datePublished=p["published"], about=f"Paper trading on {p['date']}"))
 
 
+def steady(days: list[dict]) -> str:
+    """How even the results were: trading days up and down, and the deepest fall from a high point, in closed trades."""
+    r = [p["today"]["pnl"] for p in days if p["open"] and "key" not in p]
+    if not r:
+        return ""
+    now = top = drop = 0.0
+    for x in r:
+        now += x
+        top = max(top, now)
+        drop = max(drop, top - now)
+    n = lambda k, w: f"{k} {'day' if k == 1 else 'days'} {w}"
+    up, down = sum(x > 0 for x in r), sum(x < 0 for x in r)
+    fall = f" The biggest drop on the way was <strong>about ${drop:,.0f}</strong>." if drop >= 1 else ""   # cents could differ from the log's total by one
+    return f"<h2>Was it steady?</h2><p><strong>{n(up, 'up')}, {n(down, 'down')}</strong> and {n(len(r) - up - down, 'without a result')}, counting the trades that were closed.{fall}</p>"
+
+
 def week_page(monday: date, posts: list[dict], videos: dict):
     posts = [p for p in posts if "key" not in p]
     n, days = market.week_number(monday), [p for p in posts if p["open"]]
@@ -299,7 +315,7 @@ def week_page(monday: date, posts: list[dict], videos: dict):
     pic = next((p for p in reversed(posts) if p["open"]), posts[-1])
     page(f"weeks/{monday}/index.html", title, about, f"""<article class="wrap"><header class="read"><p class="meta"><b>Week in review</b> &nbsp; {span}</p><h1>{esc(title)}</h1>
 <p class="by">Put together by AI. {NOTICE}</p></header><div class="read text">{vids}
-{_table("", "Day by day, in paper money after costs", [("Day", 0), ("Story", 0), ("Trades", 1), ("Result", 1)], rows)}
+{steady(days)}{_table("", "Day by day, in paper money after costs", [("Day", 0), ("Story", 0), ("Trades", 1), ("Result", 1)], rows)}
 {_table("", "Robot by robot", [("Robot", 0), ("Trades", 1), ("Wins", 1), ("Result", 1)], rr)}</div></article>""", f"posts/{address(pic)}/picture.png")
 
 
@@ -318,6 +334,8 @@ def month_page(m: dict, posts: list[dict], videos: dict):
     out = [(f"<p>{esc(vid['text'])}</p>" if vid.get("text") else "") + video(vid, "The month in a short video")] if vid else []
     if story:
         out = [_text(story, "".join(out)), "<h2>The month in numbers</h2>"]
+    days = [p for p in posts if p["date"][:7] == m["date"][:7]]
+    out.append(steady(days))
     out.append(_table("", "Robot by robot, in paper money after costs", [("Robot", 0), ("Trades", 1), ("Wins", 1), ("Result", 1)],
                       [f'<tr><th scope="row">{esc(t["trader"])}</th><td class="n">{t["trades"]}</td><td class="n">{t["wins"]}</td><td class="n">{result(t["pnl"])}</td></tr>' for t in m["traders"]]))
     ends = "".join(f"<li><strong>{w}:</strong> {esc(t['company'])}, {'shorted' if t.get('side') == 'short' else 'bought'} by {esc(t['trader'])} on the headline \u201c{esc(t['headline'])}\u201d. {result(t['pnl'])} in {held(t['minutes'])}.</li>"
@@ -334,7 +352,6 @@ def month_page(m: dict, posts: list[dict], videos: dict):
     if m["evolution"]:
         rows = [f'<li><strong>{(d := date.fromisoformat(e["date"])).day} {d.strftime("%B")}, {esc(AREAS.get(e["area"], e["area"]))}:</strong> {esc(e["text"])}</li>' for e in m["evolution"]]
         out.append(f"<h2>How the project changed</h2><ul>{''.join(rows)}</ul>")
-    days = [p for p in posts if p["date"][:7] == m["date"][:7]]
     if days:
         out.append("<h2>The stories of the month</h2><ul>" + "".join(f'<li>{(d := date.fromisoformat(p["date"])).day} {d.strftime("%B")}: <a href="../../posts/{address(p)}/">{esc(p["title"])}</a></li>' for p in days) + "</ul>")
     span = f"{first.day} to {last.day} {last.strftime('%B %Y')}"
@@ -360,7 +377,7 @@ def front(posts: list[dict], weeks: list[date], guides: list[dict] = (), months:
 <p>in paper money, after {s['trades']} trade{'' if s['trades'] == 1 else 's'} and all costs. {s['wins']} of them won.</p>
 {_table("", "Robot by robot", [("Robot", 0), ("Trades", 1), ("Wins", 1), ("Result", 1)], rr)}</div>{chart(posts)}</div></section>"""
     page("index.html", f"{NAME}: can an AI trade the news?", "Three AI robots trade US stocks on breaking news with paper money. An AI writes an honest diary of every day: wins, losses and bugs.",
-         f"""<div class="wrap"><div class="intro"><h1>Can an AI make money by reading the news?</h1><p>Three robots try it every trading day. With paper money for now, until the AI proves itself. An AI writes down what happens, including the embarrassing parts.</p></div>{start}
+         f"""<div class="wrap"><div class="intro"><h1>Can a robot make steady money by reading the news?</h1><p>Three robots try it every trading day. With paper money for now, until the AI proves itself. An AI writes down what happens, including the embarrassing parts.</p></div>{start}
 <a class="lead" href="posts/{address(new)}/">{_img(new, '', False)}<div>{d(new)}<h2>{esc(new['title'])}</h2><p>{esc(new['standfirst'])}</p></div></a></div>{score}
 <div class="wrap"><section class="list" id="posts"><h2>Earlier stories</h2>{items}</section>{f'<section class="weeks"><h2>{"Months and weeks" if months else "Week by week"}</h2><ul>{wk}</ul></section>' if wk else ''}</div>""",
          f"posts/{address(new)}/picture.png")
@@ -368,12 +385,12 @@ def front(posts: list[dict], weeks: list[date], guides: list[dict] = (), months:
 
 def about():
     page("about/index.html", "How it works", "How Project Beta works: three AI robots, paper money, realistic costs, and a blog that an AI writes and publishes by itself.",
-         f"""<article class="wrap"><header class="read"><p class="meta"><b>About</b></p><h1>How it works</h1><p class="stand">One question: can an AI that reads the news trade better than chance? We test it in public, with paper money for now, until the AI proves itself.</p></header>
+         f"""<article class="wrap"><header class="read"><p class="meta"><b>About</b></p><h1>How it works</h1><p class="stand">One question: can a robot that reads the news make steady money? We test it in public, with paper money for now, until the AI proves itself.</p></header>
 <div class="read text"><h2>The robots</h2><p>An AI reads headlines all day. When one touches a stock on the lists of US companies we follow, it judges how much it matters. Fixed rules then decide whether to bet on a rise or a fall, how much, and when to get out.</p>
 <ul><li><strong>Middleweight</strong> trades medium-sized companies, in many small positions.</li><li><strong>Lightweight</strong> does exactly the same with small companies.</li><li><strong>Hunter</strong> trades a hand-picked list of well-known companies, in a few big positions.</li></ul>
 <p>All three hold a trade for days, and for 4 weeks at most. These rules started on 30 December 2026. The stories before that date are about an older team: Sniper, Drift rider and a faster Hunter. <a href="../start/meet-the-robots/">Meet the robots</a> tells you more.</p>
 <h2>The money</h2><p>It is paper money for now, until the AI proves itself. Nobody buys or sells a real share. Each trade is charged the spread, slippage and commission a real one would pay, so the results here are lower than the broker's own paper account shows.</p>
-<p>The question behind every story here is whether the robots can <strong>earn</strong> the right to trade real money one day: the project's own, never a reader's. That takes enough trades to rule out luck, a profit after all costs, and a win against a monkey that buys at random. They are not there, and they may never be. Then we will write that down as well.</p>
+<p>The question behind every story here is whether the robots can <strong>earn</strong> the right to trade real money one day: the project's own, never a reader's. That takes <strong>consistency</strong>: steady results, not one lucky week. They are not there, and they may never be. If so, we will write that down as well.</p>
 <h2>Not financial advice</h2><p>This is a diary of an experiment, not a recommendation. A stock in a story is there because a robot traded it, not because it is a good idea. Results of a few trades in paper money say nothing about the future.</p>
 <h2 id="ai">Who writes this</h2><p>An AI does. After each trading day it turns the robots' log into a story and makes the picture. A program checks the numbers against the trade list, and a second AI check looks for mistakes, private details and anything that sounds like advice. Then the story goes online, without a person approving it. The first stories were written on 26 December 2026 from the logs of those days, and each of them says so.</p>
 <p>The pictures are cut-paper illustrations made by AI. They show no real people and no brands, and are marked as AI-made inside the file. Company names appear only to say which stock a story is about. This project has no connection with those companies or with the news sources it links to.</p>

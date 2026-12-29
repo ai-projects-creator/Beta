@@ -14,7 +14,7 @@ Professional machines close most of it in a fraction of a second. Our robots wil
 ## What would count as success?
 Not a good day, and not a good week. The robots need enough trades to rule out luck, results that hold up after realistic costs, and a win against a monkey that buys at random. You can [meet the monkey here](../meet-the-robots/).
 
-That is what the robots would have to show before they could ever touch real money: the project's own, never a reader's. Today they are nowhere near it.
+The word for that is **consistency**. Can a robot make steady money? Only then could it ever touch real money: the project's own, never a reader's. Today the robots are nowhere near it.
 
 If it turns out that reading the news adds nothing, that is a result too, and we will say so.
 
