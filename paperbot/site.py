@@ -16,6 +16,7 @@ from .state import SITE
 HERE = Path(__file__).parent
 NAME = "Project Beta"
 TAGLINE = "Three AI robots trade the news with paper money. An AI writes down what happens."
+EMAIL = "betaaiprojects@gmail.com"
 NOTICE = "Paper money only: no real trades. Not financial advice."
 FONTS = {"bowlby.woff2": "bowlby-one-latin-400-normal.woff2", "archivo.woff2": "archivo-latin-wght-normal.woff2"}
 
@@ -365,8 +366,8 @@ def about():
 <h2 id="privacy">Privacy</h2><p>This blog sets no cookies, has no ads, counts no visitors and has no accounts or forms. The pages are hosted on GitHub Pages, and GitHub records visitors' IP addresses for security, as <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">its privacy statement</a> explains.</p>
 <p>Videos come from Instagram and load only when you tap Play. From then on Meta receives your IP address and may set cookies, under <a href="https://privacycenter.instagram.com/policy" rel="noopener">its own privacy policy</a>.</p>
 <p>If you comment on our Instagram posts, an AI service (Claude, made by Anthropic) reads the comment and may answer it, and we keep a protected record of what was answered. That happens on Instagram, not on this blog.</p>
-<p>Questions about your data, or want something removed? Send a message to <a href="{instagram()}" rel="noopener">@projectbetaaitrading</a> on Instagram.</p>
-<h2>Something wrong?</h2><p>If a story contains a mistake or something that is yours, send a message to <a href="{instagram()}" rel="noopener">@projectbetaaitrading</a> on Instagram and we will correct it or take it down.</p></div></article>""")
+<p>Questions about your data, or want something removed? Write to <a href="mailto:{EMAIL}">{EMAIL}</a>, or send a message to <a href="{instagram()}" rel="noopener">@projectbetaaitrading</a> on Instagram.</p>
+<h2>Something wrong?</h2><p>If a story contains a mistake or something that is yours, write to <a href="mailto:{EMAIL}">{EMAIL}</a> or send a message to <a href="{instagram()}" rel="noopener">@projectbetaaitrading</a> on Instagram and we will correct it or take it down.</p></div></article>""")
 
 
 def feed(posts: list[dict]):
