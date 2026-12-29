@@ -37,6 +37,7 @@ def esc(s) -> str:
 def rich(s: str) -> str:
     """**bold**, and [links](../inside/) to other pages of the blog."""
     s = re.sub(r"\[([^\]]+)\]\((\.\./[\w./-]+)\)", r'<a href="\2">\1</a>', esc(s))
+    s = re.sub(rf"\[([^\]]+)\]\({re.escape(TIKTOK)}\)", rf'<a href="{TIKTOK}" rel="noopener">\1</a>', s)
     return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s).replace("**", "")
 
 
@@ -264,7 +265,7 @@ def post_page(p: dict, before: dict | None, after: dict | None, videos: dict, we
     late = (f"This story was published later, not at the time. It covers {long(d)} and was written on {long(date.fromisoformat(p.get("written", p["published"])))} from the AI's own log of that day. "
             if made > d + timedelta(days=1) else "")
     week = f' This day is part of <a href="../../weeks/{_monday(p)}/">week {market.week_number(_monday(p))}</a>.' if _monday(p) in weeks else ""
-    more = "".join(f'<a href="../{address(q)}/"><span>{t}</span>{esc(q["title"])}</a>' for q, t in ((before, "The same day" if before and before["date"] == p["date"] else "The day before"), (after, "What happened next")) if q)
+    more = "".join(f'<a href="../{address(q)}/"><span>{t}</span>{esc(q["title"])}</a>' for q, t in ((before, "The same day" if before and before["date"] == p["date"] else "The day before"), (after, "The same day" if after and after["date"] == p["date"] else "What happened next")) if q)
     body = f"""<article class="wrap"><header class="read"><p class="meta"><b>{day_label(p)}</b> &nbsp; <time datetime="{p['date']}">{long(d)}</time></p>
 <h1>{esc(p['title'])}</h1><p class="stand">{esc(p['standfirst'])}</p><p class="by">Written by AI. {NOTICE}</p></header>
 <figure class="wide">{_img(p, '../../', False)}<figcaption>Picture made by AI.</figcaption></figure>

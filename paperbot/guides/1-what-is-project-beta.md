@@ -12,9 +12,9 @@ A drug gets approved. A big deal falls apart. Investors rush in, and for a short
 Professional machines close most of it in a fraction of a second. Our robots will never win that race. So they try to read **better**, not faster, and since 30 December 2026 they look where fewer people are watching: at smaller companies, for days instead of minutes.
 
 ## What would count as success?
-Not a good day, and not a good week. The robots need enough trades to rule out luck, results that hold up after realistic costs, and a win against a monkey that buys at random. You can [meet the monkey here](../meet-the-robots/).
+**Consistency.** Not a good day, and not a good week, but steady results that hold up after realistic costs and can't be put down to luck. Can a robot make steady money? A monkey that buys at random helps us tell skill from luck. You can [meet it here](../meet-the-robots/).
 
-The word for that is **consistency**. Can a robot make steady money? Only then could it ever touch real money: the project's own, never a reader's. Today the robots are nowhere near it.
+Only a robot like that could ever touch real money: the project's own, never a reader's. Today ours are nowhere near it.
 
 If it turns out that reading the news adds nothing, that is a result too, and we will say so.
 

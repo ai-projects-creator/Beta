@@ -125,9 +125,10 @@ def test_videos_load_only_on_tap(web):
 def test_first_posts_are_complete(monkeypatch):
     monkeypatch.setenv("BANNED_WORDS", "Secretname")
     posts = blog.first_posts()
-    assert len(posts) == 17
+    assert len(posts) == 19
     for day, s in posts.items():
         p = blog.build(s, {**blog.facts({"trades": []}, day[:10], ""), "trades": []}, "first")
+        assert all(len({len(r) for r in b["rows"]}) == 1 for x in p["sections"] for b in x["blocks"] if "rows" in b), day
         assert blog.unsafe(p) == [] and len(p["short"]) == 3 and len(p["takeaway"]) <= 125 and len(p["summary"]) <= 165
         assert picture.problems(picture.Picture(**p["picture"])) == []
 
@@ -148,6 +149,10 @@ def test_guides_are_pinned_with_their_videos(web, monkeypatch):
         assert f'href="start/{x["slug"]}/"' in front and x["slug"] in (web / "sitemap.xml").read_text()
         assert ("reel/AbC_2" in page) == (x["video"] == "decision")
     assert "start/what-is-project-beta/" in (web / "posts" / "2026-12-23" / "index.html").read_text()
+
+
+def test_links_in_a_story_stay_with_us():
+    assert site.rich(f"[a]({site.TIKTOK})") == f'<a href="{site.TIKTOK}" rel="noopener">a</a>' and "<a" not in site.rich("[a](https://evil.example/)")
 
 
 def test_steady_counts_days_and_the_biggest_drop():
