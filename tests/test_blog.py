@@ -28,7 +28,7 @@ def raw():
     t = [row("C-1", "AAA", "2026-12-23", "$1.55"), row("C-2", "BBB", "2026-12-23", "-$2.25"),
          {**row("B-1", "CCC", "2026-12-23", ""), "Version": "B", "Status": "open", "Exited": "", "Exit": "", "Exit reason": ""}]
     return {"blog": [{"Date": "2026-12-23", "Daily Blog": LOG}], "trades": [{**x, "Link": "https://news.example/a?b=1&c=2"} for x in t], "equity": [],
-            "spend": [{"Day (UTC)": "2026-12-23", "Total $": "$0.830"}]}
+            "spend": [{"Day (UTC)": "2026-12-23", "Total $": "$0.830"}], "news": []}
 
 
 class Claude:
@@ -125,9 +125,9 @@ def test_videos_load_only_on_tap(web):
 def test_first_posts_are_complete(monkeypatch):
     monkeypatch.setenv("BANNED_WORDS", "Secretname")
     posts = blog.first_posts()
-    assert len(posts) == 19
+    assert len(posts) == 20
     for day, s in posts.items():
-        p = blog.build(s, {**blog.facts({"trades": []}, day[:10], ""), "trades": []}, "first")
+        p = blog.build(s, {**blog.facts({"trades": [], "blog": []}, day[:10], ""), "trades": []}, "first")
         assert all(len({len(r) for r in b["rows"]}) == 1 for x in p["sections"] for b in x["blocks"] if "rows" in b), day
         assert blog.unsafe(p) == [] and len(p["short"]) == 3 and len(p["takeaway"]) <= 125 and len(p["summary"]) <= 165
         assert picture.problems(picture.Picture(**p["picture"])) == []
@@ -307,3 +307,16 @@ def test_descriptions_point_to_the_right_page(web, monkeypatch):
         c = app.with_blog(end, vid)
         assert c.startswith("Hook.\n\nRead the") and f"link in bio, or x.github.io/Beta/{page}\n\nPaper money" in c
         assert app.with_blog(c, vid) == c and len(app.with_blog("a" * 2190, vid)) == 2190
+
+
+def test_the_writer_hears_about_trades_that_did_not_happen(web):
+    r = raw()
+    line = {"Seen (x)": "2026-12-23 21:13", "Ticker": "XYZ", "Headline": "Big order", "AI direction": "long", "Trades": ""}
+    r["news"] = [{**line, "Decision per version": "A: not a mid company | B: no | C: trade decided, but skipped at entry: spread 8.04% too wide"},
+                 {**line, "Decision per version": "A: analyst recommends no trade | B: no | C: no"},
+                 {**line, "Decision per version": "A: no | B: no | C: trade", "Trades": "C-1"}, {**line, "Decision per version": "C: trade"}]
+    c = Claude(draft(), blog.Review(problems=[]))
+    blog.add_posts(r, {}, c)
+    assert "decided_but_not_traded" in str(c.asked[0]) and "skipped at entry: spread 8.04% too wide" in str(c.asked[0])
+    got = sheet.decided_not_traded(r["news"], "2026-12-23")
+    assert [(x["robot"], x["why_no_trade_followed"]) for x in got] == [("Hunter", "skipped at entry: spread 8.04% too wide"), ("Hunter", "not known")]

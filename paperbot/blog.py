@@ -109,6 +109,11 @@ Rules
 it won, lost, earned or a result. A day on which nothing was opened or closed is normal for the new robots; say what they are waiting
 for or holding.
 
+<facts>.decided_but_not_traded lists headlines on which a robot decided to trade while no trade came of it. The log counts them among the
+headlines without a trade and may not mention them. Always tell them, with the reason if it is known: they are often the real story of a
+day without trades. Never write then that every robot sat still, that nothing passed the bar or that the AI said no to everything, and
+call that funnel row something like "Looked at closely, no trade made".
+
 If <facts> has story_of_the_day, that is the idea that carries the post: tell it fully, follow the instructions in it, also where
 <log> tells it differently, and give the trades one short section.
 
@@ -405,6 +410,11 @@ def add_posts(raw: dict, notes: dict, client=None):
         written += 1
         f, tries = facts(raw, day, text), notes.setdefault("tries", {})
         try:
+            if "news" not in raw:
+                raw["news"] = sheet.news_log()
+            missed = sheet.decided_not_traded(raw["news"], day)
+            if missed:
+                f["decided_but_not_traded"] = missed
             post = prepare(text, f, stored(), client)
         except Exception as ex:   # an outage: the next run tries again
             log.warning("%s: %s", day, type(ex).__name__)
