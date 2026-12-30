@@ -380,6 +380,19 @@ def news_log() -> list[dict]:
     return fetch("News log")
 
 
+def decided_not_traded(rows: list[dict], day: str) -> list[dict]:
+    """Headlines of a day on which a robot decided to trade, although no trade came of it."""
+    out = []
+    for r in rows:
+        seen = next((v for k, v in r.items() if k.startswith("Seen")), "")
+        for v, n in names_on(day).items() if seen[:10] == day else []:
+            m = re.search(rf"\b{v}: trade\b(?: decided, but ([^|]*))?", r.get("Decision per version", ""))
+            if m and v not in {x.strip()[:1] for x in r.get("Trades", "").split(",")}:
+                out.append({"robot": n, "ticker": r["Ticker"], "headline": r["Headline"], "direction": r["AI direction"],
+                            "why_no_trade_followed": (m[1] or "").strip() or "not known"})
+    return out
+
+
 def _days_before(d: date, n: int) -> date:
     while n:
         d -= timedelta(1)
