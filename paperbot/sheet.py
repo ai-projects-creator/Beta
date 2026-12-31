@@ -432,7 +432,9 @@ def _biggest(rows: list[dict], d: date, column: str, least: float) -> dict | Non
             why = r.get("Decision per version", "")
             for v, n in names.items():
                 why = re.sub(rf"\b{v}: ", f"{n}: ", why)
-            best = {"move_pct": move, "why_each_robot_did_or_did_not_trade": why, "ticker": r["Ticker"], "headline": r["Headline"], "news_category": r["Category"],
+            later = [x for x in rows if x["Ticker"] == r["Ticker"] and x[seen_at] > r[seen_at] and x["AI rationale"] and x["Headline"] != r["Headline"]]
+            later = sorted(later, key=lambda x: -(num(x.get("Screen score (0-100)", "")) or 0))[:6]
+            best = {"move_pct": move, "seen": r[seen_at][:10], "later_news_about_this_stock": [{"date": x[seen_at][:10], "headline": x["Headline"]} for x in later], "why_each_robot_did_or_did_not_trade": why, "ticker": r["Ticker"], "headline": r["Headline"], "news_category": r["Category"],
                     "price_at_news": num(r["Price at news"]), "ai_direction": r["AI direction"], "ai_confidence": num(r["AI confidence"]),
                     "ai_expected_move_pct": num(r["Expected move %"]), "ai_rationale": r["AI rationale"],
                     "ai_first_impression": r["Screen reason"], "robots_that_bought": [names[v] for v in traded if r["AI direction"] != "short"],
