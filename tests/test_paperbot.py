@@ -197,6 +197,16 @@ def test_the_invented_sheet_gives_facts_for_every_kind():
             monkey.news_log = old
 
 
+def test_one_set_of_numbers_for_a_robot():
+    bench = lambda d, c: {"Date": d, "SPY close": "600", "NVDA close": "200", "A": "10000", "B": "10000", "C": c}
+    raw = {**NEW, "blog": NEW["blog"][:4], "trades": [{**new_row("C-20", "BIG", "2026-12-31", "C", pnl="$6.16"), "Measured chance": "0.785"}],
+           "benchmarks": [bench("2026-12-29", "10000"), bench("2026-12-30", "10000"), bench("2026-12-31", "9999.40")]}
+    f = sheet.weekly_facts(raw, "2027-01-02")
+    assert f["trades"][0]["chance_over_5_days_pct"] == 78.5
+    assert f["standing"][2]["result_so_far"] == 6.16 and f["versus"]["since_start_pct"]["Hunter"] == .06
+    assert f["steadiness"][2]["days_up"] == 1 and f["steadiness"][2]["weeks_down"] == 0 and f["steadiness"][2]["days_flat"] == 1
+
+
 def test_old_and_new_results_are_never_mixed():
     f = sheet.monthly_facts({**NEW, "blog": RAW["blog"] + NEW["blog"][:4], "trades": [new_row("C-20", "BIG", "2026-12-30", "C", closed="2026-12-31", pnl="$7.00"), *RAW["trades"]]}, "2026-12-31")
     assert [t["trader"] for t in f["traders"]] == ["Sniper", "Drift rider", "Hunter"] and f["traders"][2]["pnl"] == -21.32

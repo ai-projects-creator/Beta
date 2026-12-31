@@ -89,6 +89,11 @@ def load() -> dict:
 BEFORE = "2026-12-29"   # the last close before the rebuilt robots started
 
 
+def _newest(raw: dict, day: str) -> bool:
+    """Is this the latest day in the log? Only then do the prices of the open positions belong to it."""
+    return not any(r["Date"] > day for r in raw["blog"] if r["Date"])
+
+
 def versus(raw: dict, day: str) -> dict | None:
     """Every rebuilt robot next to the S&P 500 and to holding only Nvidia, in per cent up to the close of `day`: for its week and
     since the start. All measured from the same close to the same close. None if a number is missing."""
@@ -96,6 +101,7 @@ def versus(raw: dict, day: str) -> dict | None:
     friday = (d - timedelta(d.weekday() + 3)).isoformat()
     rows = {r["Date"]: r for r in raw.get("benchmarks", []) if r["Date"] <= day}
     now = {x["trader"]: x["balance"] for x in standing(raw, day)}
+    newest = _newest(raw, day)
 
     def at(when: str) -> dict | None:
         r = rows.get(when)
@@ -103,7 +109,7 @@ def versus(raw: dict, day: str) -> dict | None:
             return None
         robots = {n: num(r.get(v) or "") for v, n in NAMES.items()}
         if when == day:
-            robots = {n: b or now[n] for n, b in robots.items()}
+            robots = {n: now[n] if newest else b or now[n] for n, b in robots.items()}   # the same numbers as everywhere else in the video
         elif when == BEFORE:
             robots = {n: START_POT for n in robots}
         out = {**robots, "S&P 500": num(r["SPY close"]), "Nvidia": num(r["NVDA close"])}
@@ -138,7 +144,8 @@ def _base(r: dict) -> dict:
            "ai_expected_move_pct": num(r.get("Expected move %", "")), "ai_causal_chain": r.get("Causal chain", ""),
            "ai_main_risk": r.get("Main risk", "")}
     if new:  # no fixed target any more, and what counts is the chance over 5 trading days, not the AI's confidence
-        out |= {"target": None, "ai_confidence": None, "chance_over_5_days_pct": num(r.get("Measured chance", ""))}
+        chance = num(r.get("Measured chance", ""))   # "63%", or 0.63 when the sheet drops the format
+        out |= {"target": None, "ai_confidence": None, "chance_over_5_days_pct": round(chance * 100, 1) if chance and chance <= 1 else chance}
     return out
 
 
@@ -151,7 +158,7 @@ def _trade(r: dict) -> dict:
 def open_positions(raw: dict, day: str) -> list[dict]:
     """Trades that are still open at the end of `day`, oldest first. The sheet only knows the latest price, so there are none
     for a day that has a later blog post."""
-    if any(r["Date"] > day for r in raw["blog"] if r["Date"]):
+    if not _newest(raw, day):
         return []
     out = []
     for r in raw["trades"]:
@@ -271,13 +278,20 @@ def standing(raw: dict, day: str) -> list[dict]:
 
 
 def steadiness(raw: dict, day: str) -> list[dict]:
-    """How steady each rebuilt robot has been: days and weeks up or down, and its biggest drop from a peak. From the broker's
-    balances in the Equity tab, which leave out the simulated costs, so only the pattern counts, not the amount."""
+    """How steady each rebuilt robot has been: days and weeks up or down, and its biggest drop from a peak. From the daily values in
+    the Benchmarks tab, and for the newest day from the same trades as `standing`, so that the two never disagree. Without that tab
+    it takes the broker's balances in the Equity tab, which leave out the simulated costs."""
     ends: dict[str, dict] = {}
-    for r in raw.get("equity", []):
-        when = next((v for k, v in r.items() if k.startswith("Time")), "")
-        if REDESIGN <= when[:10] <= day and market.is_open(date.fromisoformat(when[:10])):
-            ends[when[:10]] = r   # the rows are in order of time, so the last one of a day stays
+    marks = {r["Date"]: r for r in raw.get("benchmarks", []) if REDESIGN <= r["Date"] <= day and all(num(r.get(v) or "") for v in NAMES)}
+    if marks:
+        ends = marks
+        if _newest(raw, day):
+            ends[day] = {x["version"]: str(x["balance"]) for x in standing(raw, day)}
+    else:
+        for r in raw.get("equity", []):
+            when = next((v for k, v in r.items() if k.startswith("Time")), "")
+            if REDESIGN <= when[:10] <= day and market.is_open(date.fromisoformat(when[:10])):
+                ends[when[:10]] = r   # the rows are in order of time, so the last one of a day stays
     out = []
     for v, n in NAMES.items():
         x = {d: num(r.get(v, "")) for d, r in sorted(ends.items())}
