@@ -109,6 +109,10 @@ Rules
 it won, lost, earned or a result. A day on which nothing was opened or closed is normal for the new robots; say what they are waiting
 for or holding.
 
+In <facts>.trades, chance_over_5_days_pct is the number that let the robot trade: the measured record of earlier calls of that kind, or
+the AI's own 5-day estimate while there are too few of those. confidence is the AI's own feeling about the headline and plays no part
+in the rule, so a low confidence next to a high chance is not a broken rule. A record made while the whole market rose says little about skill.
+
 <facts>.decided_but_not_traded lists headlines on which a robot decided to trade while no trade came of it. The log counts them among the
 headlines without a trade and may not mention them. Always tell them, with the reason if it is known: they are often the real story of a
 day without trades. Never write then that every robot sat still, that nothing passed the bar or that the AI said no to everything, and
@@ -159,6 +163,8 @@ def _row(r: dict) -> dict:
     out = {"id": r["Key"], "robot": sheet.names_on(r["Entered"][:10]).get(r["Version"], r["Version"]), "ticker": r["Ticker"], "company": r["Company"],
            "headline": r["Headline"], "source": r["Source"], "side": r.get("Side") or "long", "link": r.get("Link", ""), "entered": _when(r["Entered"]),
            "confidence": sheet.num(r["AI confidence"]), "entry": sheet.num(r["Entry"])}
+    if sheet.new_rules({"entered": r["Entered"]}):
+        out["chance_over_5_days_pct"] = sheet._base(r)["chance_over_5_days_pct"]
     if r["Status"] == "closed" and r["Exited"]:
         if r["Exited"][:10] != r["Entered"][:10]:
             out["opened"] = r["Entered"][:10]
