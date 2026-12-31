@@ -259,7 +259,7 @@ def with_blog(caption: str, vid: str) -> str:
     m = re.fullmatch(r"(week-)?(\d{4}-\d\d-\d\d)(-trade|-changes|-story|-duel)?", vid)
     page = f"{'weeks' if m[1] else 'posts'}/{m[2]}/" if m else f"months/{vid[6:]}/" if re.fullmatch(r"month-\d{4}-\d\d", vid) else ""
     if vid.startswith("update-"):   # a story next to the one of the day
-        page = next((f"posts/{p.name}/" for p in sorted((SITE / "posts").glob(f"{vid[7:]}-*"))), "")
+        page = next((f"posts/{p.name}/" for p in [*(SITE / "posts").glob(vid[7:] if vid[17:] else "-"), *sorted((SITE / "posts").glob(f"{vid[7:]}-*"))]), "")
     if page and not (SITE / page / "index.html").exists():
         page = ""
     url = f"{os.environ['PAGES_URL'].rstrip('/').removeprefix('https://')}/{page}"
