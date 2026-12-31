@@ -101,6 +101,8 @@ def trades(p: dict) -> str:
         end = (f'<td data-l="Held">{held(t["minutes"])}</td><td data-l="Ended by">{esc(t["why"])}</td><td class="n" data-l="Result">{result(t["pnl"])}</td>'
                if t.get("pnl") is not None else '<td data-l="Held">Still open</td><td></td><td class="n"></td>')
         sure = f' The AI was {t["confidence"]:g}% sure.' if t["confidence"] is not None else ""
+        if t.get("chance_over_5_days_pct") is not None:
+            sure = f' Chance used by the robot, over 5 trading days: {t["chance_over_5_days_pct"]:g}%.{sure}'
         rows.append(f'<tr><td><strong>{esc(t["company"])}</strong><small>{esc(t["robot"])}{", bet on a fall" if t.get("side") == "short" else ""}, {_opened(t)}</small></td>'
                     f'<td>{head}<small>{esc(sources(t["source"]))}.{sure}</small></td>{end}</tr>')
     return _table("trades", "The trades of the day, in paper money after costs",

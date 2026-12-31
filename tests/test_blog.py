@@ -125,7 +125,7 @@ def test_videos_load_only_on_tap(web):
 def test_first_posts_are_complete(monkeypatch):
     monkeypatch.setenv("BANNED_WORDS", "Secretname")
     posts = blog.first_posts()
-    assert len(posts) == 21
+    assert len(posts) == 22
     for day, s in posts.items():
         p = blog.build(s, {**blog.facts({"trades": [], "blog": []}, day[:10], ""), "trades": []}, "first")
         assert all(len({len(r) for r in b["rows"]}) == 1 for x in p["sections"] for b in x["blocks"] if "rows" in b), day
@@ -154,7 +154,7 @@ def test_guides_are_pinned_with_their_videos(web, monkeypatch):
 def test_new_team_open_positions_and_comparison(web, monkeypatch):
     monkeypatch.setenv("PAGES_URL", "https://x.example/Beta")
     r, day = raw(), "2026-12-31"
-    new = {**row("C-9", "NEW", "2026-12-30", "$4.00"), "Exited": f"{day} 18:38", "Target": ""}
+    new = {**row("C-9", "NEW", "2026-12-30", "$4.00"), "Exited": f"{day} 18:38", "Target": "", "Measured chance": "0.785"}
     still = {**row("A-9", "MID", "2026-12-30", ""), "Version": "A", "Status": "open", "Exited": "", "Exit": "", "Exit reason": "", "Target": "", "Price now": "9.5", "Unrealised P&L $": "-$3.10"}
     r["trades"] += [new, still]
     r["blog"] += [{"Date": day, "Daily Blog": LOG}]
@@ -169,6 +169,7 @@ def test_new_team_open_positions_and_comparison(web, monkeypatch):
     assert "Still open, in paper money" in page and "opened on 30 December" in page and "since 30 December" in page and "\u2212$3.10" in page
     assert "What if you had just waited?" in week and "+1.00%" in week and "\u22125.00%" in week and "Middleweight" in week
     assert "1 more is still open" in front
+    assert f["trades"][0]["chance_over_5_days_pct"] == 78.5 and "over 5 trading days: 78.5%" in page
     blog.add_versus({**r, "benchmarks": []}, notes, [p], date(2027, 1, 2))
     assert notes["versus"]["2026-12-28"]["since_start_pct"]["S&P 500"] == 1.0   # kept
 
