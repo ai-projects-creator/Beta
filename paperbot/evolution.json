@@ -41,7 +41,7 @@
   {"area": "social", "text": "The project now has a TikTok account too. The AI sends it a selection of the new videos by itself: single trades, big stories and what we changed. It starts with a few that explain the project."}
  ],
  "2027-01-01": [
-  {"area": "rules", "text": "When the gap between buying and selling price looks too wide, the robots no longer skip the trade. They name a price at most 0.5% worse than the last trade and withdraw the order after 5 minutes."},
-  {"area": "rules", "text": "Every call is now also scored against the S&P 500 over the same 5 trading days, next to whether it made money. This score only judges calls afterwards and never blocks a trade."}
+  {"area": "rules", "text": "When the gap between buying and selling price looks too wide, a robot now places an order with a fixed price limit for 5 minutes, instead of skipping the trade. That check had stopped Hunter's first 2 buys."},
+  {"area": "rules", "text": "Every call of the AI is now also compared with the S&P 500 over the same 5 trading days, because many buy calls in December looked right mostly because the whole market rose. It never blocks a trade."}
  ]
 }
