@@ -23,7 +23,7 @@ FONTS = {"bowlby.woff2": "bowlby-one-latin-400-normal.woff2", "archivo.woff2": "
 
 
 def base() -> str:
-    return (os.environ.get("PAGES_URL") or "https://ai-projects-creator.github.io/Beta").rstrip("/")
+    return (os.environ.get("PAGES_URL") or "https://betaaiprojects.github.io/Beta").rstrip("/")
 
 
 def instagram() -> str:
