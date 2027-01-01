@@ -282,11 +282,12 @@ def steadiness(raw: dict, day: str) -> list[dict]:
     the Benchmarks tab, and for the newest day from the same trades as `standing`, so that the two never disagree. Without that tab
     it takes the broker's balances in the Equity tab, which leave out the simulated costs."""
     ends: dict[str, dict] = {}
-    marks = {r["Date"]: r for r in raw.get("benchmarks", []) if REDESIGN <= r["Date"] <= day and all(num(r.get(v) or "") for v in NAMES)}
+    marks = {r["Date"]: r for r in raw.get("benchmarks", []) if REDESIGN <= r["Date"] <= day and market.is_open(date.fromisoformat(r["Date"])) and all(num(r.get(v) or "") for v in NAMES)}
     if marks:
         ends = marks
         if _newest(raw, day):
-            ends[day] = {x["version"]: str(x["balance"]) for x in standing(raw, day)}
+            last = day if market.is_open(date.fromisoformat(day)) else _days_before(date.fromisoformat(day), 1).isoformat()
+            ends[last] = {x["version"]: str(x["balance"]) for x in standing(raw, day)}
     else:
         for r in raw.get("equity", []):
             when = next((v for k, v in r.items() if k.startswith("Time")), "")

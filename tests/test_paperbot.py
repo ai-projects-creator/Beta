@@ -204,6 +204,7 @@ def test_one_set_of_numbers_for_a_robot():
     f = sheet.weekly_facts(raw, "2027-01-02")
     assert f["trades"][0]["chance_over_5_days_pct"] == 78.5
     assert f["standing"][2]["result_so_far"] == 6.16 and f["versus"]["since_start_pct"]["Hunter"] == .06
+    assert sheet.steadiness(raw, "2026-12-31") == sheet.steadiness(raw, "2027-01-01") == sheet.steadiness(raw, "2027-01-03")   # no market on those days
     assert f["steadiness"][2]["days_up"] == 1 and f["steadiness"][2]["weeks_down"] == 0 and f["steadiness"][2]["days_flat"] == 1
 
 
