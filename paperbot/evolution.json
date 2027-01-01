@@ -39,5 +39,9 @@
   {"area": "rules", "text": "All 3 robots were rebuilt to hold trades for days, 4 weeks at most. Middleweight takes medium-sized companies, Lightweight takes small ones by the same rules, and Hunter keeps its hand-picked list. The first two had made no trades in their old form. The first trading day is 30 December."},
   {"area": "news", "text": "The busiest news source went silent during the trading day, so it now reaches the robots by 3 routes instead of 1, and a silent stream reconnects by itself. When a site refused our bot we dropped the idea of a disguise and asked again under its own name, which worked."},
   {"area": "social", "text": "The project now has a TikTok account too. The AI sends it a selection of the new videos by itself: single trades, big stories and what we changed. It starts with a few that explain the project."}
+ ],
+ "2027-01-01": [
+  {"area": "rules", "text": "When the gap between buying and selling price looks too wide, a robot now places an order with a fixed price limit for 5 minutes, instead of skipping the trade. That check had stopped Hunter's first 2 buys."},
+  {"area": "rules", "text": "Every call of the AI is now also compared with the S&P 500 over the same 5 trading days, because many buy calls in December looked right mostly because the whole market rose. It never blocks a trade."}
  ]
 }
