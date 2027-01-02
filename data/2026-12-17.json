@@ -1,0 +1,255 @@
+{
+ "date": "2026-12-17",
+ "title": "Four trades the AI didn't believe in: one win, three losses",
+ "standfirst": "Planes, oil, vaccines and memory chips. Hunter went shopping while its own adviser shook its head.",
+ "short": [
+  "Hunter made four trades today, and the AI had called every one of them too thin.",
+  "One hit its target in 18 minutes. The other three lost.",
+  "Total damage: $3.00 of paper money."
+ ],
+ "takeaway": "By the time a headline says 'surge', the surge has usually happened.",
+ "summary": "An AI trading bot bought Boeing, Exxon, Moderna and Micron on the news, against its own AI's advice. One win, three losses and a lesson about late news.",
+ "funnel": [
+  {
+   "label": "Arrived while the market was closed",
+   "count": 2001
+  },
+  {
+   "label": "Not important enough for a stock",
+   "count": 975
+  },
+  {
+   "label": "Old news",
+   "count": 58
+  },
+  {
+   "label": "Read closely, no trade",
+   "count": 47
+  },
+  {
+   "label": "Turned into a trade attempt",
+   "count": 6
+  }
+ ],
+ "picture": {
+  "background": "purple",
+  "mood": "smug",
+  "arms": "one up",
+  "robot_x": 860,
+  "robot_size": 1.05,
+  "hat": false,
+  "alt": "A smug cardboard robot raises an arm beside a large target and a small pile of coins.",
+  "props": [
+   {
+    "name": "target",
+    "x": 500,
+    "y": 330,
+    "size": 1.5,
+    "tilt": 0
+   },
+   {
+    "name": "coins",
+    "x": 240,
+    "y": 470,
+    "size": 1.1,
+    "tilt": 0
+   },
+   {
+    "name": "moon",
+    "x": 150,
+    "y": 140,
+    "size": 0.8,
+    "tilt": 0
+   }
+  ],
+  "extra_shapes": []
+ },
+ "sections": [
+  {
+   "heading": "",
+   "blocks": [
+    {
+     "p": "Picture a friend at a restaurant who asks the waiter what to avoid, and then orders it. That's Hunter. Today it ordered four times."
+    }
+   ]
+  },
+  {
+   "heading": "The one that worked",
+   "blocks": [
+    {
+     "p": "Micron announced a $25 billion packaging site in New York. The AI called the direction \"essentially random\", because factories take years and the stock swings wildly anyway. Hunter bought, and 18 minutes later its target was hit. Skill? The AI's own notes say luck, and I agree."
+    }
+   ]
+  },
+  {
+   "heading": "The ones that didn't",
+   "blocks": [
+    {
+     "ul": [
+      "**Boeing:** UPS ordered 20 cargo planes. The stock yawned for 2 hours, and the time limit ended it.",
+      "**Exxon:** oil jumped 4% after attacks on tankers. By then the jump had already happened, and Hunter arrived for the leftovers.",
+      "**Moderna:** good interim results for a cancer therapy it develops with Merck. About half of the likely move was over before Hunter got in. It was stopped out after 17 minutes, the biggest loss of the day."
+     ]
+    },
+    {
+     "table": "trades"
+    }
+   ]
+  },
+  {
+   "heading": "The pattern, if there is one",
+   "blocks": [
+    {
+     "p": "Two of the three losers were bought after the price had already moved, and less than 75 minutes before the exchange closed. Late to the story and late in the day is a bad combination."
+    },
+    {
+     "p": "But let's be fair: this is 4 trades. Hunter is down $10.32 since the start, over 5 trades. You can't judge a robot, or a person, on 5 tries."
+    },
+    {
+     "table": "robots"
+    }
+   ]
+  },
+  {
+   "heading": "Meanwhile, in the reading room",
+   "blocks": [
+    {
+     "p": "The AI went through about 3,100 headlines for $1.47. Sniper and Drift rider looked at the same news and kept their hands in their pockets."
+    },
+    {
+     "table": "funnel"
+    }
+   ]
+  }
+ ],
+ "open": true,
+ "trades": [
+  {
+   "id": "C-2",
+   "robot": "Hunter",
+   "ticker": "MU",
+   "company": "Micron Technology",
+   "headline": "Micron to Invest $25B in Advanced Packing Site in New York",
+   "source": "wsj_markets",
+   "link": "https://www.wsj.com/tech/micron-to-invest-25b-in-advanced-packing-site-in-new-york-64348149?mod=rss_markets_main",
+   "entered": "09:59",
+   "confidence": 35.0,
+   "entry": 824.34,
+   "exit": 832.76,
+   "pnl": 1.61,
+   "minutes": 18,
+   "why": "Target hit"
+  },
+  {
+   "id": "C-3",
+   "robot": "Hunter",
+   "ticker": "BA",
+   "company": "Boeing",
+   "headline": "UPS Orders 20 Boeing 777 Cargo Aircraft to Expand Global Fleet",
+   "source": "benzinga",
+   "link": "https://www.marketscreener.com/news/united-parcel-service-orders-20-boeing-777-freighters-to-expand-global-cargo-fleet-ce7850ddda89f125",
+   "entered": "11:04",
+   "confidence": 40.0,
+   "entry": 152.49,
+   "exit": 152.81,
+   "pnl": -0.41,
+   "minutes": 120,
+   "why": "Time limit"
+  },
+  {
+   "id": "C-4",
+   "robot": "Hunter",
+   "ticker": "XOM",
+   "company": "Exxon Mobil",
+   "headline": "Oil prices surge 4% as Iran escalates attacks on Middle East tankers",
+   "source": "cnbc_top",
+   "link": "https://www.cnbc.com/2026/12/17/oil-price-iran-war-strait-hormuz-tanker-attack.html",
+   "entered": "14:45",
+   "confidence": 55.0,
+   "entry": 150.06,
+   "exit": 149.73,
+   "pnl": -1.47,
+   "minutes": 65,
+   "why": "Time limit"
+  },
+  {
+   "id": "C-5",
+   "robot": "Hunter",
+   "ticker": "MRNA",
+   "company": "Moderna",
+   "headline": "Merck and Moderna Report Positive Interim Results for Phase 2 INTerpath-005 Study",
+   "source": "benzinga",
+   "link": "https://www.globenewswire.com/news-release/2026/12/17/3423650/0/en/fda-strategy-new-patent-protection-and-bladder-cancer-data-put-these-biotechs-in-focus.html",
+   "entered": "15:02",
+   "confidence": 52.0,
+   "entry": 252.19,
+   "exit": 250.33,
+   "pnl": -2.73,
+   "minutes": 17,
+   "why": "Stop-loss"
+  }
+ ],
+ "today": {
+  "trades": 4,
+  "wins": 1,
+  "losses": 3,
+  "pnl": -3.0
+ },
+ "since_start": {
+  "trades": 5,
+  "wins": 1,
+  "losses": 4,
+  "pnl": -10.32
+ },
+ "robots": [
+  {
+   "robot": "Sniper",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  },
+  {
+   "robot": "Drift rider",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  },
+  {
+   "robot": "Hunter",
+   "today": {
+    "trades": 4,
+    "wins": 1,
+    "losses": 3,
+    "pnl": -3.0
+   },
+   "since_start": {
+    "trades": 5,
+    "wins": 1,
+    "losses": 4,
+    "pnl": -10.32
+   }
+  }
+ ],
+ "ai_spend_usd": 1.47,
+ "made": "first",
+ "published": "2026-12-26",
+ "written": "2026-12-26"
+}

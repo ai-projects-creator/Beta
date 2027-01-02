@@ -1,0 +1,262 @@
+{
+ "date": "2026-12-18",
+ "title": "Two robots slept, one made 26 cents",
+ "standfirst": "Hunter won twice, lost twice, and finished the week's last session with enough profit for a quarter of a coffee.",
+ "short": [
+  "Hunter closed four trades: two wins, two losses, $0.26 up in paper money.",
+  "Its fastest win took 12 minutes. The AI had called the news 'immaterial'.",
+  "The weight-loss drug trade lost, because the good news was no surprise."
+ ],
+ "takeaway": "Good news that everyone expected isn't news.",
+ "summary": "A trading bot's Friday: four paper trades, two wins and $0.26 of profit. Why good news about a weight-loss drug still ended in a loss.",
+ "funnel": [
+  {
+   "label": "Arrived while the market was closed",
+   "count": 1458
+  },
+  {
+   "label": "Not important enough for a stock",
+   "count": 757
+  },
+  {
+   "label": "Old news",
+   "count": 54
+  },
+  {
+   "label": "Read closely, no trade",
+   "count": 33
+  },
+  {
+   "label": "Turned into a trade attempt",
+   "count": 6
+  }
+ ],
+ "picture": {
+  "background": "night",
+  "mood": "sleepy",
+  "arms": "down",
+  "robot_x": 430,
+  "robot_size": 1.1,
+  "hat": false,
+  "alt": "A cardboard robot sleeps under a paper moon and stars, next to a pile of unread newspapers.",
+  "props": [
+   {
+    "name": "moon",
+    "x": 900,
+    "y": 170,
+    "size": 1.2,
+    "tilt": 0
+   },
+   {
+    "name": "stars",
+    "x": 1060,
+    "y": 250,
+    "size": 1,
+    "tilt": 0
+   },
+   {
+    "name": "newspapers",
+    "x": 860,
+    "y": 490,
+    "size": 0.9,
+    "tilt": 0
+   }
+  ],
+  "extra_shapes": []
+ },
+ "sections": [
+  {
+   "heading": "",
+   "blocks": [
+    {
+     "p": "A major new obesity shot gets approved. The company's stock should go up, right? Hunter thought so. It was out again half an hour later, at a loss."
+    }
+   ]
+  },
+  {
+   "heading": "When good news does nothing",
+   "blocks": [
+    {
+     "p": "Novo Nordisk won approval for a stronger version of its obesity shot. The AI warned that the market had probably seen this coming. Prices move on **surprises**, not on good news. If everybody expects the approval, it is in the price long before the headline."
+    }
+   ]
+  },
+  {
+   "heading": "Two small wins",
+   "blocks": [
+    {
+     "ul": [
+      "**Exxon Mobil:** a bank upgraded its rating. It took almost 2 hours, but the target was hit.",
+      "**SoFi:** a partnership around its digital dollar. Target hit in 12 minutes, on news the AI had called \"immaterial\". So much for that."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "And a photo finish",
+   "blocks": [
+    {
+     "p": "Hunter bought Carnival after its yearly results, with less than 2 hours until the closing bell. The price even went up a little. After costs it was still a loss: $0.58."
+    },
+    {
+     "table": "trades"
+    }
+   ]
+  },
+  {
+   "heading": "What 26 cents tells us",
+   "blocks": [
+    {
+     "p": "Nothing. That's the honest answer. The wins and the losses came from the same kind of weak call, and with amounts this small, costs decide a lot."
+    },
+    {
+     "p": "So far the AI has guessed the direction right 45 out of 82 times. That sounds like a little more than half, but with so few cases it could still be pure chance."
+    },
+    {
+     "table": "robots"
+    }
+   ]
+  },
+  {
+   "heading": "Most news arrives at the wrong time",
+   "blocks": [
+    {
+     "p": "More than half of today's headlines came in while the market was closed."
+    },
+    {
+     "table": "funnel"
+    }
+   ]
+  }
+ ],
+ "open": true,
+ "trades": [
+  {
+   "id": "C-6",
+   "robot": "Hunter",
+   "ticker": "XOM",
+   "company": "Exxon Mobil",
+   "headline": "Mizuho Securities Upgrades Exxon Mobil to Outperform",
+   "source": "benzinga",
+   "link": "https://www.marketscreener.com/news/mizuho-securities-upgrades-exxon-mobil-to-outperform-from-neutral-192-price-target-ce7850d2d88aff27",
+   "entered": "09:37",
+   "confidence": 52.0,
+   "entry": 152.07,
+   "exit": 153.62,
+   "pnl": 1.61,
+   "minutes": 111,
+   "why": "Target hit"
+  },
+  {
+   "id": "C-7",
+   "robot": "Hunter",
+   "ticker": "SOFI",
+   "company": "SoFi Technologies",
+   "headline": "EDX Markets Partners with SoFi to List SoFiUSD, Support Tokenized Deposits and Enhance Crypto Trading Liquidity",
+   "source": "prnewswire",
+   "link": "https://www.prnewswire.com/news-releases/edx-markets-partners-with-sofi-to-list-sofiusd-support-tokenized-deposits-and-enhance-crypto-trading-liquidity-302971816.html",
+   "entered": "10:08",
+   "confidence": 40.0,
+   "entry": 12.73,
+   "exit": 12.86,
+   "pnl": 1.53,
+   "minutes": 12,
+   "why": "Target hit"
+  },
+  {
+   "id": "C-8",
+   "robot": "Hunter",
+   "ticker": "NVO",
+   "company": "Novo Nordisk",
+   "headline": "Novo Wins Approval for Stronger Obesity Shot (Video)",
+   "source": "bloomberg_markets",
+   "link": "https://www.bloomberg.com/news/videos/2026-12-18/novo-wins-approval-for-stronger-obesity-shot-video",
+   "entered": "11:02",
+   "confidence": 40.0,
+   "entry": 38.88,
+   "exit": 38.65,
+   "pnl": -2.3,
+   "minutes": 31,
+   "why": "Stop-loss"
+  },
+  {
+   "id": "C-9",
+   "robot": "Hunter",
+   "ticker": "CCL",
+   "company": "Carnival",
+   "headline": "Carnival Corporation Reports Fourth Quarter and Full Year 2026 Financial Results",
+   "source": "benzinga",
+   "link": "https://www.prnewswire.com/news-releases/carnival-corporation-outperforms-guidance-delivering-best-ever-full-year-revenues-net-yields-and-adjusted-net-income-302971393.html",
+   "entered": "14:05",
+   "confidence": 45.0,
+   "entry": 31.48,
+   "exit": 31.52,
+   "pnl": -0.58,
+   "minutes": 105,
+   "why": "End of day"
+  }
+ ],
+ "today": {
+  "trades": 4,
+  "wins": 2,
+  "losses": 2,
+  "pnl": 0.26
+ },
+ "since_start": {
+  "trades": 9,
+  "wins": 3,
+  "losses": 6,
+  "pnl": -10.07
+ },
+ "robots": [
+  {
+   "robot": "Sniper",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  },
+  {
+   "robot": "Drift rider",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  },
+  {
+   "robot": "Hunter",
+   "today": {
+    "trades": 4,
+    "wins": 2,
+    "losses": 2,
+    "pnl": 0.26
+   },
+   "since_start": {
+    "trades": 9,
+    "wins": 3,
+    "losses": 6,
+    "pnl": -10.06
+   }
+  }
+ ],
+ "ai_spend_usd": 1.08,
+ "made": "first",
+ "published": "2026-12-26",
+ "written": "2026-12-26"
+}

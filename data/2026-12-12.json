@@ -1,0 +1,173 @@
+{
+ "date": "2026-12-12",
+ "title": "Can a robot make money by reading the news? We're about to find out",
+ "standfirst": "The plan: an AI that reads breaking headlines and trades US stocks on its own. The budget: play money, and lots of patience.",
+ "short": [
+  "An AI agent will read the news and trade US stocks with no human approving anything.",
+  "It only gets paper money, but it pays realistic costs on every trade.",
+  "Three versions with different personalities will race each other."
+ ],
+ "takeaway": "The AI reads. The rules act. And nobody gets to press 'approve'.",
+ "summary": "An AI agent that reads breaking news and trades US stocks on its own, with paper money only. Three versions, one honest race. Here is the plan.",
+ "funnel": [],
+ "picture": {
+  "background": "blue",
+  "mood": "happy",
+  "arms": "one up",
+  "robot_x": 330,
+  "robot_size": 1.1,
+  "hat": false,
+  "alt": "A cardboard robot waves beside a large blueprint, a wrench and a pile of newspapers.",
+  "props": [
+   {
+    "name": "blueprint",
+    "x": 800,
+    "y": 250,
+    "size": 1.7,
+    "tilt": -6
+   },
+   {
+    "name": "wrench",
+    "x": 1080,
+    "y": 420,
+    "size": 1.1,
+    "tilt": 20
+   },
+   {
+    "name": "newspapers",
+    "x": 720,
+    "y": 490,
+    "size": 0.8,
+    "tilt": 0
+   }
+  ],
+  "extra_shapes": []
+ },
+ "sections": [
+  {
+   "heading": "",
+   "blocks": [
+    {
+     "p": "Most people who meet a trading bot meet a promise. This one starts with a confession: nothing is built yet, nobody knows if it works, and that is the point of writing it down."
+    }
+   ]
+  },
+  {
+   "heading": "The idea in one paragraph",
+   "blocks": [
+    {
+     "p": "A robot watches a list of news sources all day. When a headline touches a stock on its approved list, an AI asks two questions: how much does this matter, and is it really new? Then a plain set of rules, not the AI, decides whether to buy, how much, and when to get out. No human approves a single trade."
+    }
+   ]
+  },
+  {
+   "heading": "Why it can't win on speed",
+   "blocks": [
+    {
+     "p": "Professional trading desks react in milliseconds. A hobby project on a €25-a-month AI budget does not. So the bet is a different one: look at stocks that take longer to react, and read the news **better** instead of faster. Whether that works is exactly what we want to find out."
+    }
+   ]
+  },
+  {
+   "heading": "Three robots, one race",
+   "blocks": [
+    {
+     "p": "Instead of guessing which style is best, all three run side by side, each with $1,000 of paper money."
+    },
+    {
+     "ul": [
+      "**Sniper** is picky. Few trades, tight limits, out before the closing bell.",
+      "**Drift rider** is patient. It can hold a trade for days while the price keeps moving its way.",
+      "**Allocator** is restless. Many small trades, and it swaps the weakest one out when the cash runs low."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "The house rules",
+   "blocks": [
+    {
+     "ul": [
+      "Paper money only.",
+      "Realistic costs on every trade, so the results can't flatter us.",
+      "Only stocks on the approved list.",
+      "Everything gets logged, wins and embarrassments alike."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "What would count as success?",
+   "blocks": [
+    {
+     "p": "Not a green day. Success is enough finished trades to say something real, and a clear answer on which style, if any, survives the costs. \"None of them work\" would be a perfectly good answer too. Today's score: 0 trades and $0."
+    }
+   ]
+  }
+ ],
+ "open": false,
+ "trades": [],
+ "today": {
+  "trades": 0,
+  "wins": 0,
+  "losses": 0,
+  "pnl": 0
+ },
+ "since_start": {
+  "trades": 0,
+  "wins": 0,
+  "losses": 0,
+  "pnl": 0
+ },
+ "robots": [
+  {
+   "robot": "Sniper",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  },
+  {
+   "robot": "Drift rider",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  },
+  {
+   "robot": "Hunter",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  }
+ ],
+ "ai_spend_usd": null,
+ "made": "first",
+ "published": "2026-12-26",
+ "written": "2026-12-26"
+}

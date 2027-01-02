@@ -1,0 +1,238 @@
+{
+ "date": "2026-12-22",
+ "title": "One bank, one opinion, two losing trades",
+ "standfirst": "Hunter thought it was making two different bets. It was making one bet twice.",
+ "short": [
+  "Two headlines about the same Wells Fargo note led to two trades, and both lost.",
+  "A third trade, on robotaxis in London, lost as well.",
+  "The day cost $7.24 in paper money, and the AI had warned about all of it."
+ ],
+ "takeaway": "Two trades on one idea isn't twice the chance. It's one bet, paid for twice.",
+ "summary": "An AI trading bot bought Broadcom and AMD on the same analyst note and lost on both. A small, cheap lesson about spreading your bets.",
+ "funnel": [
+  {
+   "label": "Arrived while the market was closed",
+   "count": 1392
+  },
+  {
+   "label": "Not important enough for a stock",
+   "count": 612
+  },
+  {
+   "label": "Old news",
+   "count": 49
+  },
+  {
+   "label": "Read closely, no trade",
+   "count": 45
+  },
+  {
+   "label": "Turned into a trade attempt",
+   "count": 3
+  }
+ ],
+ "picture": {
+  "background": "pink",
+  "mood": "sad",
+  "arms": "down",
+  "robot_x": 850,
+  "robot_size": 1.05,
+  "hat": false,
+  "alt": "A sad cardboard robot next to two identical piles of newspapers under a red umbrella.",
+  "props": [
+   {
+    "name": "newspapers",
+    "x": 250,
+    "y": 470,
+    "size": 1.05,
+    "tilt": 0
+   },
+   {
+    "name": "newspapers",
+    "x": 520,
+    "y": 470,
+    "size": 1.05,
+    "tilt": 0
+   },
+   {
+    "name": "umbrella",
+    "x": 380,
+    "y": 190,
+    "size": 1.1,
+    "tilt": -10
+   }
+  ],
+  "extra_shapes": []
+ },
+ "sections": [
+  {
+   "heading": "",
+   "blocks": [
+    {
+     "p": "You read a restaurant review in one newspaper and then find the same review in another. Is the food now twice as good?"
+    }
+   ]
+  },
+  {
+   "heading": "The same note, twice",
+   "blocks": [
+    {
+     "p": "Wells Fargo named its favourite chip stocks for next year. One headline mentioned Broadcom, and Hunter bought Broadcom. An hour and a half later another headline mentioned AMD **and** Broadcom. It was the same bank, the same list and the same opinion. Hunter bought AMD."
+    },
+    {
+     "p": "It looked like two trades on two companies. In truth it was one idea, bought twice, and when the idea didn't work, both went down."
+    }
+   ]
+  },
+  {
+   "heading": "Robotaxis to the rescue? No",
+   "blocks": [
+    {
+     "p": "Uber is bringing self-driving cars to London together with WeRide. Fun news, but the stock didn't blink and the story had been around before. Hunter closed it after 46 minutes, just before the end of the session, with another small loss."
+    },
+    {
+     "table": "trades"
+    }
+   ]
+  },
+  {
+   "heading": "The warning was right there",
+   "blocks": [
+    {
+     "p": "For all three trades the AI wrote that it saw no edge. It expected moves between 0.15% and 0.3%. A stock like AMD wobbles more than that while you make coffee."
+    },
+    {
+     "p": "Hunter is now $18.82 down over 16 trades. It is still a small sample, but it's starting to lean the wrong way."
+    },
+    {
+     "table": "robots"
+    }
+   ]
+  },
+  {
+   "heading": "Is the AI any good at guessing?",
+   "blocks": [
+    {
+     "p": "So far it got the direction right 57 out of 110 times. That's 52%, and a coin does 50%."
+    },
+    {
+     "table": "funnel"
+    }
+   ]
+  }
+ ],
+ "open": true,
+ "trades": [
+  {
+   "id": "C-14",
+   "robot": "Hunter",
+   "ticker": "AVGO",
+   "company": "Broadcom",
+   "headline": "Wells Fargo Names Broadcom a Top Pick for 2027",
+   "source": "benzinga",
+   "link": "https://www.moomoo.com/news/flash/1008295229/wells-fargo-names-amd-and-broadcom-as-top-picks-for",
+   "entered": "09:34",
+   "confidence": 40.0,
+   "entry": 384.16,
+   "exit": 380.88,
+   "pnl": -3.06,
+   "minutes": 26,
+   "why": "Stop-loss"
+  },
+  {
+   "id": "C-15",
+   "robot": "Hunter",
+   "ticker": "AMD",
+   "company": "Advanced Micro Devices",
+   "headline": "Wells Fargo Names AMD and Broadcom as Top Picks for 2027",
+   "source": "benzinga",
+   "link": "https://www.moomoo.com/news/flash/1008295229/wells-fargo-names-amd-and-broadcom-as-top-picks-for",
+   "entered": "11:04",
+   "confidence": 40.0,
+   "entry": 470.09,
+   "exit": 467.01,
+   "pnl": -2.56,
+   "minutes": 77,
+   "why": "Stop-loss"
+  },
+  {
+   "id": "C-16",
+   "robot": "Hunter",
+   "ticker": "UBER",
+   "company": "Uber",
+   "headline": "Uber to Bring WeRide Autonomous Vehicles to London",
+   "source": "benzinga",
+   "link": "https://www.marketscreener.com/news/uber-to-bring-weride-autonomous-vehicles-to-london-ce7959dad989fe27",
+   "entered": "15:04",
+   "confidence": 35.0,
+   "entry": 61.1,
+   "exit": 60.92,
+   "pnl": -1.62,
+   "minutes": 46,
+   "why": "Time limit"
+  }
+ ],
+ "today": {
+  "trades": 3,
+  "wins": 0,
+  "losses": 3,
+  "pnl": -7.24
+ },
+ "since_start": {
+  "trades": 16,
+  "wins": 5,
+  "losses": 11,
+  "pnl": -18.82
+ },
+ "robots": [
+  {
+   "robot": "Sniper",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  },
+  {
+   "robot": "Drift rider",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  },
+  {
+   "robot": "Hunter",
+   "today": {
+    "trades": 3,
+    "wins": 0,
+    "losses": 3,
+    "pnl": -7.24
+   },
+   "since_start": {
+    "trades": 16,
+    "wins": 5,
+    "losses": 11,
+    "pnl": -18.82
+   }
+  }
+ ],
+ "ai_spend_usd": 1.23,
+ "made": "first",
+ "published": "2026-12-26",
+ "written": "2026-12-26"
+}

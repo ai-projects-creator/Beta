@@ -1,0 +1,168 @@
+{
+ "date": "2026-12-13",
+ "title": "We built a trading robot in a day. It made exactly $0",
+ "standfirst": "Twenty news sources, two AI models, three paper accounts and one very quiet Sunday.",
+ "short": [
+  "The whole system was built in a day: news in, decisions out, no human in between.",
+  "A cheap AI skims every headline and a smarter one studies the few that matter.",
+  "The market was closed, so the first score is a clean zero."
+ ],
+ "takeaway": "A flat day is not a win or a loss. It's a blank scoreboard.",
+ "summary": "20 news sources, a two-step AI and three paper accounts of $1,000, all built in a day. This is how the trading robot works, and why it made $0.",
+ "funnel": [
+  {
+   "label": "Older items loaded in",
+   "count": 447
+  },
+  {
+   "label": "Arrived while the market was closed",
+   "count": 27
+  }
+ ],
+ "picture": {
+  "background": "yellow",
+  "mood": "sleepy",
+  "arms": "up",
+  "robot_x": 820,
+  "robot_size": 1.1,
+  "hat": false,
+  "alt": "A sleepy cardboard robot stretches its arms next to turning gears, a laptop and a cup of coffee.",
+  "props": [
+   {
+    "name": "gears",
+    "x": 420,
+    "y": 400,
+    "size": 1.5,
+    "tilt": 0
+   },
+   {
+    "name": "coffee",
+    "x": 190,
+    "y": 470,
+    "size": 1.1,
+    "tilt": 0
+   },
+   {
+    "name": "laptop",
+    "x": 510,
+    "y": 140,
+    "size": 1.1,
+    "tilt": -5
+   }
+  ],
+  "extra_shapes": []
+ },
+ "sections": [
+  {
+   "heading": "",
+   "blocks": [
+    {
+     "p": "Its first profit is $0.00, and honestly, that is perfect. The robot woke up on a Sunday, when the US stock market is closed. It did what any of us would do: it read old newspapers."
+    }
+   ]
+  },
+  {
+   "heading": "How the robot thinks",
+   "blocks": [
+    {
+     "p": "Think of a newsroom with two editors. The first, a small and cheap AI, skims **every** headline and throws most of them away. The second, a smarter one, gets only the promising stories and works out what they could mean for a stock. After that a set of fixed rules decides, so the AI can have opinions but can't get carried away."
+    },
+    {
+     "p": "It listens to 20 news sources, weighted by quality, and to the official filings that companies send to the US regulator."
+    }
+   ]
+  },
+  {
+   "heading": "Why the paper money hurts a little",
+   "blocks": [
+    {
+     "p": "It would be easy to cheat here. Paper trading usually pretends you always get the price on the screen. Ours doesn't: every trade is priced again with the spread, slippage and commission a real one would pay. If the robots ever look good, they will have earned it."
+    }
+   ]
+  },
+  {
+   "heading": "The first reading session",
+   "blocks": [
+    {
+     "p": "The table shows what came in: mostly older stories used to warm up the system, plus a few that arrived while the market was closed."
+    },
+    {
+     "table": "funnel"
+    }
+   ]
+  },
+  {
+   "heading": "What happens next",
+   "blocks": [
+    {
+     "p": "Tomorrow is the first real market day. The AI will grade itself as it goes, but not on a handful of cases: it waits for 30 confident calls before it may suggest a change to its own rules. Right now it has 0. Patience is the feature."
+    }
+   ]
+  }
+ ],
+ "open": false,
+ "trades": [],
+ "today": {
+  "trades": 0,
+  "wins": 0,
+  "losses": 0,
+  "pnl": 0
+ },
+ "since_start": {
+  "trades": 0,
+  "wins": 0,
+  "losses": 0,
+  "pnl": 0
+ },
+ "robots": [
+  {
+   "robot": "Sniper",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  },
+  {
+   "robot": "Drift rider",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  },
+  {
+   "robot": "Hunter",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  }
+ ],
+ "ai_spend_usd": null,
+ "made": "first",
+ "published": "2026-12-26",
+ "written": "2026-12-26"
+}

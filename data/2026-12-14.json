@@ -1,0 +1,195 @@
+{
+ "date": "2026-12-14",
+ "title": "Our robot read 3,500 headlines and bought nothing. Part of it was our fault",
+ "standfirst": "First live day on the market. The AI was grading the news on the wrong scale, and nobody had told it.",
+ "short": [
+  "On its first live day the robot read about 3,500 headlines and made 0 trades.",
+  "A bug made it score every story from 0 to 3 instead of 0 to 100, so nothing looked important.",
+  "After the fix 27 stories got a closer look, and the AI said no to all of them."
+ ],
+ "takeaway": "We asked an AI for a score and forgot to say out of how many.",
+ "summary": "On day 1 our AI trading bot read 3,500 headlines and made no trades. One reason: it scored the news out of 3 while we expected a score out of 100.",
+ "funnel": [
+  {
+   "label": "Arrived while the market was closed",
+   "count": 2532
+  },
+  {
+   "label": "Not important enough for a stock",
+   "count": 1036
+  },
+  {
+   "label": "Old news",
+   "count": 175
+  },
+  {
+   "label": "Read closely, no trade",
+   "count": 27
+  },
+  {
+   "label": "Older items loaded in",
+   "count": 12
+  }
+ ],
+ "picture": {
+  "background": "teal",
+  "mood": "worried",
+  "arms": "down",
+  "robot_x": 300,
+  "robot_size": 1.05,
+  "hat": false,
+  "alt": "A worried cardboard robot watches a big sieve that lets almost no news through.",
+  "props": [
+   {
+    "name": "sieve",
+    "x": 800,
+    "y": 330,
+    "size": 1.9,
+    "tilt": 0
+   },
+   {
+    "name": "newspapers",
+    "x": 1070,
+    "y": 490,
+    "size": 0.8,
+    "tilt": 0
+   },
+   {
+    "name": "newspapers",
+    "x": 560,
+    "y": 500,
+    "size": 0.7,
+    "tilt": 0
+   }
+  ],
+  "extra_shapes": []
+ },
+ "sections": [
+  {
+   "heading": "",
+   "blocks": [
+    {
+     "p": "Imagine a teacher who marks every exam with a 2, while the school needs a 35 to pass. The whole class fails. That was our robot this morning."
+    }
+   ]
+  },
+  {
+   "heading": "The bug",
+   "blocks": [
+    {
+     "p": "The first AI gives every headline a score for how much it matters. We needed a number from 0 to 100. We never said so. It quietly used 0 to 3, and every story in the world fell below the bar."
+    },
+    {
+     "p": "The market opened, the news poured in, and the robot shrugged at all of it. One sentence in the instructions fixed it."
+    }
+   ]
+  },
+  {
+   "heading": "After the fix",
+   "blocks": [
+    {
+     "p": "Now the scores made sense, and still very little got through. Of all the day's headlines, 27 reached the smarter AI for a proper read. It said \"no trade\" 27 times."
+    },
+    {
+     "table": "funnel"
+    }
+   ]
+  },
+  {
+   "heading": "Too few stocks to care about",
+   "blocks": [
+    {
+     "p": "One more reason for the silence: the robot only followed 55 stocks. So we tested which others tend to jump on news and grew the list to 111. Each stock's test score is saved, so the ones that don't earn their place can go later."
+    }
+   ]
+  },
+  {
+   "heading": "Teaching it to check itself",
+   "blocks": [
+    {
+     "ul": [
+      "Every headline is now logged with its score and what the price did 1 hour and 4 hours later. The AI can't hide from its own predictions.",
+      "It may suggest changes to its own rules, but only when at least 30 cases show a real pattern.",
+      "All this reading cost about $0.64 for the day."
+     ]
+    }
+   ]
+  },
+  {
+   "heading": "The honest part",
+   "blocks": [
+    {
+     "p": "All three robots end the day with the $1,000 of paper money they started with. One empty day tells us nothing about who is best. It does tell us to spell out the scale next time."
+    },
+    {
+     "table": "robots"
+    }
+   ]
+  }
+ ],
+ "open": true,
+ "trades": [],
+ "today": {
+  "trades": 0,
+  "wins": 0,
+  "losses": 0,
+  "pnl": 0
+ },
+ "since_start": {
+  "trades": 0,
+  "wins": 0,
+  "losses": 0,
+  "pnl": 0
+ },
+ "robots": [
+  {
+   "robot": "Sniper",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  },
+  {
+   "robot": "Drift rider",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  },
+  {
+   "robot": "Hunter",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  }
+ ],
+ "ai_spend_usd": 0.7,
+ "made": "first",
+ "published": "2026-12-26",
+ "written": "2026-12-26"
+}

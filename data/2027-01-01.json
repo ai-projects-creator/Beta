@@ -1,0 +1,436 @@
+{
+ "date": "2027-01-01",
+ "title": "Our AI was right 3 times in 4. Then we asked who had done the work",
+ "standfirst": "The stock market was closed for New Year's Day, which left time for an awkward question about December's good grades.",
+ "short": [
+  "Our AI now gets a second score that compares each of its calls with how the whole market did over the same days.",
+  "In December about 3 in 4 of its \"buy\" calls were right, mostly because the market as a whole was rising.",
+  "No trade was opened or closed on New Year's Day, and 2 oil-related positions are still open."
+ ],
+ "takeaway": "Before you praise the duck, check whether someone is filling the bath.",
+ "summary": "AI trading bot on paper money until it proves itself: its stock calls are now scored against the S&P 500 too.",
+ "funnel": [
+  {
+   "label": "Skipped because the market was closed",
+   "count": 309
+  },
+  {
+   "label": "Older item filled in afterwards",
+   "count": 1
+  }
+ ],
+ "picture": {
+  "background": "green",
+  "mood": "smug",
+  "arms": "one up",
+  "robot_x": 320,
+  "robot_size": 1.0,
+  "hat": false,
+  "props": [
+   {
+    "name": "magnifier",
+    "x": 970,
+    "y": 170,
+    "size": 0.8,
+    "tilt": -10
+   }
+  ],
+  "extra_shapes": [
+   {
+    "color": "white",
+    "points": [
+     [
+      640,
+      420
+     ],
+     [
+      1080,
+      420
+     ],
+     [
+      1040,
+      540
+     ],
+     [
+      990,
+      560
+     ],
+     [
+      730,
+      560
+     ],
+     [
+      680,
+      540
+     ]
+    ]
+   },
+   {
+    "color": "gray",
+    "points": [
+     [
+      720,
+      555
+     ],
+     [
+      760,
+      555
+     ],
+     [
+      745,
+      575
+     ],
+     [
+      710,
+      575
+     ]
+    ]
+   },
+   {
+    "color": "gray",
+    "points": [
+     [
+      960,
+      555
+     ],
+     [
+      1000,
+      555
+     ],
+     [
+      1010,
+      575
+     ],
+     [
+      975,
+      575
+     ]
+    ]
+   },
+   {
+    "color": "blue",
+    "points": [
+     [
+      640,
+      405
+     ],
+     [
+      700,
+      372
+     ],
+     [
+      770,
+      390
+     ],
+     [
+      850,
+      370
+     ],
+     [
+      940,
+      390
+     ],
+     [
+      1010,
+      372
+     ],
+     [
+      1080,
+      405
+     ]
+    ]
+   },
+   {
+    "color": "gray",
+    "points": [
+     [
+      620,
+      400
+     ],
+     [
+      1100,
+      400
+     ],
+     [
+      1100,
+      428
+     ],
+     [
+      620,
+      428
+     ]
+    ]
+   },
+   {
+    "color": "yellow",
+    "points": [
+     [
+      790,
+      335
+     ],
+     [
+      850,
+      325
+     ],
+     [
+      900,
+      335
+     ],
+     [
+      950,
+      305
+     ],
+     [
+      940,
+      360
+     ],
+     [
+      900,
+      392
+     ],
+     [
+      830,
+      392
+     ],
+     [
+      795,
+      370
+     ]
+    ]
+   },
+   {
+    "color": "yellow",
+    "points": [
+     [
+      780,
+      275
+     ],
+     [
+      810,
+      255
+     ],
+     [
+      842,
+      262
+     ],
+     [
+      858,
+      290
+     ],
+     [
+      848,
+      325
+     ],
+     [
+      815,
+      342
+     ],
+     [
+      785,
+      325
+     ],
+     [
+      775,
+      300
+     ]
+    ]
+   },
+   {
+    "color": "orange",
+    "points": [
+     [
+      778,
+      290
+     ],
+     [
+      740,
+      305
+     ],
+     [
+      780,
+      316
+     ]
+    ]
+   },
+   {
+    "color": "ink",
+    "points": [
+     [
+      800,
+      280
+     ],
+     [
+      811,
+      280
+     ],
+     [
+      811,
+      292
+     ],
+     [
+      800,
+      292
+     ]
+    ]
+   }
+  ],
+  "alt": "A smug cardboard robot raises one arm next to a paper bathtub where a yellow rubber duck floats on blue water, with a magnifying glass above."
+ },
+ "sections": [
+  {
+   "heading": "",
+   "blocks": [
+    {
+     "p": "A rubber duck in a filling bathtub goes up. It would be generous to congratulate the duck."
+    },
+    {
+     "p": "Our AI had a bit of a duck December. About 3 in 4 of its \"buy\" calls were right, meaning the stock had made money 5 days later. A lovely number. The catch is that the whole market was mostly rising too."
+    }
+   ]
+  },
+  {
+   "heading": "A second line on the report card",
+   "blocks": [
+    {
+     "p": "So from now on every call gets 2 marks. The first asks what it always asked: did the stock make money over 5 days? That still matters, because profit is profit."
+    },
+    {
+     "p": "The second asks whether the stock did better than the S&P 500, a list of 500 large US companies that stands in for the whole market, over the same 5 days. A stock that creeps up while the market races ahead passes the first question and flunks the second."
+    },
+    {
+     "p": "The point is to find out how much of a good result came from **reading the news well** and how much came from the bathwater. People might recognise the problem from any year in which everyone at the office felt like a genius investor."
+    }
+   ]
+  },
+  {
+   "heading": "The humble numbers",
+   "blocks": [
+    {
+     "p": "The AI's own review of itself is already modest. In that separate count it got the direction of a stock right 81 of 174 times, or 47%. With that many tries, this can't be told apart from flipping a coin."
+    },
+    {
+     "p": "And since the start, old and new robot teams together have closed 19 trades: 6 wins, 13 losses, -$21.33. That is a small sample and a red number."
+    },
+    {
+     "p": "For now this is paper money, until the AI proves itself, and whether it ever will is an open question. A score that shows the tide is a small step towards telling skill from luck."
+    }
+   ]
+  },
+  {
+   "heading": "Meanwhile, 2 bets on one story",
+   "blocks": [
+    {
+     "p": "With the market shut, 309 headlines were skipped, and 1 older item was filled in afterwards. The AI bill for the day was $0.03."
+    },
+    {
+     "p": "Hunter, the robot with the hand-picked list of companies, is still holding 2 positions from 31 December. Both are \"long\", which means they gain if the price rises."
+    },
+    {
+     "table": "open"
+    },
+    {
+     "p": "They look like 2 bets, but both came from headlines about oil, and the log treats them as one theme: oil and tension over Iran. The AI had also noted that the moves it expected were small and probably already reflected in the price."
+    }
+   ]
+  },
+  {
+   "heading": "What to watch",
+   "blocks": [
+    {
+     "p": "The 2 positions are still open, so they have no result yet. The things to look for are how they end after costs, and later what the second score says about the calls. A duck that climbs faster than the water would be news."
+    }
+   ]
+  },
+  {
+   "heading": "The numbers",
+   "blocks": [
+    {
+     "table": "funnel"
+    }
+   ]
+  }
+ ],
+ "open": false,
+ "trades": [],
+ "today": {
+  "trades": 0,
+  "wins": 0,
+  "losses": 0,
+  "pnl": 0
+ },
+ "since_start": {
+  "trades": 19,
+  "wins": 6,
+  "losses": 13,
+  "pnl": -21.33
+ },
+ "robots": [
+  {
+   "robot": "Middleweight",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  },
+  {
+   "robot": "Lightweight",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  },
+  {
+   "robot": "Hunter",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  }
+ ],
+ "ai_spend_usd": 0.03,
+ "still_open": [
+  {
+   "company": "Freeport-McMoRan",
+   "side": "long",
+   "opened": "2026-12-31",
+   "trading_day_number": 1,
+   "pnl_so_far": -12.35,
+   "robot": "Hunter"
+  },
+  {
+   "company": "Exxon Mobil",
+   "side": "long",
+   "opened": "2026-12-31",
+   "trading_day_number": 1,
+   "pnl_so_far": 18.51,
+   "robot": "Hunter"
+  }
+ ],
+ "robots_since": "2026-12-30",
+ "made": "daily",
+ "published": "2027-01-01"
+}

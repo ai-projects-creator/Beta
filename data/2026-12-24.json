@@ -1,0 +1,181 @@
+{
+ "date": "2026-12-24",
+ "title": "The hardest thing for a trading robot: doing nothing",
+ "standfirst": "Christmas Eve, a sleepy market, 940 headlines. Even Hunter stayed home.",
+ "short": [
+  "Nobody traded today, and that includes Hunter.",
+  "The AI read 940 headlines for $0.25 and found nothing worth buying.",
+  "Its guesses so far are right 49% of the time, which is a coin flip."
+ ],
+ "takeaway": "940 headlines, zero trades, and nothing went wrong. Good day.",
+ "summary": "On Christmas Eve our AI trading bot read 940 headlines and made no trades. Why doing nothing is a decision too, and what 19 trades have taught us.",
+ "funnel": [
+  {
+   "label": "Arrived while the market was closed",
+   "count": 757
+  },
+  {
+   "label": "Not important enough for a stock",
+   "count": 163
+  },
+  {
+   "label": "Old news",
+   "count": 13
+  },
+  {
+   "label": "Read closely, no trade",
+   "count": 7
+  }
+ ],
+ "picture": {
+  "background": "yellow",
+  "mood": "sleepy",
+  "arms": "down",
+  "robot_x": 400,
+  "robot_size": 1.05,
+  "hat": true,
+  "alt": "A cardboard robot in a winter hat naps beside a decorated paper tree and a gift.",
+  "props": [
+   {
+    "name": "tree",
+    "x": 820,
+    "y": 320,
+    "size": 1.8,
+    "tilt": 0
+   },
+   {
+    "name": "gift",
+    "x": 1040,
+    "y": 480,
+    "size": 0.9,
+    "tilt": 0
+   },
+   {
+    "name": "stars",
+    "x": 620,
+    "y": 150,
+    "size": 0.8,
+    "tilt": 0
+   }
+  ],
+  "extra_shapes": []
+ },
+ "sections": [
+  {
+   "heading": "",
+   "blocks": [
+    {
+     "p": "Nobody writes songs about the trades that weren't made. Let this be the first."
+    }
+   ]
+  },
+  {
+   "heading": "Silent night",
+   "blocks": [
+    {
+     "p": "On Christmas Eve few people trade. Prices can jump for no good reason, and the news is mostly recipes. The AI read 940 headlines, looked closely at 7 and said no to each of them. This time Hunter had nothing to disobey either."
+    },
+    {
+     "table": "funnel"
+    }
+   ]
+  },
+  {
+   "heading": "A look at the scoreboard",
+   "blocks": [
+    {
+     "p": "It's a good evening for some honest bookkeeping."
+    },
+    {
+     "ul": [
+      "**Sniper** has made 0 trades since the start.",
+      "**Drift rider** has made 0 trades since the start.",
+      "**Hunter** has made 19, and is down $21.33 after costs. That is about $1.12 per trade."
+     ]
+    },
+    {
+     "table": "robots"
+    },
+    {
+     "p": "Hunter's losses are small. But look at how steady they are. Each trade pays for the spread, the slippage and the commission before it can earn anything."
+    }
+   ]
+  },
+  {
+   "heading": "Heads or tails?",
+   "blocks": [
+    {
+     "p": "We now know what happened after 142 of the AI's predictions. It got the direction right 69 times. That is 49%, and any coin in your pocket does about as well."
+    },
+    {
+     "p": "That doesn't mean the idea is dead. It means that reading a headline and guessing \"up\" or \"down\" isn't enough. Something has to change, and tomorrow the market is closed. Good time to open up the robots."
+    }
+   ]
+  }
+ ],
+ "open": true,
+ "trades": [],
+ "today": {
+  "trades": 0,
+  "wins": 0,
+  "losses": 0,
+  "pnl": 0
+ },
+ "since_start": {
+  "trades": 19,
+  "wins": 6,
+  "losses": 13,
+  "pnl": -21.33
+ },
+ "robots": [
+  {
+   "robot": "Sniper",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  },
+  {
+   "robot": "Drift rider",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  },
+  {
+   "robot": "Hunter",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 19,
+    "wins": 6,
+    "losses": 13,
+    "pnl": -21.32
+   }
+  }
+ ],
+ "ai_spend_usd": 0.25,
+ "made": "first",
+ "published": "2026-12-26",
+ "written": "2026-12-26"
+}

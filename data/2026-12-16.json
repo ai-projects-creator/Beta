@@ -1,0 +1,229 @@
+{
+ "date": "2026-12-16",
+ "title": "Our robot's first trade lasted one minute. Then the broker said no four times",
+ "standfirst": "A safety net placed above the trapeze, a wallet that was a dollar short, and one trade that actually counted.",
+ "short": [
+  "The first trade died within a minute, because its safety stop sat above the price it had paid.",
+  "The broker then refused four orders in a row, twice because the robot was about a dollar short.",
+  "The one trade that counts lost $7.32 of paper money."
+ ],
+ "takeaway": "It wasn't a bad idea that lost the first trade. It was an old price.",
+ "summary": "An AI trading bot's first trade was over in a minute: its stop-loss sat above the purchase price. Then the broker refused four orders. What went wrong.",
+ "funnel": [
+  {
+   "label": "Arrived while the market was closed",
+   "count": 1774
+  },
+  {
+   "label": "Not important enough for a stock",
+   "count": 922
+  },
+  {
+   "label": "Old news",
+   "count": 83
+  },
+  {
+   "label": "Read closely, no trade",
+   "count": 62
+  },
+  {
+   "label": "Turned into a trade attempt",
+   "count": 6
+  },
+  {
+   "label": "Older items loaded in",
+   "count": 5
+  }
+ ],
+ "picture": {
+  "background": "red",
+  "mood": "worried",
+  "arms": "up",
+  "robot_x": 320,
+  "robot_size": 1.05,
+  "hat": false,
+  "alt": "A startled cardboard robot throws up its arms in front of two stop signs and a pair of plasters.",
+  "props": [
+   {
+    "name": "stop",
+    "x": 660,
+    "y": 360,
+    "size": 1.45,
+    "tilt": 0
+   },
+   {
+    "name": "stop",
+    "x": 860,
+    "y": 330,
+    "size": 1.2,
+    "tilt": 8
+   },
+   {
+    "name": "bandage",
+    "x": 1070,
+    "y": 440,
+    "size": 1.1,
+    "tilt": 10
+   }
+  ],
+  "extra_shapes": []
+ },
+ "sections": [
+  {
+   "heading": "",
+   "blocks": [
+    {
+     "p": "A stop-loss is a safety net: if the price falls to a certain level, you sell and limit the damage. It only works if the net hangs **below** you."
+    }
+   ]
+  },
+  {
+   "heading": "The one-minute trade",
+   "blocks": [
+    {
+     "p": "Hunter bought D-Wave Quantum on news of a $15 million sale. The robot thought the price was $9.07. It really paid $9.00. It had already hung its net based on the old price, so the net ended up above the trapeze. The trade was over in about a minute."
+    },
+    {
+     "p": "The idea was never tested. The robot had simply looked at an old price tag."
+    }
+   ]
+  },
+  {
+   "heading": "\"Computer says no\"",
+   "blocks": [
+    {
+     "p": "Hunter tried four more trades. The broker refused every one."
+    },
+    {
+     "ul": [
+      "**UnitedHealth and Snowflake:** the same old-price problem again.",
+      "**Micron, twice:** not enough cash. The robot had $999.11 and planned to spend all of it, but the broker's price came out a little higher."
+     ]
+    },
+    {
+     "p": "All of that is fixed now. The exits are set from the price it really paid, and 2% of the cash stays in its pocket. When the quoted buying and selling prices are too far apart to trust, it doesn't trade at all."
+    }
+   ]
+  },
+  {
+   "heading": "The trade that counts",
+   "blocks": [
+    {
+     "p": "Hunter got a fresh account after the bug, so the score starts here. Citigroup raised its price target for Celsius, the energy drink company. The AI wasn't impressed and expected a move of just 0.3%. Hunter bought anyway, because that is its job. An hour and 10 minutes later the stop ended it."
+    },
+    {
+     "table": "trades"
+    },
+    {
+     "p": "If you expect to win 0.3% and the costs are bigger than that, even being right doesn't pay."
+    }
+   ]
+  },
+  {
+   "heading": "Where the headlines went",
+   "blocks": [
+    {
+     "table": "funnel"
+    }
+   ]
+  },
+  {
+   "heading": "What to watch tomorrow",
+   "blocks": [
+    {
+     "p": "The AI now has to name a direction for every story, up or down, even when it sees nothing in it. We don't trade on that. We only want to know whether its hunches beat a coin."
+    }
+   ]
+  },
+  {
+   "heading": "The numbers",
+   "blocks": [
+    {
+     "table": "robots"
+    }
+   ]
+  }
+ ],
+ "open": true,
+ "trades": [
+  {
+   "id": "C-1",
+   "robot": "Hunter",
+   "ticker": "CELH",
+   "company": "Celsius Holdings",
+   "headline": "Citigroup Maintains Buy Rating and Raises Price Target for Celsius Holdings",
+   "source": "benzinga",
+   "link": "https://www.moomoo.com/news/post/1007776681/citi-maintains-celsius-holdings-celhus-with-buy-rating-raises-target",
+   "entered": "14:06",
+   "confidence": 40.0,
+   "entry": 34.13,
+   "exit": 33.92,
+   "pnl": -7.32,
+   "minutes": 70,
+   "why": "Stop-loss"
+  }
+ ],
+ "today": {
+  "trades": 1,
+  "wins": 0,
+  "losses": 1,
+  "pnl": -7.32
+ },
+ "since_start": {
+  "trades": 1,
+  "wins": 0,
+  "losses": 1,
+  "pnl": -7.32
+ },
+ "robots": [
+  {
+   "robot": "Sniper",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  },
+  {
+   "robot": "Drift rider",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  },
+  {
+   "robot": "Hunter",
+   "today": {
+    "trades": 1,
+    "wins": 0,
+    "losses": 1,
+    "pnl": -7.32
+   },
+   "since_start": {
+    "trades": 1,
+    "wins": 0,
+    "losses": 1,
+    "pnl": -7.32
+   }
+  }
+ ],
+ "ai_spend_usd": 1.7,
+ "made": "first",
+ "published": "2026-12-26",
+ "written": "2026-12-26"
+}

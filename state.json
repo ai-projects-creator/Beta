@@ -1,0 +1,530 @@
+{
+ "videos": {
+  "week-2026-12-21": {
+   "status": "posted",
+   "caption": "Biggest win $1.55, biggest loss $3.06. 3 cardboard robots, paper money only, and an honest weekly score.\n\nRead the full story on our blog: link in bio, or ai-projects-creator.github.io/Beta/weeks/2026-12-21/\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#PaperTrading #AIAgent #BuildInPublic #StockMarket #WeeklyRecap\n\nThis video was published later, not at the time. It covers Week 2 (21.12.26-25.12.26) and was made on 26.12.26.",
+   "made": 1798306891.1075141,
+   "color": "#e58a2d",
+   "cover": 2449,
+   "hook": "My robot's biggest win was $1.55. Its biggest loss was $3.06. Did the small wins keep up?",
+   "traits": {
+    "kind": "weekly",
+    "opening": "back catalogue",
+    "seconds": 62
+   },
+   "container": "18193448560412044",
+   "posted_at": 1798327909.354421
+  },
+  "intro": {
+   "status": "posted",
+   "made": 1798288181.4732437,
+   "container": "18193353826412044"
+  },
+  "vision": {
+   "status": "posted",
+   "made": 1798289241.724362,
+   "container": "18193355722412044"
+  },
+  "robots": {
+   "status": "posted",
+   "made": 1798289882.384272,
+   "color": "#6a3fb5",
+   "cover": 3400,
+   "container": "18193357231412044"
+  },
+  "decision": {
+   "status": "posted",
+   "made": 1798289883.726555,
+   "color": "#2b50d8",
+   "cover": 2700,
+   "container": "18193357393412044"
+  },
+  "2026-12-14": {
+   "status": "posted",
+   "made": 1798306874.1075141,
+   "color": "#efae1f",
+   "cover": 2449,
+   "hook": "Day 1, and my robot's news screener didn't know scores went up to 100. It scored everything 0 to 3. That got fixed.",
+   "container": "18193418692412044",
+   "caption": "Day 1: a scoring bug, about 3,500 headlines, 27 deep looks and 0 trades. Paper money only.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#BuildInPublic #PaperTrading #AIAgents #AlgoTrading #DevLog\n\nThis video was published later, not at the time. It covers Day 1 (14.12.26) and was made on 26.12.26."
+  },
+  "2026-12-15": {
+   "status": "posted",
+   "caption": "Day 2: the new high-risk version had a very low-risk day. 0 trades, paper money only.\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#papertrading #AIagent #buildinpublic #algotrading #devlog\n\nThis video was published later, not at the time. It covers Day 2 (15.12.26) and was made on 26.12.26.",
+   "made": 1798306875.1075141,
+   "color": "#f09bb8",
+   "cover": 2449,
+   "hook": "My robot has a new daredevil version. It spent the whole day sitting perfectly still.",
+   "traits": {
+    "kind": "daily",
+    "opening": "back catalogue",
+    "seconds": 36
+   },
+   "container": "18193421401412044"
+  },
+  "2026-12-16": {
+   "status": "posted",
+   "caption": "The AI said there was no clear edge. The Hunter bought anyway. Paper money only, so the lesson was free.\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#PaperTrading #AIAgents #BuildInPublic #TradingBot #LessonsLearned\n\nThis video was published later, not at the time. It covers Day 3 (16.12.26) and was made on 26.12.26.",
+   "made": 1798306876.1075141,
+   "color": "#0f7c86",
+   "cover": 2449,
+   "hook": "My robot wrote down \"no clear edge\" and then bought the stock anyway.",
+   "traits": {
+    "kind": "daily",
+    "opening": "back catalogue",
+    "seconds": 51
+   },
+   "container": "18193423714412044"
+  },
+  "2026-12-16-trade": {
+   "status": "posted",
+   "caption": "Good news isn't always big news. My paper-trading robot's AI expected a tiny move, and its high-risk rules bought anyway. One trade proves nothing. Paper money only, not advice.\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#PaperTrading #AIAgents #BuildInPublic #LessonsLearned\n\nThis video was published later, not at the time. It covers Day 3 (16.12.26) and was made on 26.12.26.",
+   "made": 1798306877.1075141,
+   "color": "#e58a2d",
+   "cover": 2045,
+   "hook": "Can good news be too small to matter?",
+   "traits": {
+    "kind": "trade",
+    "opening": "back catalogue",
+    "seconds": 44
+   },
+   "container": "18193424158412044"
+  },
+  "2026-12-17": {
+   "status": "posted",
+   "caption": "The robot paid $1.69 to read the news, then had a $3 losing day. Paper money only, not advice.\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#PaperTrading #AIAgents #BuildInPublic #TradingBot #LessonsLearned\n\nThis video was published later, not at the time. It covers Day 4 (17.12.26) and was made on 26.12.26.",
+   "made": 1798306878.1075141,
+   "color": "#e5482d",
+   "cover": 2449,
+   "hook": "My robot paid $1.69 to read the news, then lost $3 of pretend money.",
+   "traits": {
+    "kind": "daily",
+    "opening": "back catalogue",
+    "seconds": 54
+   },
+   "container": "18193424278412044"
+  },
+  "2026-12-17-trade": {
+   "status": "posted",
+   "caption": "The robot won a paper trade after its AI wrote \"No edge.\" Skill, or a lucky 18 minutes? Paper money only, and not advice.\n\nRead the full story on our blog: link in bio, or ai-projects-creator.github.io/Beta/posts/2026-12-17/\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#PaperTrading #AIAgents #BuildInPublic #TradingBot #Robot\n\nThis video was published later, not at the time. It covers Day 4 (17.12.26) and was made on 26.12.26.",
+   "made": 1798306879.1075141,
+   "color": "#6a3fb5",
+   "cover": 1811,
+   "hook": "Can you win a bet you called random?",
+   "traits": {
+    "kind": "trade",
+    "opening": "back catalogue",
+    "seconds": 43
+   },
+   "container": "18193426900412044"
+  },
+  "2026-12-18": {
+   "status": "posted",
+   "caption": "An approval, a loss, and a day that still ended slightly green. All paper money, and far too few trades to prove anything.\n\nRead the full story on our blog: link in bio, or ai-projects-creator.github.io/Beta/posts/2026-12-18/\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#PaperTrading #AIAgents #BuildInPublic #StockMarket\n\nThis video was published later, not at the time. It covers Day 5 (18.12.26) and was made on 26.12.26.",
+   "made": 1798306880.1075141,
+   "color": "#2b50d8",
+   "cover": 2449,
+   "hook": "Novo Nordisk got an obesity shot approved. My robot still lost money.",
+   "traits": {
+    "kind": "daily",
+    "opening": "back catalogue",
+    "seconds": 55
+   },
+   "container": "18193428379412044",
+   "posted_at": 1798314885.5905664
+  },
+  "2026-12-18-trade": {
+   "status": "posted",
+   "caption": "The price went up a little and the trade still lost. A small story about an AI, a cruise company and trading costs. Paper money only.\n\nRead the full story on our blog: link in bio, or ai-projects-creator.github.io/Beta/posts/2026-12-18/\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#AI #PaperTrading #BuildInPublic #AIAgents #Robots\n\nThis video was published later, not at the time. It covers Day 5 (18.12.26) and was made on 26.12.26.",
+   "made": 1798306881.1075141,
+   "color": "#efae1f",
+   "cover": 2449,
+   "hook": "How do you buy at $31.48, sell at $31.52, and still lose money?",
+   "traits": {
+    "kind": "trade",
+    "opening": "back catalogue",
+    "seconds": 47
+   },
+   "container": "18193431178412044",
+   "posted_at": 1798316593.7279966
+  },
+  "week-2026-12-14": {
+   "status": "posted",
+   "caption": "Week 1 of my paper-trading robots: two never traded, one made 9 trades and finished down $10.06. Pretend money, small sample, no verdict yet.\n\nRead the full story on our blog: link in bio, or ai-projects-creator.github.io/Beta/weeks/2026-12-14/\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#PaperTrading #AIAgents #BuildInPublic #AlgoTrading #StockNews\n\nThis video was published later, not at the time. It covers Week 1 (14.12.26-18.12.26) and was made on 26.12.26.",
+   "made": 1798306882.1075141,
+   "color": "#f09bb8",
+   "cover": 2449,
+   "hook": "The top spot this week is a tie between 2 robots that never traded. Is sitting still smarter?",
+   "traits": {
+    "kind": "weekly",
+    "opening": "back catalogue",
+    "seconds": 62
+   },
+   "container": "18193432297412044",
+   "posted_at": 1798317586.0481393
+  },
+  "week-2026-12-14-changes": {
+   "status": "posted",
+   "caption": "What we changed: exits now follow the real purchase price, Hunter acts on the AI's leans, and some slow news sources are gone. Paper money only.\n\nRead the full story on our blog: link in bio, or ai-projects-creator.github.io/Beta/weeks/2026-12-14/\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#PaperTrading #AIAgents #BuildInPublic #TradingBot #DevLog\n\nThis video was published later, not at the time. It covers Week 1 (14.12.26-18.12.26) and was made on 26.12.26.",
+   "made": 1798306883.1075141,
+   "color": "#0f7c86",
+   "cover": 2449,
+   "hook": "My robot paid $9.00 for a stock and put its emergency exit above that.",
+   "traits": {
+    "kind": "changes",
+    "opening": "back catalogue",
+    "seconds": 49
+   },
+   "container": "18193433839412044",
+   "posted_at": 1798318660.3795311
+  },
+  "2026-12-21": {
+   "status": "posted",
+   "caption": "One satellite story, two very different endings. The early buy won, the rerun lost. Paper money only, and 4 trades prove nothing.\n\nRead the full story on our blog: link in bio, or ai-projects-creator.github.io/Beta/posts/2026-12-21/\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#papertrading #AIagents #buildinpublic #stocks #robot\n\nThis video was published later, not at the time. It covers Day 6 (21.12.26) and was made on 26.12.26.",
+   "made": 1798306884.1075141,
+   "color": "#e58a2d",
+   "cover": 2449,
+   "hook": "My robot won on a satellite story, then went back for more.",
+   "traits": {
+    "kind": "daily",
+    "opening": "back catalogue",
+    "seconds": 54
+   },
+   "container": "18193436551412044",
+   "posted_at": 1798319623.1141596
+  },
+  "2026-12-21-trade": {
+   "status": "posted",
+   "caption": "A vague solar story, a doubtful AI, and a paper money win. One trade proves nothing, but this one is worth a look.\n\nRead the full story on our blog: link in bio, or ai-projects-creator.github.io/Beta/posts/2026-12-21/\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#AIagents #papertrading #buildinpublic #robot #lessonslearned\n\nThis video was published later, not at the time. It covers Day 6 (21.12.26) and was made on 26.12.26.",
+   "made": 1798306885.1075141,
+   "color": "#e5482d",
+   "cover": 2449,
+   "hook": "My robot bought a stock without knowing if the article even picked it.",
+   "traits": {
+    "kind": "trade",
+    "opening": "back catalogue",
+    "seconds": 41
+   },
+   "container": "18193438930412044",
+   "posted_at": 1798320851.2924616
+  },
+  "2026-12-22": {
+   "status": "posted",
+   "caption": "Nearly the same Wells Fargo note, two buys, two losses, and then an Uber loss too. Paper money only, and not advice.\n\nRead the full story on our blog: link in bio, or ai-projects-creator.github.io/Beta/posts/2026-12-22/\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#papertrading #AIagents #buildinpublic #algotrading #lessonslearned\n\nThis video was published later, not at the time. It covers Day 7 (22.12.26) and was made on 26.12.26.",
+   "made": 1798306886.1075141,
+   "color": "#6a3fb5",
+   "cover": 2449,
+   "hook": "My robot lost on a Wells Fargo note, then bought nearly the same note again.",
+   "traits": {
+    "kind": "daily",
+    "opening": "back catalogue",
+    "seconds": 57
+   },
+   "container": "18193440877412044",
+   "posted_at": 1798321810.281371
+  },
+  "2026-12-22-trade": {
+   "status": "posted",
+   "caption": "The AI saw a repeat story and no edge. The Hunter robot's rules bought Uber anyway. Paper money only.\n\nRead the full story on our blog: link in bio, or ai-projects-creator.github.io/Beta/posts/2026-12-22/\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#AI #papertrading #buildinpublic #AIagents #robots\n\nThis video was published later, not at the time. It covers Day 7 (22.12.26) and was made on 26.12.26.",
+   "made": 1798306887.1075141,
+   "color": "#2b50d8",
+   "cover": 2449,
+   "hook": "My robot's AI called this news a repeat. The robot bought anyway.",
+   "traits": {
+    "kind": "trade",
+    "opening": "back catalogue",
+    "seconds": 43
+   },
+   "container": "18193442230412044",
+   "posted_at": 1798323053.2836876
+  },
+  "2026-12-23": {
+   "status": "posted",
+   "caption": "The AI said no 3 times. Hunter bought all 3 anyway: 1 win, 2 losses, down $2.50. Paper money only, not advice.\n\nRead the full story on our blog: link in bio, or ai-projects-creator.github.io/Beta/posts/2026-12-23/\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#buildinpublic #papertrading #AIagent #algotrading #devblog\n\nThis video was published later, not at the time. It covers Day 8 (23.12.26) and was made on 26.12.26.",
+   "made": 1798306888.1075141,
+   "color": "#efae1f",
+   "cover": 2449,
+   "hook": "Today the AI said no 3 times. One little robot heard yes.",
+   "traits": {
+    "kind": "daily",
+    "opening": "back catalogue",
+    "seconds": 55
+   },
+   "container": "18193443730412044",
+   "posted_at": 1798324017.965578
+  },
+  "2026-12-23-trade": {
+   "status": "posted",
+   "caption": "The AI thought the party was over. The Hunter robot walked in anyway. A look at one paper-money trade, and why a win isn't proof.\n\nRead the full story on our blog: link in bio, or ai-projects-creator.github.io/Beta/posts/2026-12-23/\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#papertrading #AIagent #buildinpublic #robot #stockmarket\n\nThis video was published later, not at the time. It covers Day 8 (23.12.26) and was made on 26.12.26.",
+   "made": 1798306889.1075141,
+   "color": "#f09bb8",
+   "cover": 2449,
+   "hook": "Can you show up late to a party and still leave with cake?",
+   "traits": {
+    "kind": "trade",
+    "opening": "back catalogue",
+    "seconds": 43
+   },
+   "container": "18193445200412044",
+   "posted_at": 1798325616.816038
+  },
+  "2026-12-24": {
+   "status": "posted",
+   "caption": "Christmas Eve with a paper-trading robot: 940 headlines, 0 trades, $0.83 of AI reading. A quiet day, and no proof of anything yet. Paper money only, not financial advice.\n\nRead the full story on our blog: link in bio, or ai-projects-creator.github.io/Beta/posts/2026-12-24/\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#BuildInPublic #PaperTrading #AIAgents #ChristmasEve #QuietDay\n\nThis video was published later, not at the time. It covers Day 9 (24.12.26) and was made on 26.12.26.",
+   "made": 1798306890.1075141,
+   "color": "#0f7c86",
+   "cover": 2449,
+   "hook": "My robot read 940 headlines on Christmas Eve and didn't buy anybody a thing.",
+   "traits": {
+    "kind": "daily",
+    "opening": "back catalogue",
+    "seconds": 44
+   },
+   "container": "18193446634412044",
+   "posted_at": 1798326609.3106346
+  },
+  "week-2026-12-21-changes": {
+   "status": "posted",
+   "caption": "A Christmas rebuild for the paper-trading robots: new exits, measured hit rates, new rules, and a random-stock monkey to beat. Paper money only.\n\nRead the full story on our blog: link in bio, or ai-projects-creator.github.io/Beta/weeks/2026-12-21/\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#papertrading #AIagents #buildinpublic #algotrading\n\nThis video was published later, not at the time. It covers Week 2 (21.12.26-25.12.26) and was made on 26.12.26.",
+   "made": 1798306892.1075141,
+   "color": "#e5482d",
+   "cover": 2449,
+   "hook": "My robot's exits were so tight that luck was mostly running the show.",
+   "traits": {
+    "kind": "changes",
+    "opening": "back catalogue",
+    "seconds": 43
+   },
+   "container": "18193449781412044",
+   "posted_at": 1798328911.1860569
+  },
+  "2026-12-28": {
+   "status": "posted",
+   "caption": "Why did my AI trading bot skip 516 news stories? This paper trading experiment had a very quiet Monday. Sometimes the news shows up when the stock market is closed.\n\nRead the full story on our blog: link in bio, or ai-projects-creator.github.io/Beta/posts/2026-12-28/\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#AItrading #tradingbot #papertrading #stockmarket #buildinpublic",
+   "made": 1798493372.5884705,
+   "color": "#6a3fb5",
+   "cover": 2449,
+   "hook": "Why would a trading robot ignore 516 pieces of news?",
+   "traits": {
+    "kind": "daily",
+    "opening": "question",
+    "words": 80
+   },
+   "container": "18193794235412044",
+   "posted_at": 1798493845.1438875
+  },
+  "update-2026-12-28": {
+   "status": "posted",
+   "made": 1798499494.5075412,
+   "caption": "On bad news, our AI trading bot is worse than a coin flip. So we let it bet on bad news. Smart, or asking for trouble? Tell us in the comments: yes or no?\n\nRead the full story on our blog: link in bio, or ai-projects-creator.github.io/Beta/posts/2026-12-28-why-we-changed/\n\nMonday: 5 clear calls, all \"this stock will fall\", and 0 trades, because our paper trading robots could only buy. From 29 December all 3 may sell short, but only when 60% of calls like it were right. Monday's best one scored 59%.\n\nThe record so far, 1 hour after the news: \"up\" calls right 39 of 69 times, \"down\" calls 29 of 61. These are calls, not trades, and a small sample.\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#AItrading #PaperTrading #TradingBot #ShortSelling #StockMarket",
+   "color": "#e5482d",
+   "cover": 2449,
+   "hook": "On bad news, our trading AI is worse than a coin flip. So we just let it bet on bad news.",
+   "traits": {
+    "kind": "special",
+    "opening": "contradiction",
+    "words": 143
+   },
+   "container": "18193805296412044",
+   "posted_at": 1798499607.0420573
+  },
+  "update-2026-12-29": {
+   "status": "posted",
+   "made": 1798569006.2618937,
+   "caption": "In one study, 97% of people who kept day trading for at least 300 days lost money. So why are we building a robot that does it? And which of our 3 new robots would you back: medium companies, small companies, or the one that may do the opposite of its own worst calls?\n\nRead the stories on our blog: link in bio, or ai-projects-creator.github.io/Beta/\n\nWe read what others have tried. Over a third of the price move can be gone within 10 seconds of the news (data up to 2012), and we need about 2 minutes. In a study with 56 large US stocks, no AI agent made reliable money on fresh events. Across 4 AI trading contests of two weeks each, 6 of 32 results ended positive.\n\nOur own record: 79 of 152 calls right after 1 hour. That is close to a coin flip.\n\nThe clue we are following: in one study, large companies took about 1 day to absorb news and small ones about 3. That was a simulation with a very large number of stocks, and small companies cost more to trade. So this is a plan, not a result. The new robots are not live yet.\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#AItrading #PaperTrading #TradingBot #DayTrading #StockMarket",
+   "color": "#1c7f56",
+   "cover": 2449,
+   "hook": "In one study, 97% of people who kept day trading lost money. So why are we building a robot that does it?",
+   "traits": {
+    "kind": "special",
+    "opening": "contradiction",
+    "words": 200
+   },
+   "container": "18193977682412044",
+   "posted_at": 1798569163.6803713,
+   "tiktok": {
+    "status": "posted",
+    "asset": "6b33fccdc0386f9d132d51ac",
+    "at": 1798569166.9153423,
+    "post": "6b33fccfee76f8b08e15e157",
+    "link": "https://tiktok.com/@projectbetaaitrading/video/7724795920864267559"
+   }
+  },
+  "update-2026-12-29-robots": {
+   "status": "posted",
+   "made": 1798570570.402568,
+   "caption": "We built 3 AI trading robots. In their first 2 weeks, 2 of them never made a trade. So we rebuilt all 3. Which one would you back: Middleweight, Lightweight or Hunter?\n\nRead the full story on our blog: link in bio, or ai-projects-creator.github.io/Beta/posts/2026-12-29-robots-rebuilt/\n\nHow it started: Sniper was picky and Drift rider was patient, and both made 0 trades. Hunter took risks: 19 closed trades, and 6 of them made money.\n\nWhat they are now, from 30 December:\nMiddleweight trades medium companies, worth $2 billion to $10 billion, with up to 15 small positions.\nLightweight follows the same rules with small companies, worth $300 million to $2 billion.\nHunter takes up to 4 bigger positions in about 110 hand-picked stocks. Once a kind of call is proven wrong, it does the opposite. Nothing has failed clearly enough for that yet.\n\nAll 3 can now hold for days, up to 4 weeks. That includes Hunter, which is new since our research video. Nobody knows yet if it works.\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only: no real trades, not financial advice. Script, voice and animation are made with AI.\n\n#AItrading #TradingBot #PaperTrading #StockMarket #AIagents",
+   "color": "#d9480f",
+   "cover": 2449,
+   "hook": "We built 3 trading robots. In their first 2 weeks, 2 of them never made a trade.",
+   "traits": {
+    "kind": "special",
+    "opening": "mistake",
+    "words": 195
+   },
+   "container": "18193981306412044",
+   "posted_at": 1798570721.9730587,
+   "tiktok": {
+    "status": "posted",
+    "asset": "6b34068bc0386f9d132d680e",
+    "at": 1798571661.2229173,
+    "post": "6b34068d929979eff7662bdb",
+    "link": "https://tiktok.com/@projectbetaaitrading/video/7724806507761634593"
+   }
+  },
+  "2026-12-29": {
+   "status": "skipped",
+   "made": 1798572444.930949
+  },
+  "2026-12-29-trade": {
+   "status": "skipped",
+   "made": 1798572444.9309528
+  },
+  "2026-12-29-story": {
+   "status": "skipped",
+   "made": 1798572444.9309537
+  },
+  "update-2026-12-29-tomorrow": {
+   "status": "posted",
+   "made": 1798578414.8974094,
+   "caption": "Tomorrow, 30 December, our 3 rebuilt AI trading robots get their first full day. How many trades will they make: 0, 1 or more? Leave your guess in the comments.\n\nRead the full story on our blog: link in bio, or ai-projects-creator.github.io/Beta/posts/2026-12-29-tomorrow-first-day/\n\nThe old robots are done. Their last day ended with 0 trades.\n\nWhat the new ones wait for: fresh news about a company on their list, and at least a 60% chance, in the AI's own estimate, that it is right over the next 5 trading days. That bar is high, so a first day without a trade would be normal.\n\nAnd if one does trade, there is no quick answer. A position can stay open for up to 4 weeks, so we check each call after 1, 3, 5 and 10 trading days.\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only for now, until the AI proves itself. No real trades, not financial advice. Script, voice and animation are made with AI.\n\n#AItrading #TradingBot #PaperTrading #StockMarket #AIagents",
+   "color": "#6a3fb5",
+   "cover": 2449,
+   "hook": "Tomorrow, 3 rebuilt robots get their first full day. And doing nothing could be the smartest move.",
+   "traits": {
+    "kind": "special",
+    "opening": "contradiction",
+    "words": 160
+   },
+   "container": "18193999600412044",
+   "posted_at": 1798578535.552309,
+   "tiktok": {
+    "status": "posted",
+    "asset": "6b34216bb7bc0dfc31036eba",
+    "at": 1798578540.2610297,
+    "post": "6b34216c131484acae2bb9b7",
+    "link": "https://tiktok.com/@projectbetaaitrading/video/7724836058793299239"
+   }
+  },
+  "month-2026-12": {
+   "status": "posted",
+   "made": 1798751917.8816407,
+   "caption": "Our 3 AI trading robots failed their first month. Can slower robots do better? Yes or no, tell me in the comments.\n\nRead the full story on our blog: link in bio, or ai-projects-creator.github.io/Beta/months/2026-12/\n\nWhat we did: an AI read the news, and 3 robots were to trade within minutes. 2 of them never made a trade. The third closed 19 trades, and 6 of them made money: $21.33 lost in paper money. The AI that read the news cost about $14 in real money.\n\nWhat we learned: we kept repairing the models, the news sources and the rules, but the AI was right in 79 of 152 calls after 1 hour. That is a coin flip. We were in the wrong race.\n\nWhat changed: all 3 robots were rebuilt. They can now hold for days, and 2 of them look at smaller companies.\n\nWhat to expect in January: quiet days and slow answers. On 31 December, Hunter opened the first 2 slow trades. Both are still open, so there is no result yet.\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only for now, until the AI proves itself. No real trades, not financial advice. Script, voice and animation are made with AI.\n\n#AItrading #TradingBot #PaperTrading #StockMarket #AIagents",
+   "color": "#b8336a",
+   "cover": 2449,
+   "hook": "We gave 3 AI trading robots their first month. They failed. Here is exactly how.",
+   "traits": {
+    "kind": "special",
+    "opening": "contradiction",
+    "words": 160
+   },
+   "container": "18194281813412044",
+   "posted_at": 1798752035.1445074
+  },
+  "update-2026-12-31-year": {
+   "status": "posted",
+   "made": 1798757830.126046,
+   "caption": "Will an AI trading robot earn the right to trade real money in 2027? Yes or no, tell me in the comments.\n\nRead the full story on our blog: link in bio, or ai-projects-creator.github.io/Beta/posts/2026-12-31-year-in-review/\n\nOur year in review covers just 20 days. On 12 December we had a question: can an AI trade stocks all by itself? We built 3 robots that trade on the news, and their AI went through more than 8,000 headlines.\n\nWhat we learned: reading isn't predicting. After 1 hour, the AI was right in 79 of 152 calls, about a coin flip. And we can't win on speed. The only robot that traded closed 19 trades and lost $21.33 in paper money.\n\nSo we started again. The new robots can hold for days, even weeks.\n\nThe dream for 2027: a robot so steady that we would give it our own real money and let it run by itself. Truly passive income would be the prize. We may never get there, and we'll show you either way.\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update. Happy new year!\n\nPaper money only for now, until the AI proves itself. No real trades, not financial advice. Script, voice and animation are made with AI.\n\n#AItrading #TradingBot #PaperTrading #YearInReview #AIagents",
+   "color": "#14284f",
+   "cover": 2449,
+   "hook": "Our year in review covers just 20 days. In that time, we built 3 trading robots. And then we rebuilt all 3.",
+   "traits": {
+    "kind": "special",
+    "opening": "contradiction",
+    "words": 160
+   },
+   "container": "18194289985412044",
+   "posted_at": 1798758048.6146111,
+   "tiktok": {
+    "status": "posted",
+    "asset": "6b36dea28396a525d2abf5fe",
+    "at": 1798758052.2182312,
+    "post": "6b36dea42d966fc1e370c312",
+    "link": "https://tiktok.com/@projectbetaaitrading/video/7725607131642170657"
+   }
+  },
+  "week-2026-12-28": {
+   "status": "posted",
+   "caption": "Week 3: 3 AI trading bots, $10,000 each. Which one can make steady money in the stock market? It's paper trading for now, until the AI proves itself. Only Hunter traded, and both of its trades are still open.\n\nRead the full story on our blog: link in bio, or betaaiprojects.github.io/Beta/weeks/2026-12-28/\n\nQuestions about the project? Ask in the comments or send me a message. Follow for the next update.\n\nPaper money only for now, until the AI proves itself. No real trades, not financial advice. Script, voice and animation are made with AI.\n\n#AItrading #tradingbot #papertrading #stockmarket #AIagents",
+   "made": 1798878767.7741249,
+   "color": "#2b50d8",
+   "cover": 2449,
+   "hook": "This robot's own AI called the news old. It bought anyway. 3 AI robots trade stocks with $10,000 each. Who stayed steady this week?",
+   "traits": {
+    "kind": "weekly",
+    "opening": "",
+    "words": 136
+   },
+   "container": "18194475466412044",
+   "posted_at": 1798878944.3254073,
+   "tiktok": {
+    "status": "posted",
+    "asset": "6b38b6e272f9a1108d02fa98",
+    "at": 1798878947.6704369,
+    "post": "6b38b6e37dc5efb273b29a48",
+    "link": "https://tiktok.com/@projectbetaaitrading/video/7726126229480410407"
+   }
+  }
+ },
+ "offset": 0,
+ "asked": {
+  "2026-12-28": {
+   "n": 1,
+   "at": 1798493217.514817
+  }
+ },
+ "tiktok_extra": {
+  "intro": {
+   "cover": 2700,
+   "made": 1798566668.1461449,
+   "caption": "What happens when you let an AI trade the news and nobody steps in?\n\nAI trading bot experiment: 3 AI robots trade US stocks on breaking news, with paper money only. Not financial advice. Script, voice and animation are made with AI.\n\nMade on 26 December 2026, when the project went public.\n\n#AItrading #tradingbot #AIagent #papertrading #buildinpublic",
+   "tiktok": {
+    "status": "posted",
+    "asset": "6b33f3412a84d7a2711d374c",
+    "at": 1798566724.6547723,
+    "post": "6b33f344f825697b225b0812",
+    "link": "https://tiktok.com/@projectbetaaitrading/video/7724785309019409703"
+   }
+  },
+  "robots": {
+   "cover": 3400,
+   "made": 1798566668.7551422,
+   "caption": "Same news, same AI, 3 very different trading robots. Which one would you trust: Sniper, Drift rider or Hunter?\n\nAI trading bot experiment: 3 AI robots trade US stocks on breaking news, with paper money only. Not financial advice. Script, voice and animation are made with AI.\n\nMade on 26 December 2026, when the project went public.\n\n#AItrading #tradingbot #AIagent #papertrading #robot",
+   "tiktok": {
+    "status": "skipped",
+    "why": "held 29 Dec: describes the robots before the redesign"
+   }
+  },
+  "decision": {
+   "cover": 2700,
+   "made": 1798566669.281596,
+   "caption": "What does an AI trading bot do in the moments after breaking news? Most of the time: nothing.\n\nAI trading bot experiment: 3 AI robots trade US stocks on breaking news, with paper money only. Not financial advice. Script, voice and animation are made with AI.\n\nMade on 26 December 2026, when the project went public.\n\n#AItrading #tradingbot #stockmarketnews #papertrading #automation",
+   "tiktok": {
+    "status": "skipped",
+    "why": "held 29 Dec: describes the robots before the redesign"
+   }
+  },
+  "vision": {
+   "cover": 2700,
+   "made": 1798566670.2810564,
+   "caption": "Can an AI make a trade for a human, with nobody stepping in? Here's the full tech stack behind the experiment.\n\nAI trading bot experiment: 3 AI robots trade US stocks on the news. It's paper money only for now, until the AI proves itself. Not financial advice. Script, voice and animation are made with AI.\n\nMade on 26 December 2026, when the project went public.\n\n#AIagent #techstack #tradingbot #papertrading #buildinpublic",
+   "tiktok": {
+    "status": "posted",
+    "asset": "6b341341aefc9099d1cfda3f",
+    "at": 1798574914.9046361,
+    "post": "6b3413432a68e87cc6806a23",
+    "link": "https://tiktok.com/@projectbetaaitrading/video/7724820480393350439"
+   }
+  },
+  "first-10-days": {
+   "cover": 2400,
+   "made": 1798566670.340793,
+   "caption": "3 AI robots, trading breaking news with paper money. Round 1: 19 trades, down $21.33 (with $1,000 each). Round 2 starts now, with $10,000 each. What should they learn next?\n\nAI trading bot experiment: 3 AI robots trade US stocks on breaking news, with paper money only. Not financial advice. Script, voice and animation are made with AI.\n\n#AItrading #tradingbot #AIagent #papertrading #buildinpublic",
+   "tiktok": {
+    "status": "skipped",
+    "why": "held 29 Dec: describes the robots before the redesign"
+   }
+  }
+ },
+ "tiktok_since": 1798566720.0904791
+}

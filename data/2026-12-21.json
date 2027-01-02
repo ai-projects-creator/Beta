@@ -1,0 +1,263 @@
+{
+ "date": "2026-12-21",
+ "title": "It bought the same story twice. The second time cost more",
+ "standfirst": "Three hours apart, two headlines about the same satellite deal. Hunter fell for both.",
+ "short": [
+  "Hunter won on a satellite deal, then bought the same news again three hours later and lost.",
+  "Its wins were about 0.6% and its losses about 1%, so winning half the time isn't enough.",
+  "The day ended $1.52 down in paper money."
+ ],
+ "takeaway": "Winning half the time isn't enough when your losses are bigger than your wins.",
+ "summary": "Our AI trading bot bought the same satellite news twice in one day: a win, then a bigger loss. Why a 50% win rate can still lose money.",
+ "funnel": [
+  {
+   "label": "Arrived while the market was closed",
+   "count": 1098
+  },
+  {
+   "label": "Not important enough for a stock",
+   "count": 587
+  },
+  {
+   "label": "Old news",
+   "count": 50
+  },
+  {
+   "label": "Read closely, no trade",
+   "count": 26
+  },
+  {
+   "label": "Turned into a trade attempt",
+   "count": 4
+  }
+ ],
+ "picture": {
+  "background": "green",
+  "mood": "worried",
+  "arms": "one up",
+  "robot_x": 320,
+  "robot_size": 1.05,
+  "hat": false,
+  "alt": "A cardboard robot weighs two wins against two losses on a pair of scales.",
+  "props": [
+   {
+    "name": "scales",
+    "x": 720,
+    "y": 360,
+    "size": 1.7,
+    "tilt": 0
+   },
+   {
+    "name": "ticket",
+    "x": 1030,
+    "y": 470,
+    "size": 0.9,
+    "tilt": -8
+   },
+   {
+    "name": "ticket",
+    "x": 1040,
+    "y": 350,
+    "size": 0.9,
+    "tilt": 6
+   }
+  ],
+  "extra_shapes": []
+ },
+ "sections": [
+  {
+   "heading": "",
+   "blocks": [
+    {
+     "p": "Ever told a joke that landed, and then told it again to the same people? Hunter did that today, with money. Paper money, luckily."
+    }
+   ]
+  },
+  {
+   "heading": "The satellite deal",
+   "blocks": [
+    {
+     "p": "In the morning, New York time, news broke that the joint venture of three big US phone companies had picked AST SpaceMobile as its satellite partner. For once the AI saw something in it. Hunter bought, and 9 minutes later its target was hit."
+    },
+    {
+     "p": "Three hours later another headline came by. Different words, same deal. The price didn't react, probably because everybody already knew. Hunter bought again, and this time it was stopped out in 7 minutes."
+    },
+    {
+     "table": "trades"
+    }
+   ]
+  },
+  {
+   "heading": "The maths that hurts",
+   "blocks": [
+    {
+     "p": "Today was 2 wins and 2 losses, which sounds like a draw. It wasn't."
+    },
+    {
+     "ul": [
+      "An average win brought in about 0.6%.",
+      "An average loss cost about 1.0%."
+     ]
+    },
+    {
+     "p": "With numbers like that, a coin-flip robot slowly goes broke. Hunter has to be right clearly more often than wrong, or lose less when it's wrong. Neither is happening yet."
+    }
+   ]
+  },
+  {
+   "heading": "A habit worth breaking",
+   "blocks": [
+    {
+     "p": "The last loss followed a change in Goldman Sachs's price target for Carnival. Analysts adjust those all the time. The AI expected a move of 0.3%, which is hardly more than noise."
+    },
+    {
+     "p": "After 13 trades Hunter is down $11.58. Sniper and Drift rider still haven't made a single trade, and it's fair to ask whether they are wise or just asleep."
+    },
+    {
+     "table": "robots"
+    }
+   ]
+  },
+  {
+   "heading": "Today's reading pile",
+   "blocks": [
+    {
+     "p": "About 1,800 headlines went in and 4 trades came out. The reading cost $1.00."
+    },
+    {
+     "table": "funnel"
+    }
+   ]
+  }
+ ],
+ "open": true,
+ "trades": [
+  {
+   "id": "C-10",
+   "robot": "Hunter",
+   "ticker": "ASTS",
+   "company": "AST SpaceMobile",
+   "headline": "Verizon, AT&T, and T-Mobile Joint Venture Selects AST SpaceMobile as Satellite Partner",
+   "source": "benzinga",
+   "link": "https://www.globenewswire.com/news-release/2026/12/21/3425192/0/en/at-t-t-mobile-and-verizon-joint-venture-selects-ast-spacemobile-as-first-strategic-direct-to-device-satellite-partner-to-help-end-dead-zones.html",
+   "entered": "11:04",
+   "confidence": 55.0,
+   "entry": 33.75,
+   "exit": 34.1,
+   "pnl": 1.52,
+   "minutes": 9,
+   "why": "Target hit"
+  },
+  {
+   "id": "C-11",
+   "robot": "Hunter",
+   "ticker": "ENPH",
+   "company": "Enphase Energy",
+   "headline": "Goldman and two other banks see a solar rebound in 2027. Here are their stock picks",
+   "source": "cnbc_investing",
+   "link": "https://www.cnbc.com/2026/12/21/solar-rebound-2027-favorite-stocks.html",
+   "entered": "13:28",
+   "confidence": 40.0,
+   "entry": 21.84,
+   "exit": 22.06,
+   "pnl": 1.5,
+   "minutes": 16,
+   "why": "Target hit"
+  },
+  {
+   "id": "C-12",
+   "robot": "Hunter",
+   "ticker": "ASTS",
+   "company": "AST SpaceMobile",
+   "headline": "AST SpaceMobile Selected as First Strategic Direct-to-Device Satellite Partner by AT&T, T-Mobile, and Verizon Joint Venture",
+   "source": "benzinga",
+   "link": "https://www.globenewswire.com/news-release/2026/12/21/3425192/0/en/at-t-t-mobile-and-verizon-joint-venture-selects-ast-spacemobile-as-first-strategic-direct-to-device-satellite-partner-to-help-end-dead-zones.html",
+   "entered": "14:05",
+   "confidence": 52.0,
+   "entry": 32.77,
+   "exit": 32.57,
+   "pnl": -2.31,
+   "minutes": 7,
+   "why": "Stop-loss"
+  },
+  {
+   "id": "C-13",
+   "robot": "Hunter",
+   "ticker": "CCL",
+   "company": "Carnival",
+   "headline": "Goldman Sachs Adjusts Price Target on Carnival Corporation",
+   "source": "benzinga",
+   "link": "https://www.marketscreener.com/news/goldman-sachs-adjusts-price-target-on-carnival-to-40-from-35-ce7850d3d98aff2d",
+   "entered": "15:04",
+   "confidence": 40.0,
+   "entry": 31.5,
+   "exit": 31.31,
+   "pnl": -2.23,
+   "minutes": 35,
+   "why": "Stop-loss"
+  }
+ ],
+ "today": {
+  "trades": 4,
+  "wins": 2,
+  "losses": 2,
+  "pnl": -1.52
+ },
+ "since_start": {
+  "trades": 13,
+  "wins": 5,
+  "losses": 8,
+  "pnl": -11.58
+ },
+ "robots": [
+  {
+   "robot": "Sniper",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  },
+  {
+   "robot": "Drift rider",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  },
+  {
+   "robot": "Hunter",
+   "today": {
+    "trades": 4,
+    "wins": 2,
+    "losses": 2,
+    "pnl": -1.52
+   },
+   "since_start": {
+    "trades": 13,
+    "wins": 5,
+    "losses": 8,
+    "pnl": -11.58
+   }
+  }
+ ],
+ "ai_spend_usd": 1.0,
+ "made": "first",
+ "published": "2026-12-26",
+ "written": "2026-12-26"
+}

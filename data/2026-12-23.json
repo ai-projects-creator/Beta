@@ -1,0 +1,238 @@
+{
+ "date": "2026-12-23",
+ "title": "The AI said 'don't' three times. It was right twice",
+ "standfirst": "Rare earths, a trade war that may never come, and a shampoo launch. Hunter bought all of it.",
+ "short": [
+  "Hunter made three trades its own AI had advised against. One won, two lost.",
+  "Two losing trades were over within 8 minutes.",
+  "After 19 trades, ignoring the AI has cost $21.33 in paper money."
+ ],
+ "takeaway": "A headline with 'fear' in it is a mood, not an event.",
+ "summary": "Our AI trading bot ignored its own advice three times: one win, two losses, $2.50 down. What rare-earth headlines teach about rumours and news.",
+ "funnel": [
+  {
+   "label": "Arrived while the market was closed",
+   "count": 1448
+  },
+  {
+   "label": "Not important enough for a stock",
+   "count": 392
+  },
+  {
+   "label": "Old news",
+   "count": 45
+  },
+  {
+   "label": "Read closely, no trade",
+   "count": 22
+  },
+  {
+   "label": "Turned into a trade attempt",
+   "count": 3
+  }
+ ],
+ "picture": {
+  "background": "blue",
+  "mood": "smug",
+  "arms": "down",
+  "robot_x": 330,
+  "robot_size": 1.05,
+  "hat": true,
+  "alt": "A stubborn cardboard robot goes fishing for headlines while a clock and an hourglass run beside it.",
+  "props": [
+   {
+    "name": "fishing",
+    "x": 780,
+    "y": 300,
+    "size": 1.6,
+    "tilt": 0
+   },
+   {
+    "name": "clock",
+    "x": 1050,
+    "y": 250,
+    "size": 1,
+    "tilt": 0
+   },
+   {
+    "name": "hourglass",
+    "x": 1040,
+    "y": 480,
+    "size": 0.75,
+    "tilt": 0
+   }
+  ],
+  "extra_shapes": []
+ },
+ "sections": [
+  {
+   "heading": "",
+   "blocks": [
+    {
+     "p": "Two days before Christmas the market is half asleep. It's a good moment to do nothing. Hunter does not do nothing."
+    }
+   ]
+  },
+  {
+   "heading": "One story that moved, one that only worried",
+   "blocks": [
+    {
+     "p": "China was weighing a ban on exports of critical minerals, and shares of rare-earth companies jumped. Hunter bought MP Materials, which mines them in the US. The target was hit in 38 minutes."
+    },
+    {
+     "p": "An hour after that sale came a second article: US companies **fear** new restrictions. Nothing had happened. No decision and no new fact, only worry. Hunter bought the same stock again and was stopped out in 8 minutes."
+    },
+    {
+     "p": "That's the difference between an event and a mood."
+    }
+   ]
+  },
+  {
+   "heading": "Four minutes of fame",
+   "blocks": [
+    {
+     "p": "Hims & Hers launched hair care products and easier access to weight-loss medication. The AI wrote that the news was minor and had no numbers in it. Hunter held it for 4 minutes."
+    },
+    {
+     "table": "trades"
+    }
+   ]
+  },
+  {
+   "heading": "The bill so far",
+   "blocks": [
+    {
+     "p": "Hunter exists to answer one question: is the AI too careful when it says no? After 19 trades the answer costs $21.33, and it points towards \"listen to the AI\". That is still a small sample, so I wouldn't bet on it. Which is more restraint than Hunter would show."
+    },
+    {
+     "table": "robots"
+    }
+   ]
+  },
+  {
+   "heading": "What the AI threw away",
+   "blocks": [
+    {
+     "p": "Around 1,900 headlines came in, and most were gone before anyone looked twice."
+    },
+    {
+     "table": "funnel"
+    }
+   ]
+  }
+ ],
+ "open": true,
+ "trades": [
+  {
+   "id": "C-17",
+   "robot": "Hunter",
+   "ticker": "MP",
+   "company": "MP Materials",
+   "headline": "Rare-earth stocks surge as China weighs banning critical-mineral exports, threatening new U.S. trade war",
+   "source": "marketwatch_top",
+   "link": "https://www.marketwatch.com/story/rare-earth-stocks-surge-as-china-weighs-banning-critical-mineral-exports-threatening-new-u-s-trade-war-fe6a5c3f?mod=mw_rss_topstories",
+   "entered": "12:01",
+   "confidence": 45.0,
+   "entry": 44.54,
+   "exit": 45.03,
+   "pnl": 1.55,
+   "minutes": 38,
+   "why": "Target hit"
+  },
+  {
+   "id": "C-18",
+   "robot": "Hunter",
+   "ticker": "MP",
+   "company": "MP Materials",
+   "headline": "U.S. Firms Fear Renewed Restrictions on Rare Earths From China",
+   "source": "nyt_business",
+   "link": "https://www.nytimes.com/2026/12/23/business/us-manufacturers-rare-earths-china.html",
+   "entered": "13:36",
+   "confidence": 38.0,
+   "entry": 44.91,
+   "exit": 44.64,
+   "pnl": -2.25,
+   "minutes": 8,
+   "why": "Stop-loss"
+  },
+  {
+   "id": "C-19",
+   "robot": "Hunter",
+   "ticker": "HIMS",
+   "company": "Hims & Hers Health",
+   "headline": "Hims & Hers Health Launches New Hair Care and Weight Loss Medication Access",
+   "source": "benzinga",
+   "link": "https://stocktwits.com/symbol/HIMS/news",
+   "entered": "14:05",
+   "confidence": 40.0,
+   "entry": 13.32,
+   "exit": 13.27,
+   "pnl": -1.8,
+   "minutes": 4,
+   "why": "Stop-loss"
+  }
+ ],
+ "today": {
+  "trades": 3,
+  "wins": 1,
+  "losses": 2,
+  "pnl": -2.5
+ },
+ "since_start": {
+  "trades": 19,
+  "wins": 6,
+  "losses": 13,
+  "pnl": -21.33
+ },
+ "robots": [
+  {
+   "robot": "Sniper",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  },
+  {
+   "robot": "Drift rider",
+   "today": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   },
+   "since_start": {
+    "trades": 0,
+    "wins": 0,
+    "losses": 0,
+    "pnl": 0
+   }
+  },
+  {
+   "robot": "Hunter",
+   "today": {
+    "trades": 3,
+    "wins": 1,
+    "losses": 2,
+    "pnl": -2.5
+   },
+   "since_start": {
+    "trades": 19,
+    "wins": 6,
+    "losses": 13,
+    "pnl": -21.32
+   }
+  }
+ ],
+ "ai_spend_usd": 0.83,
+ "made": "first",
+ "published": "2026-12-26",
+ "written": "2026-12-26"
+}
